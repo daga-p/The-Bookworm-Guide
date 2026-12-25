@@ -14,6 +14,7 @@ export interface Book {
   r?: number[];
 }
 
+export type OffReason = 'long' | 'genre' | 'author' | 'later';
 export interface ReadEntry { r: Rating; on: string }
 export interface Reminders { on: boolean; days: number[]; time: string }
 
@@ -27,6 +28,8 @@ export interface State {
   want: string[];
   /** Books turned down, and what that taught us */
   off: string[];
+  /** Why and when, for the books in `off` */
+  turned: Record<string, { why: OffReason; on: string }>;
   avoid: { authors: string[]; genres: GenreId[]; maxPages: number };
   current: string;
   progress: Record<string, { page: number; total: number }>;

@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import { catalogueBook } from './catalogue';
-import type { Book, Country, Rating, State } from './types';
+import type { Book, Country, OffReason, Rating, State } from './types';
 
 const KEY = 'bookworm-guide:v1';
 
@@ -10,7 +10,7 @@ export const guessCountry = (lang = typeof navigator === 'undefined' ? 'en-GB' :
 };
 
 export const fresh = (): State => ({
-  v: 1, onboarded: false, goal: '', genres: [], authors: [], read: {}, want: [], off: [], avoid: { authors: [], genres: [], maxPages: 0 },
+  v: 1, onboarded: false, goal: '', genres: [], authors: [], read: {}, want: [], off: [], turned: {}, avoid: { authors: [], genres: [], maxPages: 0 },
   current: '', progress: {}, days: [], reminders: { on: false, days: [1, 3, 6], time: '21:30' }, country: guessCountry(), shop: '', theme: 'dark', own: {},
 });
 
@@ -83,15 +83,18 @@ export const finishCurrent = (s: State, day = today()): State => {
   const id = s.current, progress = { ...s.progress }; delete progress[id];
   return logDay({ ...s, current: '', progress, read: { ...s.read, [id]: { r: s.read[id]?.r ?? '', on: day } } }, day);
 };
-export type OffReason = 'long' | 'genre' | 'author' | 'later';
-export const turnDown = (s: State, b: Book, why: OffReason): State => ({
-  ...s, off: [...without(s.off, b.id), b.id], want: without(s.want, b.id),
+export const turnDown = (s: State, b: Book, why: OffReason, day = today()): State => ({
+  ...s, off: [...without(s.off, b.id), b.id], turned: { ...s.turned, [b.id]: { why, on: day } }, want: without(s.want, b.id),
   avoid: {
     authors: why === 'author' ? [...without(s.avoid.authors, b.a), b.a] : s.avoid.authors,
-    genres: why === 'genre' && b.g[0] && !s.avoid.genres.includes(b.g[0]) ? [...s.avoid.genres, b.g[0]] : s.avoid.genres,
+    // One miss in a genre the reader chose only counts against books like it. Elsewhere it rules the genre out.
+    genres: why === 'genre' && b.g[0] && !s.genres.includes(b.g[0]) && !s.avoid.genres.includes(b.g[0]) ? [...s.avoid.genres, b.g[0]] : s.avoid.genres,
     maxPages: why === 'long' && b.p ? Math.min(s.avoid.maxPages || Infinity, b.p) : s.avoid.maxPages,
   },
 });
+
+/** "Just not now" lasts two months. Every other no is for good. */
+export const isOff = (s: State, id: string, now = Date.now()) => s.off.includes(id) && !(s.turned[id]?.why === 'later' && now - Date.parse(s.turned[id].on) > 60 * 864e5);
 
 /** Monday-first week of the given day, with which days were read */
 export function week(s: State, now = new Date()) {

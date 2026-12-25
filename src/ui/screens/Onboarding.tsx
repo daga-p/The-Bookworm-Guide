@@ -143,7 +143,7 @@ export function LovedStep() {
 
 export function MatchStep({ onDone }: { onDone: () => void }) {
   const s = useStore(), read = Object.keys(s.read).length;
-  const books = useMemo(() => varied(ranked(getState()), 2), []);
+  const books = useMemo(() => varied(ranked(getState()), 2, getState()), []);
   useEffect(() => { const t = setTimeout(onDone, 2200); return () => clearTimeout(t); }, [onDone]);
   const bits = [s.genres.length && plural(s.genres.length, 'genre'), s.authors.length && plural(s.authors.length, 'author'), read && plural(read, 'book') + ' you’ve read'].filter(Boolean) as string[];
   return (
