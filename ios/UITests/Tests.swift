@@ -1,0 +1,47 @@
+import XCTest
+
+final class Tests: XCTestCase {
+    let app = XCUIApplication(bundleIdentifier: "app.bookwormguide")
+    let phone = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+
+    override func setUp() { continueAfterFailure = false }
+
+    func shot(_ name: String) {
+        let a = XCTAttachment(screenshot: XCUIScreen.main.screenshot()); a.name = name; a.lifetime = .keepAlways; add(a)
+    }
+    func tap(_ start: String, wait: TimeInterval = 20) {
+        let b = app.webViews.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", start)).firstMatch
+        guard b.waitForExistence(timeout: wait) else { shot("missing " + start); return XCTFail("No button: \(start)\n\(app.debugDescription)") }
+        b.tap()
+    }
+    func text(_ part: String, wait: TimeInterval = 20) {
+        let t = app.webViews.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", part)).firstMatch
+        if !t.waitForExistence(timeout: wait) { shot("missing " + part); XCTFail("No text: \(part)\n\(app.debugDescription)") }
+    }
+
+    /// A new reader gets from the welcome screen to their first suggestions
+    func testOnboarding() {
+        app.launch()
+        shot("1 welcome"); tap("Get started"); shot("2 goal"); tap("Find my next")
+        tap("Fantasy"); tap("Romantasy"); tap("Romance"); shot("3 genres"); tap("Continue")
+        tap("Skip"); sleep(2); shot("4 top 100"); tap("I haven")
+        text("Your first match"); sleep(4); shot("5 first match"); tap("Continue without")
+        text("nudge you then", wait: 10); shot("6 reminders")
+    }
+
+    /// Runs on an app whose saved copy was put in place beforehand, with a reminder due in a few minutes
+    func testReminderArrives() {
+        app.launch()
+        text("Next read"); sleep(4); shot("1 home from saved copy")
+        tap("Library"); tap("Settings"); shot("2 settings"); tap("Reading reminders")
+        let allow = phone.alerts.buttons["Allow"]
+        XCTAssertTrue(allow.waitForExistence(timeout: 20), "iPhone never asked about notifications"); shot("3 permission"); allow.tap()
+        sleep(3); shot("4 reminders on")
+        XCUIDevice.shared.press(.home)
+        let note = phone.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", "Circe")).firstMatch
+        let came = note.waitForExistence(timeout: 420); shot("5 reminder")
+        XCTAssertTrue(came, "The reminder did not arrive")
+        note.tap()
+        XCTAssertTrue(app.wait(for: .runningForeground, timeout: 20)); sleep(2); shot("6 opened from reminder")
+    }
+}

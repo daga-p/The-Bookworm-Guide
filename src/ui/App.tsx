@@ -1,7 +1,8 @@
 import { App as Phone } from '@capacitor/app';
+import { StatusBar, Style } from '@capacitor/status-bar';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { canRemind, syncReminders } from '../lib/reminders';
-import { getState, savedOk, useStore } from '../lib/store';
+import { flush, getState, savedOk, useStore } from '../lib/store';
 import { ICON, Icon, Round } from './kit';
 import { NavContext, type Nav, type Route, type SheetState } from './nav';
 import { BookPage, Finish, Library, Reading, TopList, Tops } from './screens/Books';
@@ -29,13 +30,19 @@ export function App() {
   useEffect(() => { const y = scroll.current.get(route), el = box.current?.querySelector('.sc'); if (y && el) el.scrollTop = y; }, [route]);
   // Reminders follow what the reader is reading and saving
   useEffect(() => { const t = setTimeout(() => void syncReminders(getState()), 800); return () => clearTimeout(t); }, [s.current, s.want, s.progress, s.reminders]);
+  // Going to the background is the last safe moment to save. Coming back is when old reminders are replaced.
+  useEffect(() => {
+    if (!canRemind()) return;
+    const h = Phone.addListener('appStateChange', ({ isActive }) => { if (isActive) void syncReminders(getState()); else flush(); });
+    return () => void h.then((x) => x.remove());
+  }, []);
   const latest = useRef({ sheet, depth: stack.length }); latest.current = { sheet, depth: stack.length };
   useEffect(() => {
     if (!canRemind()) return;
     const h = Phone.addListener('backButton', () => { if (latest.current.sheet) setSheet(null); else if (latest.current.depth > 1) back(); else void Phone.exitApp(); });
     return () => void h.then((x) => x.remove());
   }, [back]);
-  useEffect(() => { document.querySelector('meta[name=theme-color]')?.setAttribute('content', s.theme === 'dark' ? '#1a0a33' : '#fdf1fa'); }, [s.theme]);
+  useEffect(() => { document.querySelector('meta[name=theme-color]')?.setAttribute('content', s.theme === 'dark' ? '#1a0a33' : '#fdf1fa'); if (canRemind()) void StatusBar.setStyle({ style: s.theme === 'dark' ? Style.Dark : Style.Light }).catch(() => {}); }, [s.theme]);
   useEffect(() => { if (!savedOk()) say('Your changes can’t be saved in this browser'); }, [s, say]);
 
   // The matching screen is a pause, not a place to go back to

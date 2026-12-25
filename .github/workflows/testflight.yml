@@ -1,0 +1,45 @@
+# Builds the signed app and sends it to TestFlight. Started by hand only.
+# Needs four repository secrets: APPLE_TEAM_ID, ASC_ISSUER_ID, ASC_KEY_ID and ASC_KEY_P8 (the whole text of the .p8 file).
+name: Send to TestFlight
+on: { workflow_dispatch: }
+permissions: { contents: read }
+concurrency: { group: testflight }
+jobs:
+  upload:
+    runs-on: macos-26
+    timeout-minutes: 45
+    env:
+      TEAM: ${{ secrets.APPLE_TEAM_ID }}
+      ISSUER: ${{ secrets.ASC_ISSUER_ID }}
+      KEY_ID: ${{ secrets.ASC_KEY_ID }}
+    steps:
+      - name: Check the secrets are there
+        env: { P8: "${{ secrets.ASC_KEY_P8 }}" }
+        run: |
+          for n in TEAM ISSUER KEY_ID P8; do [ -n "${!n}" ] || { echo "::error::A secret is missing: $n"; exit 1; }; done
+          (umask 077; printf '%s\n' "$P8" > "$RUNNER_TEMP/key.p8")
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - run: npx cap sync ios
+      - name: Archive
+        run: |
+          xcodebuild archive -project ios/App/App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/App.xcarchive" \
+            -allowProvisioningUpdates -authenticationKeyPath "$RUNNER_TEMP/key.p8" -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER" \
+            DEVELOPMENT_TEAM="$TEAM" CODE_SIGN_IDENTITY="Apple Development" CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER" -quiet
+      - name: Upload
+        run: |
+          cat > "$RUNNER_TEMP/export.plist" <<P
+          <?xml version="1.0" encoding="UTF-8"?>
+          <plist version="1.0"><dict>
+          <key>method</key><string>app-store-connect</string><key>destination</key><string>upload</string>
+          <key>teamID</key><string>$TEAM</string><key>signingStyle</key><string>automatic</string>
+          </dict></plist>
+          P
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/App.xcarchive" -exportOptionsPlist "$RUNNER_TEMP/export.plist" -exportPath "$RUNNER_TEMP/out" \
+            -allowProvisioningUpdates -authenticationKeyPath "$RUNNER_TEMP/key.p8" -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER"
+      - if: always()
+        run: rm -f "$RUNNER_TEMP/key.p8"

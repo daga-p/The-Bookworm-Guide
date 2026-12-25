@@ -4,7 +4,7 @@ A reading app: pick your genres and authors, tick off the books you've read, and
 
 ## Run it
 
-Needs Node 20 or later.
+Needs Node 24 or later.
 
 ```sh
 npm install
@@ -13,9 +13,16 @@ npm test         # unit tests
 npm run build    # type check and build into dist/
 ```
 
+## iPhone app
+
+On a Mac: `npm run build && npx cap sync ios && npx cap open ios`. Without a Mac, two GitHub workflows do the work:
+
+- **iPhone app** builds it for every pull request, walks through onboarding in a simulator and waits for a real reminder to arrive.
+- **Send to TestFlight** signs and uploads it. Start it by hand. The secrets it needs are listed at the top of `.github/workflows/testflight.yml`.
+
 ## How it is put together
 
-- React and TypeScript, built with Vite. Capacitor wraps the same code for iPhone and Android (`npx cap add ios`, `npx cap add android`; the native projects are not in here yet).
+- React and TypeScript, built with Vite. Capacitor wraps the same code as an iPhone app, in `ios/`. Android can be added later with `npx cap add android`.
 - `src/lib` holds the logic: store, suggestions, reminders, shop links, backup and Goodreads import.
 - `src/ui` holds the screens.
 - `src/data/catalogue.json` is the built-in catalogue: 17 genres of 100 books, plus the weekly lists.

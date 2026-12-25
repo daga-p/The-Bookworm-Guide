@@ -1,3 +1,5 @@
+import { Capacitor } from '@capacitor/core';
+import { Preferences } from '@capacitor/preferences';
 import { useSyncExternalStore } from 'react';
 import { catalogueBook } from './catalogue';
 import type { Book, Country, OffReason, Rating, State } from './types';
@@ -40,10 +42,28 @@ let state = load();
 let saved = true;
 const subs = new Set<() => void>();
 export const getState = () => state;
+
+/** iOS may clear a web view's storage when the phone is short of space, so the installed app keeps a second copy */
+const twin = Capacitor.isNativePlatform();
+let writing: ReturnType<typeof setTimeout> | undefined;
+export async function restore() {
+  if (!twin) return;
+  try {
+    if (localStorage.getItem(KEY)) return;
+    const { value } = await Preferences.get({ key: KEY }), old = value && revive(JSON.parse(value));
+    if (old) { state = old; localStorage.setItem(KEY, value); }
+  } catch (e) { console.warn('The second copy could not be read', e); }
+}
+export function flush() {
+  if (!twin) return;
+  clearTimeout(writing); void Preferences.set({ key: KEY, value: JSON.stringify(state) }).catch((e) => console.warn('The second copy could not be saved', e));
+}
+
 export const savedOk = () => saved;
 export function update(fn: (s: State) => State) {
   state = fn(state);
   try { localStorage.setItem(KEY, JSON.stringify(state)); saved = true; } catch { saved = false; }
+  if (twin) { clearTimeout(writing); writing = setTimeout(flush, 300); }
   subs.forEach((f) => f());
 }
 export const patch = (p: Partial<State>) => update((s) => ({ ...s, ...p }));

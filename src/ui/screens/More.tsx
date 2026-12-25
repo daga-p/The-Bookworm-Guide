@@ -1,3 +1,5 @@
+import { Directory, Encoding, Filesystem } from '@capacitor/filesystem';
+import { Share } from '@capacitor/share';
 import { useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react';
 import { BOOKS, bestRank, findSame, searchCatalogue } from '../../lib/catalogue';
 import { backupName, fromBackup, fromGoodreads, reset, toBackup } from '../../lib/backup';
@@ -47,6 +49,11 @@ function pickFile(e: ChangeEvent<HTMLInputElement>, done: (text: string) => void
   if (f) f.text().then(done, fail);
 }
 
+async function shareFile(path: string, data: string) {
+  const { uri } = await Filesystem.writeFile({ path, data, directory: Directory.Cache, encoding: Encoding.UTF8 });
+  await Share.share({ title: 'The Bookworm Guide', files: [uri] });
+}
+
 export function Settings() {
   const nav = useNav(), s = useStore(), r = s.reminders, c = COUNTRIES[s.country], shop = shopFor(s.country, s.shop);
   const [copy, setCopy] = useState(''), [wipe, setWipe] = useState(false), [found, setFound] = useState<ReturnType<typeof fromBackup>>(null);
@@ -61,10 +68,9 @@ export function Settings() {
     try {
       if (window.claude) { const d = await Promise.race([window.claude.use('downloads'), new Promise<null>((ok) => setTimeout(() => ok(null), 3000))]); if (d) { await d.save({ filename, data }); return; } setCopy(data); return; }
       const file = new File([data], filename, { type: 'application/json' });
-      if (canRemind() && navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file] }); return; }
-      if (canRemind()) { setCopy(data); return; }
+      if (canRemind()) { await shareFile(filename, data); return; }
       const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = filename; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-    } catch { setCopy(data); }
+    } catch (e) { if (!/cancel/i.test(String(e))) setCopy(data); }
   };
   return (
     <>
