@@ -18,7 +18,7 @@ npm run build    # type check and build into dist/
 - React and TypeScript, built with Vite. Capacitor wraps the same code for iPhone and Android (`npx cap add ios`, `npx cap add android`; the native projects are not in here yet).
 - `src/lib` holds the logic: store, suggestions, reminders, shop links, backup and Goodreads import.
 - `src/ui` holds the screens.
-- `src/data/catalogue.json` is the built-in catalogue: 13 genres of 100 books, plus the weekly lists.
+- `src/data/catalogue.json` is the built-in catalogue: 17 genres of 100 books, plus the weekly lists.
 - `src/data/lists.json` holds buzz, bestsellers per country and popular books. It is a snapshot with a date in it, so refresh `data/lists.json` and run `scripts/build_catalogue.py` to update it.
 
 ## Good to know

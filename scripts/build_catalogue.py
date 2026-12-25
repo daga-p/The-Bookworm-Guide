@@ -8,7 +8,8 @@ import json, re, sys, unicodedata
 
 GENRES = {'Fantasy': 'fantasy', 'Crime and thrillers': 'crime', 'Romance': 'romance', 'Smut': 'smut',
           'Literary fiction': 'literary', 'Science fiction': 'sf', 'Historical fiction': 'historical', 'Horror': 'horror',
-          'Memoir': 'memoir', 'Classics': 'classics', 'History': 'history', 'Nature and science': 'nature', 'Funny books': 'funny'}
+          'Memoir & biography': 'memoir', 'Classics': 'classics', 'History': 'history', 'Nature and science': 'nature', 'Humour & satire': 'funny',
+          'Romantasy': 'romantasy', 'Young adult': 'ya', 'Manga & graphic novels': 'manga', 'Self-help & personal growth': 'selfhelp'}
 
 # Theme shown to readers -> pattern matched against Open Library subjects
 THEMES = {
@@ -28,7 +29,8 @@ THEMES = {
     'Art and music': r'\bartists?\b|painters|musicians|rock (music|groups)|\bmusic\b', 'Food': r'\bcook(s|ing|ery)|restaurants|\bfood\b', 'Travel': r'voyages|description and travel|\btravel\b',
     'Animals': r'\banimals?\b|\bdogs?\b|\bcats\b|\bbirds\b|horses', 'The wild': r'natural history|\bnature\b|forests|wilderness|\btrees\b|ocean', 'The sea': r'\bsea stories|seafaring|sailors|ship captains|shipwreck',
     'The mind': r'psycholog(y|ical aspects)|\bbrain\b|neuro|cognition', 'Physics': r'physics|cosmology|quantum|big bang', 'Evolution': r'evolution|genetics|\bgenes?\b', 'Medicine': r'physicians|medicine|\bmedical|cancer',
-    'Satire': r'satir|parod'}
+    'Satire': r'satir|parod', 'Habits': r'\bhabits?\b|self-management|time management', 'Happiness': r'happiness|well-being|contentment', 'Confidence': r'self-esteem|self-confidence|self-acceptance|courage',
+    'Relationships': r'interpersonal|man-woman relationships|love$', 'Money': r'\bmoney\b|finance|wealth', 'Superheroes': r'superhero|supervillain'}
 THEMES = {k: re.compile(v, re.I) for k, v in THEMES.items()}
 
 
@@ -66,7 +68,7 @@ def main():
         return b
 
     for name, rows in top.items():
-        g = GENRES[name]; ranks[g] = []
+        g = GENRES[name.replace('&amp;', '&')]; ranks[g] = []
         for r in rows:
             d = ol.get(r.get('id') or '', {})
             c = re.search(r'id/(\d+)', r['cover']) if r.get('cover') else None
@@ -74,6 +76,11 @@ def main():
             b = put(bid, r['title'], r['author'], r['year'], alt.get(bid, [int(c[1]) if c else 0])[0], d.get('number_of_pages_median'), [g], d.get('subject'))
             if r.get('dark'): b['dark'] = 1
             ranks[g].append(b['id'])
+
+    # Books that left the lists stay in the catalogue, so readers keep their ticks
+    for r in json.load(open('data/dropped.json')):
+        d = ol.get(r['id'], {})
+        put(r['id'], r['title'], r['author'], r['year'], alt.get(r['id'], [r['c']])[0], d.get('number_of_pages_median'), r['g'], d.get('subject'))
 
     def outside(title, author, genres):
         if key(title, author) in by_key: return books[by_key[key(title, author)]]
@@ -94,14 +101,14 @@ def main():
            'best': {k: {'source': v['source'], 'rows': [row(r) for r in v['rows']]} for k, v in lists['best'].items()}}
     for i, stars in json.load(open('data/ratings.json')).items():
         if i in books: books[i]['r'] = stars
-    by_title = {b['t']: b for b in books.values()}
+    by_title = {b['t']: b for b in reversed(books.values())}; by_title.update({b['t'] + ' by ' + b['a']: b for b in books.values()})
     for line in open('data/about_own.txt'):
         t, text = line.rstrip('\n').split('|', 1)
         if t not in by_title: print('no such book:', t); continue
         by_title[t]['about'] = text
     dump = lambda o, f: open(f, 'w').write(json.dumps(o, ensure_ascii=False, separators=(',', ':')).replace('},{"id"', '},\n{"id"') + '\n')
     dump({'books': list(books.values()), 'ranks': ranks, 'wall': [[ids[x] for x in c] for c in cur['wall']],
-          'authors': [{'name': a[0], 'g': a[1], 'b': ids[a[2]]} for a in cur['authors'] if a[2] in ids]}, 'src/data/catalogue.json')
+          'authors': [{'name': a[0], 'g': a[1], 'b': ids.get(a[2]) or by_title[a[2]]['id']} for a in cur['authors'] if a[2] in ids or a[2] in by_title]}, 'src/data/catalogue.json')
     dump(out, 'src/data/lists.json')
     print(len(books), 'books;', sum(1 for b in books.values() if b['p']), 'with pages;', sum(1 for b in books.values() if b['th']), 'with themes')
 

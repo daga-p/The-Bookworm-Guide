@@ -14,8 +14,8 @@ const reader = (x: Partial<State> = {}): State => ({ ...fresh(), genres: ['fanta
 const smut = catalogueBook(TOP.smut[0])!;
 
 describe('catalogue', () => {
-  it('has 100 known, different books in all 13 lists', () => {
-    expect(GENRES).toHaveLength(13);
+  it('has 100 known, different books in all 17 lists', () => {
+    expect(GENRES).toHaveLength(17);
     for (const g of GENRES) { expect(new Set(TOP[g.id]).size).toBe(100); expect(TOP[g.id].every(catalogueBook)).toBe(true); }
   });
   it('has every book named in the weekly lists', () => {
