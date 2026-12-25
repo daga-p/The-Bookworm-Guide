@@ -1,7 +1,9 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { fromBackup, fromGoodreads, parseCsv, toBackup } from '../src/lib/backup';
 import { ENOUGH, average, count, known, tidy } from '../src/lib/about';
-import { BOOKS, GENRES, LISTS, TOP, catalogueBook, findSame, searchCatalogue } from '../src/lib/catalogue';
+import thisWeek from '../feed/week.json';
+import { BOOKS, GENRES, LISTS, TOP, catalogueBook, findSame, isBuiltIn, searchCatalogue } from '../src/lib/catalogue';
+import { readFeed, refreshFeed } from '../src/lib/feed';
 import { choose, follow, judge, likeness, ranked, tasteOf, unreadTop, varied } from '../src/lib/recommend';
 import { messages, plan, reminderBook } from '../src/lib/reminders';
 import { COUNTRIES, shopLink } from '../src/lib/shops';
@@ -175,4 +177,30 @@ describe('descriptions and ratings', () => {
   it('averages star counts', () => { const a = { stars: [1, 0, 0, 0, 3] }; expect(count(a)).toBe(4); expect(average(a)).toBe(4); expect(average({ stars: [] })).toBe(0); });
   it('never asks for books that are not on Open Library', () => { expect(known({ id: 'own-1', t: 'x', a: 'y', y: 0, c: 0, p: 0, g: [], th: [] })).toMatchObject({ text: '' }); });
   it('has real ratings for most books', () => { expect(BOOKS.filter((b) => count({ stars: b.r ?? [] }) >= ENOUGH).length).toBeGreaterThan(900); });
+});
+
+describe('weekly lists', () => {
+  const later = { ...thisWeek, week: '2099-01-02', books: [...thisWeek.books, { id: 'x-new', t: 'New', a: 'Someone', y: 2099, c: 0, p: 0, g: ['crime'], th: [] }], buzz: [{ id: 'x-new', why: 'New' }] };
+  it('are readable by an app that only knows the Top 100s', () => {
+    const top = new Set(Object.values(TOP).flat());
+    expect(readFeed(thisWeek, (id) => top.has(id))).toBeTruthy();
+  });
+  it('are refused when a book is unknown or a country is missing', () => {
+    expect(readFeed(later, isBuiltIn)).toBeTruthy();
+    expect(readFeed({ ...later, buzz: [{ id: 'x-nobody', why: '' }] }, isBuiltIn)).toBeNull();
+    expect(readFeed({ ...later, best: { uk: thisWeek.best.uk } }, isBuiltIn)).toBeNull();
+    expect(readFeed('<html>', isBuiltIn)).toBeNull();
+  });
+  it('are kept when newer, ignored when not, and never throw offline', async () => {
+    const box = new Map<string, string>(); vi.stubGlobal('localStorage', { setItem: (k: string, v: string) => box.set(k, v), getItem: (k: string) => box.get(k) ?? null });
+    const reply = (x: unknown) => (async () => new Response(JSON.stringify(x))) as typeof fetch;
+    await refreshFeed('2099-01-02', isBuiltIn, reply(later)); expect(box.size).toBe(0);
+    await refreshFeed(thisWeek.week, isBuiltIn, reply(later)); expect(box.size).toBe(1);
+    await refreshFeed(thisWeek.week, isBuiltIn, async () => { throw new Error('offline'); });
+    vi.unstubAllGlobals();
+  });
+  it('leave a copy of a listed book with the reader who saves it', () => {
+    const b = later.books.at(-1) as unknown as Parameters<typeof wantBook>[1];
+    expect(wantBook(fresh(), b).own['x-new']).toEqual(b);
+  });
 });

@@ -1,6 +1,7 @@
 import raw from '../data/catalogue.json';
 import rawLists from '../data/lists.json';
-import type { Book, Country, GenreId } from './types';
+import { savedFeed, type Lists } from './feed';
+import type { Book, GenreId } from './types';
 
 const data = raw as unknown as { books: Book[]; ranks: Record<GenreId, string[]>; wall: string[][]; authors: { name: string; g: GenreId[]; b: string }[] };
 
@@ -13,7 +14,11 @@ export const GENRES: { id: GenreId; name: string }[] = [
 ];
 export const genreName = (id: GenreId) => GENRES.find((g) => g.id === id)!.name;
 
-export const BOOKS: Book[] = data.books;
+const builtIn = new Set(data.books.map((b) => b.id));
+export const isBuiltIn = (id: string) => builtIn.has(id);
+const bundled = rawLists as Lists, feed = savedFeed(bundled.week, isBuiltIn);
+export const LISTS: Lists = feed ?? bundled;
+export const BOOKS: Book[] = feed ? [...data.books, ...feed.books.filter((b) => !isBuiltIn(b.id))] : data.books;
 export const TOP = data.ranks;
 export const WALL = data.wall;
 
@@ -38,9 +43,6 @@ export const AUTHORS: { name: string; g: GenreId[]; b: string }[] = (() => {
   const picked = new Set(data.authors.map((a) => a.name));
   return [...data.authors, ...[...m.values()].filter((a) => !picked.has(a.name)).sort((a, b) => b.n - a.n)];
 })();
-
-export interface ListRow { id: string; why: string }
-export const LISTS = rawLists as { week: string; buzz: ListRow[]; popular: ListRow[]; best: Record<Country, { source: string; rows: ListRow[] }> };
 
 export const fold = (s: string) => s.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/ł/g, 'l').replace(/Ł/g, 'L').toLowerCase().replace(/[’']/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 /** Same book across lists, searches and imports */

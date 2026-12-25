@@ -4,7 +4,7 @@ Usage: python3 scripts/build_catalogue.py top-100.json [alt-covers.json]
 Inputs in data/: ol.json (Open Library details), curated.json (hand-written book notes),
 extra_ol.json (details for listed books outside the Top 100s), lists.json (this week's lists).
 """
-import json, re, sys, unicodedata
+import json, os, re, sys, unicodedata
 
 GENRES = {'Fantasy': 'fantasy', 'Crime and thrillers': 'crime', 'Romance': 'romance', 'Smut': 'smut',
           'Literary fiction': 'literary', 'Science fiction': 'sf', 'Historical fiction': 'historical', 'Horror': 'horror',
@@ -110,6 +110,9 @@ def main():
     dump({'books': list(books.values()), 'ranks': ranks, 'wall': [[ids[x] for x in c] for c in cur['wall']],
           'authors': [{'name': a[0], 'g': a[1], 'b': ids.get(a[2]) or by_title[a[2]]['id']} for a in cur['authors'] if a[2] in ids or a[2] in by_title]}, 'src/data/catalogue.json')
     dump(out, 'src/data/lists.json')
+    # What installed apps fetch: the lists, plus every book on them that an older app may not know
+    ranked = {i for l in ranks.values() for i in l}; on = {r['id'] for l in [out['buzz'], out['popular'], *(v['rows'] for v in out['best'].values())] for r in l}
+    os.makedirs('feed', exist_ok=True); dump({'format': 1, **out, 'books': [b for i, b in books.items() if i in on and i not in ranked]}, 'feed/week.json')
     print(len(books), 'books;', sum(1 for b in books.values() if b['p']), 'with pages;', sum(1 for b in books.values() if b['th']), 'with themes')
 
 

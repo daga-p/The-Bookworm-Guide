@@ -1,7 +1,7 @@
 import { Capacitor } from '@capacitor/core';
 import { Preferences } from '@capacitor/preferences';
 import { useSyncExternalStore } from 'react';
-import { catalogueBook } from './catalogue';
+import { catalogueBook, isBuiltIn } from './catalogue';
 import type { Book, Country, OffReason, Rating, State } from './types';
 
 const KEY = 'bookworm-guide:v1';
@@ -73,8 +73,8 @@ export const bookOf = (s: State, id: string): Book | undefined => catalogueBook(
 export const today = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
 const without = (a: string[], id: string) => a.filter((x) => x !== id);
-/** Keep a copy of a book that isn't in the catalogue, so its shelf entry survives */
-const keep = (s: State, b: Book): State => (catalogueBook(b.id) ? s : { ...s, own: { ...s.own, [b.id]: b } });
+/** Keep a copy of a book that isn't built into the app (added by hand, found online or from a weekly list), so its shelf entry survives */
+const keep = (s: State, b: Book): State => (isBuiltIn(b.id) ? s : { ...s, own: { ...s.own, [b.id]: b } });
 
 // Pure changes, one per thing a reader can do
 export const wantBook = (s: State, b: Book): State => (s.want.includes(b.id) ? s : { ...keep(s, b), want: [b.id, ...s.want], off: without(s.off, b.id) });
