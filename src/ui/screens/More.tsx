@@ -110,7 +110,7 @@ export function Sheets({ sheet, close }: { sheet: NonNullable<SheetState>; close
       {OFFS.filter((o) => (o.why !== 'long' || b.p > 0)).map((o) => <button type="button" className="opt" key={o.why} onClick={() => { update((st) => turnDown(st, b, o.why)); close(); if (onBook) nav.back(); nav.say(o.say); }}>{o.name}</button>)}
       <button type="button" className="opt" onClick={() => nav.sheet({ kind: 'rate', book: b })}>I’ve already read it</button></div></Sheet>
   );
-  if (sheet.kind === 'rate') return <Sheet title="How was it?" onClose={close}><BookLine b={b} /><RateRow value={s.read[b.id]?.r || undefined} onPick={(r) => { update((st) => rateBook(st, b, r)); close(); nav.say('Saved to Finished'); }} /><Button className="plain" onClick={() => { update((st) => rateBook(st, b, '')); close(); nav.say('Saved to Finished'); }}>Save without a rating</Button></Sheet>;
+  if (sheet.kind === 'rate') return <Sheet title={sheet.undo ? 'Marked as read. How was it?' : 'How was it?'} onClose={close}><BookLine b={b} /><RateRow value={s.read[b.id]?.r || undefined} onPick={(r) => { update((st) => rateBook(st, b, r)); close(); nav.say('Saved to Finished'); }} />{sheet.undo ? <div className="two"><Button className="plain" onClick={() => { sheet.undo!(); close(); }}>Undo</Button><Button className="gl" onClick={close}>Skip rating</Button></div> : <Button className="plain" onClick={() => { update((st) => rateBook(st, b, '')); close(); nav.say('Saved to Finished'); }}>Save without a rating</Button>}</Sheet>;
   const setup = !s.onboarded;
   return (
     <Sheet title="Where does it go?" onClose={close}><BookLine b={b} /><div className="stack">

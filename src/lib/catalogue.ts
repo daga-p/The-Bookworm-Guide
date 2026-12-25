@@ -7,7 +7,7 @@ const data = raw as unknown as { books: Book[]; ranks: Record<GenreId, string[]>
 export const GENRES: { id: GenreId; name: string }[] = [
   { id: 'fantasy', name: 'Fantasy' }, { id: 'crime', name: 'Crime and thrillers' }, { id: 'romance', name: 'Romance' }, { id: 'smut', name: 'Smut' },
   { id: 'literary', name: 'Literary fiction' }, { id: 'sf', name: 'Science fiction' }, { id: 'historical', name: 'Historical fiction' }, { id: 'horror', name: 'Horror' },
-  { id: 'memoir', name: 'Memoir' }, { id: 'classics', name: 'Classics' }, { id: 'history', name: 'History' }, { id: 'nature', name: 'Nature and science' }, { id: 'funny', name: 'Funny books' },
+  { id: 'memoir', name: 'Memoir & biography' }, { id: 'classics', name: 'Classics' }, { id: 'history', name: 'History' }, { id: 'nature', name: 'Nature and science' }, { id: 'funny', name: 'Humour & satire' },
 ];
 export const genreName = (id: GenreId) => GENRES.find((g) => g.id === id)!.name;
 

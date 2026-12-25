@@ -6,7 +6,7 @@ import type { GenreId } from '../lib/types';
 export type Route =
   | { name: 'welcome' | 'goal' | 'genres' | 'authors' | 'hundred' | 'loved' | 'match' | 'first' | 'home' | 'tops' | 'reading' | 'library' | 'choose' | 'settings' }
   | { name: 'rhythm' | 'tastes'; editing?: boolean } | { name: 'toplist'; genre: GenreId } | { name: 'charts'; list: ListName } | { name: 'book' | 'finish'; id: string } | { name: 'add'; q?: string };
-export type SheetState = { kind: 'shop' | 'off' | 'rate' | 'add'; book: Book } | { kind: 'manual' } | { kind: 'pages' } | null;
+export type SheetState = { kind: 'shop' | 'off' | 'add'; book: Book } | { kind: 'rate'; book: Book; /** Set when the book is already marked as read */ undo?: () => void } | { kind: 'manual' } | { kind: 'pages' } | null;
 
 export interface Nav {
   route: Route;

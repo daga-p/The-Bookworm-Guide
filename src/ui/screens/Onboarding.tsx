@@ -6,7 +6,7 @@ import { bookOf, getState, patch, unread, update, unwant, useStore, wantBook } f
 import type { GenreId, Goal, State } from '../../lib/types';
 import { Button, Cover, Foot, ICON, Icon, Round, Score, Worm, plural } from '../kit';
 import { useNav, type Route } from '../nav';
-import { Deck, Blurb, Why } from './Discover';
+import { Blurb, Deck, ReadButton, Why, useFive } from './Discover';
 
 const STEPS = ['goal', 'genres', 'authors', 'hundred', 'loved', 'first', 'rhythm'];
 const toggle = <T,>(a: T[], x: T) => (a.includes(x) ? a.filter((y) => y !== x) : [...a, x]);
@@ -157,9 +157,8 @@ export function MatchStep({ onDone }: { onDone: () => void }) {
 }
 
 export function FirstStep() {
-  const nav = useNav(), s = useStore(), [i, setI] = useState(0);
-  const picks = useMemo(() => varied(ranked(getState())), []);
-  const p = picks[i], on = s.want.includes(p.book.id);
+  const nav = useNav(), s = useStore(), [i, setI] = useState(0), picks = useFive(s);
+  const p = picks[Math.min(i, picks.length - 1)], on = s.want.includes(p.book.id);
   return (
     <>
       <div className="sc" style={{ paddingBottom: 190, gap: 16 }}>
@@ -169,7 +168,7 @@ export function FirstStep() {
         <Blurb b={p.book} />
       </div>
       <Foot>
-        <Button className="gl pickable" pressed={on} onClick={() => update((st) => (on ? unwant(st, p.book.id) : wantBook(st, p.book)))}><Icon d={on ? ICON.check : ICON.plus} size={20} w={2.2} />{on ? 'On your list' : 'Want to read'}</Button>
+        <div className="two"><ReadButton b={p.book} /><Button className="gl pickable" pressed={on} onClick={() => update((st) => (on ? unwant(st, p.book.id) : wantBook(st, p.book)))}><Icon d={on ? ICON.check : ICON.plus} size={20} w={2.2} />{on ? 'On your list' : 'Want to read'}</Button></div>
         <Button onClick={() => nav.go({ name: 'rhythm' })}>{s.want.length ? 'Continue' : 'Continue without saving'}</Button>
       </Foot>
     </>

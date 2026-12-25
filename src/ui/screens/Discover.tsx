@@ -3,7 +3,7 @@ import { LISTS, bestRank, genreName } from '../../lib/catalogue';
 import { useAbout } from '../../lib/about';
 import { choose, ranked, unreadTop, varied, type Length, type Mood, type Pick } from '../../lib/recommend';
 import { COUNTRIES } from '../../lib/shops';
-import { bookOf, startBook, unwant, update, useStore, wantBook } from '../../lib/store';
+import { bookOf, rateBook, startBook, unread, unwant, update, useStore, wantBook } from '../../lib/store';
 import type { Book, State } from '../../lib/types';
 import { Button, Cover, ICON, Icon, Round, Score, Segments } from '../kit';
 import { useNav } from '../nav';
@@ -63,31 +63,47 @@ function Shelf({ title, onAll, items }: { title: string; onAll: () => void; item
   );
 }
 
-/** The five in front stay put when one is saved, and refill when one is turned down */
-export function Home({ at, setAt }: { at: number; setAt: (i: number) => void }) {
-  const nav = useNav(), s = useStore();
+/** Five matches. They stay put when one is saved, and refill when one is read or turned down. */
+export function useFive(s: State): Pick[] {
   const held = useRef<string[]>([]);
-  const picks = useMemo(() => {
+  return useMemo(() => {
     const all = ranked(s), five = varied(all.filter((p) => !s.want.includes(p.book.id) || held.current.includes(p.book.id)));
     const still = held.current.map((id) => all.find((p) => p.book.id === id)).filter(Boolean) as Pick[];
     const next = [...still, ...five.filter((p) => !still.some((x) => x.book.id === p.book.id || x.book.a === p.book.a))].slice(0, 5);
     held.current = next.map((p) => p.book.id);
     return next;
   }, [s.read, s.off, s.avoid, s.genres, s.authors, s.current]); // eslint-disable-line
+}
+
+/** One tap marks the book as read. The sheet that follows asks how it was, or takes it back. */
+export function ReadButton({ b }: { b: Book }) {
+  const nav = useNav(), s = useStore();
+  const mark = () => {
+    const listed = s.want.includes(b.id);
+    update((st) => rateBook(st, b, ''));
+    nav.sheet({ kind: 'rate', book: b, undo: () => update((st) => (listed ? wantBook(unread(st, b.id), b) : unread(st, b.id))) });
+  };
+  return <Button className="gl" onClick={mark}><Icon d={ICON.check} size={20} w={2.2} />Already read</Button>;
+}
+
+export function Home({ at, setAt }: { at: number; setAt: (i: number) => void }) {
+  const nav = useNav(), s = useStore();
+  const picks = useFive(s);
   const i = Math.min(at, picks.length - 1), p = picks[i], on = s.want.includes(p.book.id);
-  const tops = useMemo(() => unreadTop(s, held.current), [s]);
+  const tops = useMemo(() => unreadTop(s, picks.map((x) => x.book.id)), [s, picks]);
   return (
     <div className="sc" style={{ gap: 18 }}>
       <div className="head"><h1>Next read</h1><Round d={ICON.shuffle} label="Pick one for me" onClick={() => nav.go({ name: 'choose' })} /></div>
       <Deck picks={picks} i={i} onMove={setAt} />
       <div className="stack c pick" style={{ gap: 6 }} aria-live="polite"><h2>{p.book.t}</h2><span>{p.book.a}</span><Score stars={p.book.r} /><Why p={p} /></div>
-      <Blurb b={p.book} />
       <div className="acts">
-        <Round d={ICON.close} size={56} label="Not for me" onClick={() => nav.sheet({ kind: 'off', book: p.book })} />
+        <ReadButton b={p.book} />
         <Button pressed={on} onClick={() => { update((st) => (on ? unwant(st, p.book.id) : wantBook(st, p.book))); nav.say(on ? 'Removed from your list' : 'Saved to your list'); }}><Icon d={on ? ICON.check : ICON.plus} size={20} w={2.2} />{on ? 'Saved' : 'Want to read'}</Button>
-        <Round d={ICON.bag} size={56} label="Get the book" onClick={() => nav.sheet({ kind: 'shop', book: p.book })} />
+        <Button className="plain" onClick={() => nav.sheet({ kind: 'off', book: p.book })}><Icon d={ICON.close} size={18} />Not for me</Button>
+        <Button className="plain" onClick={() => nav.sheet({ kind: 'shop', book: p.book })}><Icon d={ICON.bag} size={20} />Get the book</Button>
       </div>
-      <div className="stack" style={{ gap: 28, paddingTop: 26 }}>
+      <Blurb b={p.book} />
+      <div className="stack" style={{ gap: 28, paddingTop: 14 }}>
         <Shelf title="Unread from your Top 100s" onAll={() => nav.go({ name: 'tops' })} items={tops.map((book) => ({ book, why: topLine(book) }))} />
         <Shelf title="Buzzing now" onAll={() => nav.go({ name: 'charts', list: 'buzz' })} items={rowsOf(s, 'buzz')} />
         <Shelf title={`Bestsellers in ${COUNTRIES[s.country].the}`} onAll={() => nav.go({ name: 'charts', list: 'best' })} items={rowsOf(s, 'best').map((r) => ({ ...r, why: r.why || r.book.t }))} />
@@ -133,15 +149,16 @@ export function Choose() {
     <div className="sc grow" style={{ paddingBottom: 28 }}>
       <div className="head"><Round d={ICON.back} label="Back" onClick={nav.back} /><h2 style={{ flex: 1, textAlign: 'center', paddingRight: 62 }}>Pick one for me</h2></div>
       <div className="mid c" aria-live="polite">
-        <button type="button" aria-label={`Open ${b.t}`} onClick={() => nav.open(b)}><Cover b={b} w={186} r={14} className="big" key={b.id} /></button>
+        <button type="button" aria-label={`Open ${b.t}`} onClick={() => nav.open(b)}><Cover b={b} w={150} r={12} className="big" key={b.id} /></button>
         <h1 className="s" style={{ marginTop: 10 }}>{b.t}</h1><span>{b.a}</span><Score stars={b.r} /><span style={{ fontWeight: 500 }}>{why}</span><Blurb b={b} lines={2} />
       </div>
       <Segments label="Length" value={len} onPick={(v) => { setLen(v); setSkip(0); }} items={seg<Length>(['Any', 'Short', 'Medium', 'Long'])} />
       <div style={{ marginTop: -10 }}><Segments label="Mood" value={mood} onPick={(v) => { setMood(v); setSkip(0); }} items={seg<Mood>(['Any', 'Gentle', 'Gripping', 'Thoughtful'])} /></div>
-      <div style={{ display: 'flex', gap: 10 }}>
-        <Round d={ICON.shuffle} size={56} label="Pick another" onClick={() => setSkip(skip + 1)} />
+      <div className="acts">
+        <ReadButton b={b} />
         <Button onClick={() => { update((st) => startBook(st, b)); nav.reset({ name: 'reading' }); }}>Start reading</Button>
-        <Round d={ICON.bag} size={56} label="Get the book" onClick={() => nav.sheet({ kind: 'shop', book: b })} />
+        <Button className="plain" onClick={() => setSkip(skip + 1)}><Icon d={ICON.shuffle} size={20} />Show another</Button>
+        <Button className="plain" onClick={() => nav.sheet({ kind: 'shop', book: b })}><Icon d={ICON.bag} size={20} />Get the book</Button>
       </div>
     </div>
   );

@@ -19,7 +19,7 @@ export function App() {
   const [sheet, setSheet] = useState<SheetState>(null), [toast, setToast] = useState(''), [card, setCard] = useState(0), [shelf, setShelf] = useState<'want' | 'done'>('want');
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined), route = stack[stack.length - 1], scroll = useRef(new Map<Route, number>()), box = useRef<HTMLDivElement>(null);
 
-  const say = useCallback((t: string) => { setToast(t); clearTimeout(timer.current); timer.current = setTimeout(() => setToast(''), 2800); }, []);
+  const say = useCallback((t: string) => { setToast(t); clearTimeout(timer.current); timer.current = setTimeout(() => setToast(''), 2200); }, []);
   const back = useCallback(() => { setSheet(null); setStack((x) => (x.length > 1 ? x.slice(0, -1) : x)); }, []);
   const go = useCallback((r: Route) => { setSheet(null); setStack((x) => { const el = box.current?.querySelector('.sc'); if (el) scroll.current.set(x[x.length - 1], el.scrollTop); return [...x, r]; }); }, []);
   const reset = useCallback((r: Route) => { setSheet(null); setCard(0); setStack([r]); }, []);
