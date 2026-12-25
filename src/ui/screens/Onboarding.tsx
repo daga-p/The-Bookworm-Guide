@@ -197,7 +197,7 @@ export function RhythmStep({ editing }: { editing?: boolean }) {
       <Top step={editing ? undefined : 'rhythm'} />
       <div className="sc under" style={{ paddingBottom: 170, gap: 18 }}>
         <Title h="When do you like to read?" p="We’ll nudge you then, and only then." />
-        <div className="nudge gl"><img src="./icon.png" width={42} height={42} alt="" /><div><b>The Bookworm Guide<i>{clock(r.time)}</i></b>{messages(preview)[0]}</div>{b && <Cover b={b} w={34} r={6} />}</div>
+        <div className="nudge gl"><img src="./icon-192.png" width={42} height={42} alt="" /><div><b>The Bookworm Guide<i>{clock(r.time)}</i></b>{messages(preview)[0]}</div>{b && <Cover b={b} w={34} r={6} />}</div>
         <div className="days">{DAYS.map((d, i) => <button type="button" key={d} className="gl pickable" aria-label={d} aria-pressed={r.days.includes(i)} onClick={() => set({ days: toggle(r.days, i) })}>{d[0]}</button>)}</div>
         <div className="two">{TIMES.map((t) => <button type="button" key={t.at} className="time gl pickable" aria-pressed={r.time === t.at} onClick={() => set({ time: t.at })}><b>{clock(t.at)}</b><span>{t.name}</span></button>)}</div>
         <p className="small">Miss a day and nothing is lost. If you stop opening the app, we stop asking.{!canRemind() && ' Reminders arrive once the app is installed from an app store; this web version saves your choice.'}</p>
