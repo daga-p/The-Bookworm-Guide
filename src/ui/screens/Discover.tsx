@@ -1,5 +1,6 @@
 import { useMemo, useRef, useState } from 'react';
 import { LISTS, bestRank, genreName } from '../../lib/catalogue';
+import { useAbout } from '../../lib/about';
 import { choose, ranked, unreadTop, varied, type Length, type Mood, type Pick } from '../../lib/recommend';
 import { COUNTRIES } from '../../lib/shops';
 import { bookOf, startBook, unwant, update, useStore, wantBook } from '../../lib/store';
@@ -10,6 +11,14 @@ import { useNav } from '../nav';
 export type ListName = 'buzz' | 'best' | 'popular';
 
 export const Why = ({ p }: { p: Pick }) => <span className="why">{p.src && <Cover b={p.src} w={22} r={4} />}<span>{p.why}</span></span>;
+
+/** A few lines on what a book is about. Tapping them opens the book. */
+export function Blurb({ b, lines = 3, link = true }: { b: Book; lines?: number; link?: boolean }) {
+  const nav = useNav(), { text, busy } = useAbout(b), style = { WebkitLineClamp: lines };
+  if (busy && !text) return <span className="blurb wait" aria-hidden="true" style={{ height: `${lines * 1.4}em` }} />;
+  if (!text) return null;
+  return link ? <button type="button" className="blurb" aria-label={`About ${b.t}: ${text}`} onClick={() => nav.open(b)}><span style={style}>{text}</span><b>Read more</b></button> : <span className="blurb"><span style={style}>{text}</span></span>;
+}
 
 /** Swipeable covers. The one in front opens the book; its neighbours come forward. */
 export function Deck({ picks, i, onMove }: { picks: Pick[]; i: number; onMove: (i: number) => void }) {
@@ -72,6 +81,7 @@ export function Home({ at, setAt }: { at: number; setAt: (i: number) => void }) 
       <div className="head"><h1>Next read</h1><Round d={ICON.shuffle} label="Pick one for me" onClick={() => nav.go({ name: 'choose' })} /></div>
       <Deck picks={picks} i={i} onMove={setAt} />
       <div className="stack c pick" style={{ gap: 6 }} aria-live="polite"><h2>{p.book.t}</h2><span>{p.book.a}</span><Why p={p} /></div>
+      <Blurb b={p.book} />
       <div className="acts">
         <Round d={ICON.close} size={56} label="Not for me" onClick={() => nav.sheet({ kind: 'off', book: p.book })} />
         <Button pressed={on} onClick={() => { update((st) => (on ? unwant(st, p.book.id) : wantBook(st, p.book))); nav.say(on ? 'Removed from your list' : 'Saved to your list'); }}><Icon d={on ? ICON.check : ICON.plus} size={20} w={2.2} />{on ? 'Saved' : 'Want to read'}</Button>
@@ -103,7 +113,7 @@ export function Charts({ list, onList }: { list: ListName; onList: (l: ListName)
         const on = s.want.includes(book.id), read = !!s.read[book.id];
         return (
           <div className="item" key={book.id}>
-            <button type="button" className="open" onClick={() => nav.open(book)}>{list === 'popular' && <span className="num">{i + 1}</span>}<Cover b={book} w={64} r={8} /><span className="who"><b>{book.t}</b><span>{book.a}</span>{why && <em>{why}</em>}</span></button>
+            <button type="button" className="open" onClick={() => nav.open(book)}>{list === 'popular' && <span className="num">{i + 1}</span>}<Cover b={book} w={64} r={8} /><span className="who"><b>{book.t}</b><span>{book.a}</span>{why && <em>{why}</em>}<Blurb b={book} lines={2} link={false} /></span></button>
             {read ? <span className="small">Read</span> : <Round d={on ? ICON.check : ICON.plus} size={46} icon={20} label={`${on ? 'Remove' : 'Save'} ${book.t}`} pressed={on} onClick={() => update((st) => (on ? unwant(st, book.id) : wantBook(st, book)))} />}
           </div>
         );
@@ -124,7 +134,7 @@ export function Choose() {
       <div className="head"><Round d={ICON.back} label="Back" onClick={nav.back} /><h2 style={{ flex: 1, textAlign: 'center', paddingRight: 62 }}>Pick one for me</h2></div>
       <div className="mid c" aria-live="polite">
         <button type="button" aria-label={`Open ${b.t}`} onClick={() => nav.open(b)}><Cover b={b} w={186} r={14} className="big" key={b.id} /></button>
-        <h1 className="s" style={{ marginTop: 10 }}>{b.t}</h1><span>{b.a}</span><span style={{ fontWeight: 500 }}>{why}</span>
+        <h1 className="s" style={{ marginTop: 10 }}>{b.t}</h1><span>{b.a}</span><span style={{ fontWeight: 500 }}>{why}</span><Blurb b={b} lines={2} />
       </div>
       <Segments label="Length" value={len} onPick={(v) => { setLen(v); setSkip(0); }} items={seg<Length>(['Any', 'Short', 'Medium', 'Long'])} />
       <div style={{ marginTop: -10 }}><Segments label="Mood" value={mood} onPick={(v) => { setMood(v); setSkip(0); }} items={seg<Mood>(['Any', 'Gentle', 'Gripping', 'Thoughtful'])} /></div>

@@ -88,6 +88,12 @@ def main():
     for c in cur['books']:
         if c['like']: books[ids[c['id']]]['like'] = [ids[x] for x in c['like']]
 
+    by_title = {b['t']: b for b in books.values()}
+    for line in open('data/about_own.txt'):
+        t, text = line.rstrip('\n').split('|', 1)
+        if t not in by_title: print('no such book:', t); continue
+        by_title[t]['about'] = text
+
     row = lambda r: {'id': outside(r[0], r[1], r[2].split())['id'], 'why': r[3]}
     out = {'week': lists['week'], 'buzz': [row(r) for r in lists['buzz']],
            'popular': [{'id': i, 'why': ''} for i in lists['popular'] if i in books],

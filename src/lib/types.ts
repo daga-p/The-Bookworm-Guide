@@ -22,6 +22,8 @@ export interface State {
   genres: GenreId[];
   authors: string[];
   read: Record<string, ReadEntry>;
+  /** The reader's own reviews */
+  notes: Record<string, string>;
   want: string[];
   /** Books turned down, and what that taught us */
   off: string[];

@@ -6,7 +6,7 @@ import { bookOf, getState, patch, unread, update, unwant, useStore, wantBook } f
 import type { GenreId, Goal, State } from '../../lib/types';
 import { Button, Cover, Foot, ICON, Icon, Round, Worm, plural } from '../kit';
 import { useNav, type Route } from '../nav';
-import { Deck, Why } from './Discover';
+import { Deck, Blurb, Why } from './Discover';
 
 const STEPS = ['goal', 'genres', 'authors', 'hundred', 'loved', 'first', 'rhythm'];
 const toggle = <T,>(a: T[], x: T) => (a.includes(x) ? a.filter((y) => y !== x) : [...a, x]);
@@ -166,6 +166,7 @@ export function FirstStep() {
         <div className="stack c"><h1>Your first match</h1><p className="lead">Four more either side. Swipe to see them.</p></div>
         <Deck picks={picks} i={i} onMove={setI} />
         <div className="stack c pick"><h2>{p.book.t}</h2><span>{p.book.a}</span><Why p={p} /></div>
+        <Blurb b={p.book} />
       </div>
       <Foot>
         <Button className="gl pickable" pressed={on} onClick={() => update((st) => (on ? unwant(st, p.book.id) : wantBook(st, p.book)))}><Icon d={on ? ICON.check : ICON.plus} size={20} w={2.2} />{on ? 'On your list' : 'Want to read'}</Button>

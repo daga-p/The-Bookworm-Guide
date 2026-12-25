@@ -99,6 +99,14 @@ h2{font-size:20px;font-weight:600;letter-spacing:-.02em;line-height:1.2}
 .card{padding:16px 18px;border-radius:28px;display:flex;flex-direction:column;gap:10px;font-size:17px;line-height:1.45}
 .tags{display:flex;flex-wrap:wrap;gap:8px}.tags span{padding:7px 13px;border-radius:17px;background:var(--gl2);font-size:15px;font-weight:500}
 
+a.btn{text-decoration:none}
+.blurb{display:block;text-align:center;width:100%;text-wrap:pretty;font-size:16px;line-height:1.4;color:var(--t2)}.blurb span{display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden}.blurb b{display:block;min-height:26px;padding-top:4px;font-size:15px;font-weight:600;color:var(--tx)}
+.who .blurb{text-align:left;font-size:14px;line-height:1.35;margin-top:4px}
+.wait{border-radius:12px;background:var(--gl2);opacity:.5;width:100%}
+.rated{flex-direction:row;align-items:center;gap:22px}.rated>div:first-child{flex:none;display:flex;flex-direction:column;gap:4px}.rated strong{font-size:52px;line-height:.9;font-weight:600;letter-spacing:-.05em}.rated div>span{font-size:14px;line-height:1.3;color:var(--t2)}
+.stars{position:relative;width:max-content;font-size:17px!important;letter-spacing:2px;color:var(--gl2)!important}.stars i{position:absolute;inset:0 auto 0 0;overflow:hidden;white-space:nowrap;font-style:normal;color:var(--tx)}
+.bars{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}.bars>span{display:flex;align-items:center;gap:9px;font-variant-numeric:tabular-nums}.bars>span>i{flex:1;height:7px;border-radius:4px;background:var(--gl2);overflow:hidden}.bars i i{display:block;height:100%;border-radius:4px;background:var(--pri)}
+
 /* reading */
 .page{font-size:104px;line-height:.86;font-weight:600;letter-spacing:-.065em;margin-left:-5px;font-variant-numeric:tabular-nums}
 .slide{position:relative;height:60px;display:flex;flex-direction:column;justify-content:center}.slide input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize}.slide:focus-within{outline:3px solid var(--tx);outline-offset:2px;border-radius:14px}

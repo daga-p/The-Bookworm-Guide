@@ -1,6 +1,6 @@
 #!/bin/sh
 # Builds a self-contained preview into preview/, with covers packed in.
-# usage: scripts/build_preview.sh COVER_SHEETS_FOLDER
+# usage: scripts/build_preview.sh COVER_SHEETS_FOLDER   (holds the sheets, map.json and about.json)
 set -e
 cd "$(dirname "$0")/.."
 npx tsc --noEmit
