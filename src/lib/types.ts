@@ -1,0 +1,39 @@
+export type GenreId = 'fantasy' | 'crime' | 'romance' | 'smut' | 'literary' | 'sf' | 'historical' | 'horror' | 'memoir' | 'classics' | 'history' | 'nature' | 'funny';
+export type Rating = 'loved' | 'liked' | 'no' | '';
+export type Country = 'uk' | 'us' | 'de' | 'es' | 'fr' | 'pl';
+export type Goal = 'next' | 'more' | 'track' | '';
+
+export interface Book {
+  id: string;
+  /** title, author, year, cover id at Open Library (0 = none), pages (0 = unknown), genres, themes */
+  t: string; a: string; y: number; c: number; p: number; g: GenreId[]; th: string[];
+  /** Hand-written notes, present for a small set of books */
+  m?: string; tone?: string; skip?: string; about?: string; like?: string[];
+  dark?: 1;
+}
+
+export interface ReadEntry { r: Rating; on: string }
+export interface Reminders { on: boolean; days: number[]; time: string }
+
+export interface State {
+  v: 1;
+  onboarded: boolean;
+  goal: Goal;
+  genres: GenreId[];
+  authors: string[];
+  read: Record<string, ReadEntry>;
+  want: string[];
+  /** Books turned down, and what that taught us */
+  off: string[];
+  avoid: { authors: string[]; genres: GenreId[]; maxPages: number };
+  current: string;
+  progress: Record<string, { page: number; total: number }>;
+  /** Reading days as local YYYY-MM-DD */
+  days: string[];
+  reminders: Reminders;
+  country: Country;
+  shop: string;
+  theme: 'dark' | 'light';
+  /** Books the reader added that are not in the catalogue */
+  own: Record<string, Book>;
+}

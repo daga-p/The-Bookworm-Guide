@@ -1,0 +1,102 @@
+"""Build src/data/catalogue.json and lists.json.
+
+Usage: python3 scripts/build_catalogue.py top-100.json [alt-covers.json]
+Inputs in data/: ol.json (Open Library details), curated.json (hand-written book notes),
+extra_ol.json (details for listed books outside the Top 100s), lists.json (this week's lists).
+"""
+import json, re, sys, unicodedata
+
+GENRES = {'Fantasy': 'fantasy', 'Crime and thrillers': 'crime', 'Romance': 'romance', 'Smut': 'smut',
+          'Literary fiction': 'literary', 'Science fiction': 'sf', 'Historical fiction': 'historical', 'Horror': 'horror',
+          'Memoir': 'memoir', 'Classics': 'classics', 'History': 'history', 'Nature and science': 'nature', 'Funny books': 'funny'}
+
+# Theme shown to readers -> pattern matched against Open Library subjects
+THEMES = {
+    'Magic': r'\b(magic|wizards?|witch(es|craft)?|magicians)\b', 'Dragons': r'\bdragons?\b', 'Vampires': r'vampire', 'Faeries': r'\bfa(e|iry|iries|eries)\b',
+    'Myths retold': r'mytholog|\bmyths?\b|trojan war', 'Ghosts': r'ghost|haunted', 'Detectives': r'private investigators|detective|police',
+    'Murder': r'\bmurder|serial (killer|murder)', 'Missing people': r'missing (persons|children)|kidnapping|disappear', 'Spies': r'espionage|\bspies\b|intelligence service',
+    'Secrets': r'\bsecre(ts|cy)\b', 'Revenge': r'revenge|vengeance', 'Survival': r'surviv', 'Dystopia': r'dystopi|totalitarian',
+    'End of the world': r'apocalyp|end of the world|epidemics|plague', 'Space': r'life on other planets|space (flight|ships?|colonies)|interplanetary|astronaut|outer space',
+    'Robots and AI': r'artificial intelligence|robots?\b|androids|cyborg', 'Time travel': r'time travel', 'Family': r'\bfamil(y|ies)\b|domestic fiction',
+    'Sisters': r'\bsisters\b', 'Fathers and sons': r'fathers and sons', 'Mothers and daughters': r'mothers and daughters', 'Friendship': r'friendship',
+    'Growing up': r'coming of age|bildungsroman|adolescen|teenage', 'School days': r'\bschools?\b|college students|universit|boarding school', 'Marriage': r'\bmarriage|married (people|women)|divorce',
+    'Second chances': r'second chance', 'Enemies to lovers': r'enemies to lovers|enemies-to-lovers', 'Billionaires': r'billionaire', 'Mafia': r'\bmafia|organized crime',
+    'Sport': r'\b(hockey|baseball|football|athletes|sports)\b', 'Small towns': r'small town|city and town life|village', 'Queer love': r'lgbt|gay men|lesbian|\bgays?\b|bisexual|homosexual|queer',
+    'Grief': r'grief|bereavement|loss \(psych', 'Mental health': r'mental (health|illness)|depress|psychiatric', 'War': r'\bwar\b|military|soldiers', 'Second World War': r'world war,? \(?1939|holocaust|nazis?\b',
+    'Royal courts': r'kings and rulers|queens?\b|courts and courtiers|princes', 'Politics': r'politic|government', 'Race': r'race relations|racism|african american|slavery',
+    'Women’s lives': r'^women$|feminis|women, (fiction|biography)|women authors', 'Faith': r'religio|christian|monasteries|clergy', 'Books and writing': r'authorship|books and reading|booksellers|libraries|authors, fiction',
+    'Art and music': r'\bartists?\b|painters|musicians|rock (music|groups)|\bmusic\b', 'Food': r'\bcook(s|ing|ery)|restaurants|\bfood\b', 'Travel': r'voyages|description and travel|\btravel\b',
+    'Animals': r'\banimals?\b|\bdogs?\b|\bcats\b|\bbirds\b|horses', 'The wild': r'natural history|\bnature\b|forests|wilderness|\btrees\b|ocean', 'The sea': r'\bsea stories|seafaring|sailors|ship captains|shipwreck',
+    'The mind': r'psycholog(y|ical aspects)|\bbrain\b|neuro|cognition', 'Physics': r'physics|cosmology|quantum|big bang', 'Evolution': r'evolution|genetics|\bgenes?\b', 'Medicine': r'physicians|medicine|\bmedical|cancer',
+    'Satire': r'satir|parod'}
+THEMES = {k: re.compile(v, re.I) for k, v in THEMES.items()}
+
+
+def norm(s):
+    s = unicodedata.normalize('NFKD', s).encode('ascii', 'ignore').decode().lower()
+    return re.sub(r'[^a-z0-9]', '', re.sub(r'^the ', '', s))
+
+
+def key(title, author):
+    return norm(title) + '-' + norm(re.split(r',| and | & ', author)[0].split()[-1])
+
+
+def slug(title, author):
+    return 'x-' + (re.sub(r'\W+', '-', f'{title} {author}'.lower()).strip('-'))
+
+
+def main():
+    top = json.load(open(sys.argv[1])); alt = json.load(open(sys.argv[2])) if len(sys.argv) > 2 else {}
+    ol = json.load(open('data/ol.json')); cur = json.load(open('data/curated.json')); extra = json.load(open('data/extra_ol.json')); lists = json.load(open('data/lists.json'))
+    books, by_key, ranks = {}, {}, {}
+
+    def themes(subjects):
+        out = []
+        for name, rx in THEMES.items():
+            n = sum(1 for s in subjects if rx.search(s))
+            if n: out.append((n, name))
+        return [n for _, n in sorted(out, key=lambda x: -x[0])][:7]
+
+    def put(bid, title, author, year, cover, pages, genres, subjects):
+        k = key(title, author)
+        if k in by_key: bid = by_key[k]
+        b = books.setdefault(bid, {'id': bid, 't': title, 'a': author, 'y': year, 'c': cover, 'p': pages or 0, 'g': [], 'th': themes(subjects or [])})
+        by_key[k] = bid
+        b['g'] += [g for g in genres if g not in b['g']]
+        return b
+
+    for name, rows in top.items():
+        g = GENRES[name]; ranks[g] = []
+        for r in rows:
+            d = ol.get(r.get('id') or '', {})
+            c = re.search(r'id/(\d+)', r['cover']) if r.get('cover') else None
+            bid = r.get('id') or slug(r['title'], r['author'])
+            b = put(bid, r['title'], r['author'], r['year'], alt.get(bid, [int(c[1]) if c else 0])[0], d.get('number_of_pages_median'), [g], d.get('subject'))
+            if r.get('dark'): b['dark'] = 1
+            ranks[g].append(b['id'])
+
+    def outside(title, author, genres):
+        if key(title, author) in by_key: return books[by_key[key(title, author)]]
+        d = extra.get(title) or {}
+        return put(d.get('key', '').split('/')[-1] or slug(title, author), title, author, d.get('first_publish_year') or 0, d.get('cover_i') or 0, d.get('number_of_pages_median'), genres, d.get('subject'))
+
+    ids = {}
+    for c in cur['books']:
+        b = outside(c['title'], c['author'], c['genres']); ids[c['id']] = b['id']
+        b['g'] += [g for g in c['genres'] if g not in b['g']]
+        b.update(p=c['pages'], m=c['mood'], tone=c['tone'], skip=c['not'], about=c['blurb'])
+    for c in cur['books']:
+        if c['like']: books[ids[c['id']]]['like'] = [ids[x] for x in c['like']]
+
+    row = lambda r: {'id': outside(r[0], r[1], r[2].split())['id'], 'why': r[3]}
+    out = {'week': lists['week'], 'buzz': [row(r) for r in lists['buzz']],
+           'popular': [{'id': i, 'why': ''} for i in lists['popular'] if i in books],
+           'best': {k: {'source': v['source'], 'rows': [row(r) for r in v['rows']]} for k, v in lists['best'].items()}}
+    dump = lambda o, f: open(f, 'w').write(json.dumps(o, ensure_ascii=False, separators=(',', ':')).replace('},{"id"', '},\n{"id"') + '\n')
+    dump({'books': list(books.values()), 'ranks': ranks, 'wall': [[ids[x] for x in c] for c in cur['wall']],
+          'authors': [{'name': a[0], 'g': a[1], 'b': ids[a[2]]} for a in cur['authors'] if a[2] in ids]}, 'src/data/catalogue.json')
+    dump(out, 'src/data/lists.json')
+    print(len(books), 'books;', sum(1 for b in books.values() if b['p']), 'with pages;', sum(1 for b in books.values() if b['th']), 'with themes')
+
+
+main()

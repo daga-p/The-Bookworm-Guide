@@ -1,0 +1,397 @@
+{
+ "week": "2026-12-25",
+ "buzz": [
+  [
+   "Heated Rivalry",
+   "Rachel Reid",
+   "romance smut",
+   "Named in four BookTok round-ups this year"
+  ],
+  [
+   "Threshing Day",
+   "Rebecca Yarros",
+   "fantasy romance",
+   "New Fourth Wing world story, all over BookTok"
+  ],
+  [
+   "A Court of Splintered Harmony",
+   "Sarah J. Maas",
+   "fantasy romance",
+   "BookTok favourite and a December bestseller"
+  ],
+  [
+   "Daggermouth",
+   "H. M. Wolfe",
+   "fantasy romance",
+   "In two BookTok round-ups this year"
+  ],
+  [
+   "Project Hail Mary",
+   "Andy Weir",
+   "sf",
+   "Back on BookTok, and near the top in the US"
+  ],
+  [
+   "The Night We Met",
+   "Abby Jimenez",
+   "romance",
+   "In two December BookTok lists"
+  ],
+  [
+   "Yesteryear",
+   "Caro Claire Burke",
+   "literary",
+   "On a December BookTok list, and selling in Germany and Italy"
+  ],
+  [
+   "The Calamity Club",
+   "Kathryn Stockett",
+   "historical",
+   "BookTok pick and a US bestseller"
+  ]
+ ],
+ "best": {
+  "uk": {
+   "source": "UK charts reported in the week to 19 December",
+   "rows": [
+    [
+     "Murdoku",
+     "M. Garand",
+     "funny",
+     "Murder mystery logic puzzles"
+    ],
+    [
+     "Michael",
+     "Bob Mortimer",
+     "funny",
+     ""
+    ],
+    [
+     "London Falling",
+     "Patrick Radden Keefe",
+     "history",
+     ""
+    ],
+    [
+     "The Killer Isn't Alice",
+     "Iris Starling",
+     "crime",
+     ""
+    ],
+    [
+     "The Correspondent",
+     "Virginia Evans",
+     "literary",
+     ""
+    ],
+    [
+     "Is It Too Late to Make a Run for It?",
+     "Judi Dench",
+     "memoir",
+     "With Brendan O’Hea"
+    ]
+   ]
+  },
+  "us": {
+   "source": "US charts reported in the week to 12 December",
+   "rows": [
+    [
+     "The Calamity Club",
+     "Kathryn Stockett",
+     "historical",
+     ""
+    ],
+    [
+     "Whale Harbor",
+     "Mary Beth Keane",
+     "literary",
+     ""
+    ],
+    [
+     "A Court of Splintered Harmony",
+     "Sarah J. Maas",
+     "fantasy romance",
+     ""
+    ],
+    [
+     "The French Illusion",
+     "John Grisham",
+     "crime",
+     ""
+    ],
+    [
+     "The Fires of December",
+     "Brandon Sanderson",
+     "fantasy",
+     ""
+    ],
+    [
+     "Project Hail Mary",
+     "Andy Weir",
+     "sf",
+     ""
+    ],
+    [
+     "Whistler",
+     "Ann Patchett",
+     "literary",
+     ""
+    ]
+   ]
+  },
+  "de": {
+   "source": "German charts reported in December",
+   "rows": [
+    [
+     "Der Nachtzug",
+     "Sebastian Fitzek",
+     "crime",
+     ""
+    ],
+    [
+     "Broder",
+     "Dörte Hansen",
+     "literary",
+     ""
+    ],
+    [
+     "Pony Show",
+     "Juli Zeh",
+     "literary",
+     ""
+    ],
+    [
+     "Die Lücken",
+     "Shida Bazyar",
+     "literary",
+     ""
+    ],
+    [
+     "Ein und Alles",
+     "Martin Suter",
+     "literary",
+     ""
+    ],
+    [
+     "The Correspondent",
+     "Virginia Evans",
+     "literary",
+     "In German: Die Briefeschreiberin"
+    ]
+   ]
+  },
+  "es": {
+   "source": "Spanish charts reported in the week to 25 December",
+   "rows": [
+    [
+     "La hora antes del alba",
+     "Isabel Allende",
+     "historical",
+     ""
+    ],
+    [
+     "Cosamala",
+     "Alana S. Portero",
+     "literary",
+     ""
+    ],
+    [
+     "Espinas en el aire",
+     "Javier Castillo",
+     "crime",
+     ""
+    ],
+    [
+     "Todas las noches, todas las ciudades",
+     "Dolores Redondo",
+     "crime",
+     ""
+    ],
+    [
+     "La hipótesis más peligrosa",
+     "Arturo Pérez-Reverte",
+     "historical",
+     ""
+    ],
+    [
+     "El viaje",
+     "Eloy Moreno",
+     "literary",
+     ""
+    ]
+   ]
+  },
+  "fr": {
+   "source": "French charts reported in the week to 20 December",
+   "rows": [
+    [
+     "L'Inconnue du quai de Javel",
+     "Philippe Jaenada",
+     "literary",
+     ""
+    ],
+    [
+     "Changer l'eau des fleurs",
+     "Valérie Perrin",
+     "literary",
+     "Back in the charts with the film"
+    ],
+    [
+     "Le Palais",
+     "François-Henri Désérable",
+     "literary",
+     ""
+    ],
+    [
+     "Je",
+     "Lilia Hassaine",
+     "literary",
+     ""
+    ]
+   ]
+  },
+  "pl": {
+   "source": "Polish charts reported to 13 December",
+   "rows": [
+    [
+     "Świata jest za dużo",
+     "Olga Tokarczuk",
+     "literary",
+     ""
+    ],
+    [
+     "Posusz",
+     "Maciej Siembieda",
+     "crime",
+     ""
+    ],
+    [
+     "Konfrontacja",
+     "Remigiusz Mróz",
+     "crime",
+     ""
+    ],
+    [
+     "Waldkauz",
+     "Szczepan Twardoch",
+     "literary",
+     ""
+    ],
+    [
+     "Schronisko, które przestało istnieć",
+     "Sławek Gortych",
+     "crime",
+     ""
+    ],
+    [
+     "Sunrise on the Reaping",
+     "Suzanne Collins",
+     "sf",
+     "In Polish: Wschód słońca w dniu dożynek"
+    ]
+   ]
+  }
+ },
+ "popular": [
+  "OL17930368W",
+  "OL1968368W",
+  "OL2010879W",
+  "OL27310398W",
+  "OL82563W",
+  "OL21216897W",
+  "OL21640039W",
+  "OL1063267W",
+  "OL5735363W",
+  "OL22367098W",
+  "OL24390422W",
+  "OL19761410W",
+  "OL893414W",
+  "OL796465W",
+  "OL527464W",
+  "OL38128674W",
+  "OL2629977W",
+  "OL27297240W",
+  "OL15992072W",
+  "OL17590212W",
+  "OL20646061W",
+  "OL19744000W",
+  "OL19096402W",
+  "OL25740044W",
+  "OL25436364W",
+  "OL492658W",
+  "OL66554W",
+  "OL1168083W",
+  "OL18108064W",
+  "OL43426400W",
+  "OL2780331W",
+  "OL498556W",
+  "OL43254128W",
+  "OL25515697W",
+  "OL27482W",
+  "OL8483260W",
+  "OL1037811W",
+  "OL27729743W",
+  "OL36461606W",
+  "OL35137995W",
+  "OL5781992W",
+  "OL55806W",
+  "OL1268413W",
+  "OL1168007W",
+  "OL492640W",
+  "OL1230613W",
+  "OL10263W",
+  "OL29226517W",
+  "OL17356883W",
+  "OL24542623W",
+  "OL39181496W",
+  "OL42975424W",
+  "OL27245843W",
+  "OL35677398W",
+  "OL34224558W",
+  "OL36046809W",
+  "OL5782000W",
+  "OL28952677W",
+  "OL15839737W",
+  "OL244537W",
+  "OL17850410W",
+  "OL36196411W",
+  "OL16014245W",
+  "OL17076473W",
+  "OL5735360W",
+  "OL1968364W",
+  "OL273184W",
+  "OL4847873W",
+  "OL18020194W",
+  "OL4461578W",
+  "OL18203673W",
+  "OL17370186W",
+  "OL20006629W",
+  "OL17352669W",
+  "OL20965973W",
+  "OL19714233W",
+  "OL27818823W",
+  "OL17713267W",
+  "OL21177W",
+  "OL1822313W",
+  "OL5720023W",
+  "OL46532784W",
+  "OL257943W",
+  "OL1874705W",
+  "OL2917168W",
+  "OL17078706W",
+  "OL8165007W",
+  "OL22454503W",
+  "OL99079W",
+  "OL166894W",
+  "OL20234863W",
+  "OL1878267W",
+  "OL38382569W",
+  "OL39171653W",
+  "OL20716197W",
+  "OL81613W",
+  "OL28181491W",
+  "OL45032671W",
+  "OL25291486W",
+  "OL82536W"
+ ]
+}

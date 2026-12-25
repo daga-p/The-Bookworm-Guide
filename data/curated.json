@@ -1,0 +1,915 @@
+{
+ "books": [
+  {
+   "id": "circe",
+   "title": "Circe",
+   "author": "Madeline Miller",
+   "pages": 350,
+   "genres": [
+    "fantasy",
+    "historical"
+   ],
+   "mood": "Thoughtful",
+   "tone": "A Greek myth retold by the witch herself.",
+   "not": "You want a fast plot.",
+   "blurb": "Banished to an island, a minor goddess teaches herself witchcraft and decides who she wants to be.",
+   "like": []
+  },
+  {
+   "id": "hailmary",
+   "title": "Project Hail Mary",
+   "author": "Andy Weir",
+   "pages": 480,
+   "genres": [
+    "sf"
+   ],
+   "mood": "Gripping",
+   "tone": "Science puzzles and a big heart.",
+   "not": "Technical detail loses you.",
+   "blurb": "A teacher wakes up alone on a spaceship and has to remember why he is there.",
+   "like": []
+  },
+  {
+   "id": "murderclub",
+   "title": "The Thursday Murder Club",
+   "author": "Richard Osman",
+   "pages": 380,
+   "genres": [
+    "crime",
+    "funny"
+   ],
+   "mood": "Gentle",
+   "tone": "Four retired friends and a real murder.",
+   "not": "You like your crime dark.",
+   "blurb": "Residents of a retirement village meet weekly to look at cold cases, until a fresh one arrives.",
+   "like": []
+  },
+  {
+   "id": "nightcircus",
+   "title": "The Night Circus",
+   "author": "Erin Morgenstern",
+   "pages": 390,
+   "genres": [
+    "fantasy",
+    "romance"
+   ],
+   "mood": "Gentle",
+   "tone": "All atmosphere, slow and dreamlike.",
+   "not": "You want a fast plot.",
+   "blurb": "Two young magicians compete inside a circus that only opens at night.",
+   "like": []
+  },
+  {
+   "id": "nevergo",
+   "title": "Never Let Me Go",
+   "author": "Kazuo Ishiguro",
+   "pages": 290,
+   "genres": [
+    "literary",
+    "sf"
+   ],
+   "mood": "Thoughtful",
+   "tone": "Quiet, and then devastating.",
+   "not": "You need a hopeful ending.",
+   "blurb": "Three friends look back on a sheltered school and the future it prepared them for.",
+   "like": []
+  },
+  {
+   "id": "midnight",
+   "title": "The Midnight Library",
+   "author": "Matt Haig",
+   "pages": 300,
+   "genres": [
+    "literary",
+    "fantasy"
+   ],
+   "mood": "Thoughtful",
+   "tone": "A warm story about roads not taken.",
+   "not": "You prefer subtle messages.",
+   "blurb": "Between life and death, a woman tries out the lives she could have lived.",
+   "like": []
+  },
+  {
+   "id": "tomorrow",
+   "title": "Tomorrow, and Tomorrow, and Tomorrow",
+   "author": "Gabrielle Zevin",
+   "pages": 410,
+   "genres": [
+    "literary"
+   ],
+   "mood": "Thoughtful",
+   "tone": "Friendship, work and making games.",
+   "not": "You want a neat romance.",
+   "blurb": "Two friends build video games together across thirty years.",
+   "like": []
+  },
+  {
+   "id": "pride",
+   "title": "Pride and Prejudice",
+   "author": "Jane Austen",
+   "pages": 400,
+   "genres": [
+    "classics",
+    "romance",
+    "funny"
+   ],
+   "mood": "Gentle",
+   "tone": "Sharp, funny and romantic.",
+   "not": "Older language slows you down.",
+   "blurb": "Elizabeth Bennet misjudges a proud man, and he misjudges her.",
+   "like": []
+  },
+  {
+   "id": "dune",
+   "title": "Dune",
+   "author": "Frank Herbert",
+   "pages": 600,
+   "genres": [
+    "sf",
+    "classics"
+   ],
+   "mood": "Gripping",
+   "tone": "Politics and prophecy on a desert planet.",
+   "not": "You want something short.",
+   "blurb": "A young heir is thrown into a war over the most valuable substance in the universe.",
+   "like": []
+  },
+  {
+   "id": "gonegirl",
+   "title": "Gone Girl",
+   "author": "Gillian Flynn",
+   "pages": 420,
+   "genres": [
+    "crime"
+   ],
+   "mood": "Gripping",
+   "tone": "A marriage told by two liars.",
+   "not": "You need someone to like.",
+   "blurb": "A wife disappears on her anniversary, and everyone suspects her husband.",
+   "like": []
+  },
+  {
+   "id": "becoming",
+   "title": "Becoming",
+   "author": "Michelle Obama",
+   "pages": 430,
+   "genres": [
+    "memoir"
+   ],
+   "mood": "Gentle",
+   "tone": "Open, warm and direct.",
+   "not": "You want political gossip.",
+   "blurb": "From Chicago to the White House, in her own words.",
+   "like": []
+  },
+  {
+   "id": "hobbit",
+   "title": "The Hobbit",
+   "author": "J. R. R. Tolkien",
+   "pages": 310,
+   "genres": [
+    "fantasy",
+    "classics"
+   ],
+   "mood": "Gentle",
+   "tone": "A comfortable adventure.",
+   "not": "Songs and side trips annoy you.",
+   "blurb": "A homebody is talked into a quest for a dragon’s treasure.",
+   "like": []
+  },
+  {
+   "id": "piranesi",
+   "title": "Piranesi",
+   "author": "Susanna Clarke",
+   "pages": 270,
+   "genres": [
+    "fantasy",
+    "literary"
+   ],
+   "mood": "Thoughtful",
+   "tone": "One person alone in a strange, beautiful place, piecing together who they are.",
+   "not": "You want answers early. The first 60 pages are a puzzle.",
+   "blurb": "A man lives in an endless house of statues and tides. He keeps careful notes, and they stop adding up.",
+   "like": [
+    "circe",
+    "nightcircus"
+   ]
+  },
+  {
+   "id": "klara",
+   "title": "Klara and the Sun",
+   "author": "Kazuo Ishiguro",
+   "pages": 310,
+   "genres": [
+    "literary",
+    "sf"
+   ],
+   "mood": "Thoughtful",
+   "tone": "A gentle outsider tries to understand people.",
+   "not": "You want fast science fiction.",
+   "blurb": "An artificial friend watches the family that chose her and works out what love asks of people.",
+   "like": [
+    "nevergo",
+    "hailmary"
+   ]
+  },
+  {
+   "id": "penelopiad",
+   "title": "The Penelopiad",
+   "author": "Margaret Atwood",
+   "pages": 200,
+   "genres": [
+    "fantasy",
+    "literary",
+    "historical"
+   ],
+   "mood": "Thoughtful",
+   "tone": "Another Greek myth, told by the woman left at home. Sharper and funnier.",
+   "not": "You want a long, immersive novel.",
+   "blurb": "Penelope tells her side of the Odyssey from the underworld.",
+   "like": [
+    "circe"
+   ]
+  },
+  {
+   "id": "psalm",
+   "title": "A Psalm for the Wild-Built",
+   "author": "Becky Chambers",
+   "pages": 160,
+   "genres": [
+    "sf",
+    "nature"
+   ],
+   "mood": "Gentle",
+   "tone": "Kind, hopeful and short enough for a weekend.",
+   "not": "You need high stakes.",
+   "blurb": "A tea monk and a robot walk into the wilderness and talk about what people need.",
+   "like": [
+    "midnight",
+    "hobbit"
+   ]
+  },
+  {
+   "id": "lefthand",
+   "title": "The Left Hand of Darkness",
+   "author": "Ursula K. Le Guin",
+   "pages": 300,
+   "genres": [
+    "sf",
+    "classics"
+   ],
+   "mood": "Thoughtful",
+   "tone": "A whole society, built from one bold idea.",
+   "not": "You want quick action.",
+   "blurb": "An envoy to a frozen world must learn to trust the one person who believes him.",
+   "like": [
+    "dune"
+   ]
+  },
+  {
+   "id": "babel",
+   "title": "Babel",
+   "author": "R. F. Kuang",
+   "pages": 540,
+   "genres": [
+    "fantasy",
+    "historical"
+   ],
+   "mood": "Gripping",
+   "tone": "Magic made from translation, in 1830s Oxford.",
+   "not": "Footnotes put you off.",
+   "blurb": "Students at a translation institute discover what their magic pays for.",
+   "like": [
+    "nightcircus",
+    "hobbit"
+   ]
+  },
+  {
+   "id": "legends",
+   "title": "Legends & Lattes",
+   "author": "Travis Baldree",
+   "pages": 300,
+   "genres": [
+    "fantasy",
+    "romance",
+    "funny"
+   ],
+   "mood": "Gentle",
+   "tone": "Low stakes and very cosy.",
+   "not": "You need danger to keep reading.",
+   "blurb": "An orc retires from adventuring to open a coffee shop.",
+   "like": [
+    "hobbit",
+    "nightcircus"
+   ]
+  },
+  {
+   "id": "foster",
+   "title": "Foster",
+   "author": "Claire Keegan",
+   "pages": 90,
+   "genres": [
+    "literary",
+    "historical"
+   ],
+   "mood": "Thoughtful",
+   "tone": "One evening’s reading that stays for weeks.",
+   "not": "You want a big plot.",
+   "blurb": "A girl is sent to relatives on a farm for the summer, and finds a warmth she has never known.",
+   "like": [
+    "nevergo"
+   ]
+  },
+  {
+   "id": "drive",
+   "title": "Drive Your Plow Over the Bones of the Dead",
+   "author": "Olga Tokarczuk",
+   "pages": 270,
+   "genres": [
+    "crime",
+    "literary"
+   ],
+   "mood": "Gripping",
+   "tone": "A murder mystery with a wonderfully odd narrator.",
+   "not": "You want a tidy police case.",
+   "blurb": "In a remote Polish village, men are dying, and one woman blames the animals.",
+   "like": [
+    "murderclub",
+    "gonegirl"
+   ]
+  },
+  {
+   "id": "silent",
+   "title": "The Silent Patient",
+   "author": "Alex Michaelides",
+   "pages": 340,
+   "genres": [
+    "crime"
+   ],
+   "mood": "Gripping",
+   "tone": "Short chapters and a late twist.",
+   "not": "You dislike unreliable narrators.",
+   "blurb": "A painter shoots her husband and never speaks again. Her therapist wants to know why.",
+   "like": [
+    "gonegirl"
+   ]
+  },
+  {
+   "id": "rebecca",
+   "title": "Rebecca",
+   "author": "Daphne du Maurier",
+   "pages": 430,
+   "genres": [
+    "classics",
+    "romance",
+    "crime",
+    "horror"
+   ],
+   "mood": "Gripping",
+   "tone": "Romance with something wrong underneath.",
+   "not": "You want a bold heroine.",
+   "blurb": "A young bride moves into a grand house that still belongs to the first wife.",
+   "like": [
+    "pride",
+    "gonegirl"
+   ]
+  },
+  {
+   "id": "beach",
+   "title": "Beach Read",
+   "author": "Emily Henry",
+   "pages": 360,
+   "genres": [
+    "romance",
+    "funny"
+   ],
+   "mood": "Gentle",
+   "tone": "Quick banter, with some grief behind it.",
+   "not": "You want pure comedy.",
+   "blurb": "Two blocked writers with neighbouring houses swap genres for a summer.",
+   "like": [
+    "pride"
+   ]
+  },
+  {
+   "id": "educated",
+   "title": "Educated",
+   "author": "Tara Westover",
+   "pages": 380,
+   "genres": [
+    "memoir"
+   ],
+   "mood": "Gripping",
+   "tone": "A true story that reads like a novel.",
+   "not": "Family violence is hard for you to read.",
+   "blurb": "Raised off the grid in Idaho, she first enters a classroom at seventeen.",
+   "like": [
+    "becoming"
+   ]
+  },
+  {
+   "id": "trees",
+   "title": "The Hidden Life of Trees",
+   "author": "Peter Wohlleben",
+   "pages": 270,
+   "genres": [
+    "nature"
+   ],
+   "mood": "Gentle",
+   "tone": "Will change your next walk.",
+   "not": "You want hard data.",
+   "blurb": "A forester explains how trees share food, warnings and time.",
+   "like": []
+  },
+  {
+   "id": "hill",
+   "title": "The Haunting of Hill House",
+   "author": "Shirley Jackson",
+   "pages": 210,
+   "genres": [
+    "horror",
+    "classics"
+   ],
+   "mood": "Gripping",
+   "tone": "Frightening without any gore.",
+   "not": "You want every question answered.",
+   "blurb": "Four people stay in a house that seems to want one of them.",
+   "like": []
+  },
+  {
+   "id": "mexican",
+   "title": "Mexican Gothic",
+   "author": "Silvia Moreno-Garcia",
+   "pages": 300,
+   "genres": [
+    "horror",
+    "historical"
+   ],
+   "mood": "Gripping",
+   "tone": "A rotting mansion and a stylish heroine.",
+   "not": "Body horror puts you off.",
+   "blurb": "In 1950s Mexico, a socialite goes to rescue her cousin from a strange family.",
+   "like": []
+  },
+  {
+   "id": "rose",
+   "title": "The Name of the Rose",
+   "author": "Umberto Eco",
+   "pages": 540,
+   "genres": [
+    "historical",
+    "crime",
+    "history"
+   ],
+   "mood": "Thoughtful",
+   "tone": "A detective story inside a medieval library.",
+   "not": "Long digressions lose you.",
+   "blurb": "A friar investigates deaths in an abbey that guards its books too well.",
+   "like": [
+    "murderclub"
+   ]
+  },
+  {
+   "id": "sapiens",
+   "title": "Sapiens",
+   "author": "Yuval Noah Harari",
+   "pages": 460,
+   "genres": [
+    "history",
+    "nature"
+   ],
+   "mood": "Thoughtful",
+   "tone": "Big ideas in plain language.",
+   "not": "You want close detail.",
+   "blurb": "How one kind of human came to run the planet.",
+   "like": []
+  },
+  {
+   "id": "guards",
+   "title": "Guards! Guards!",
+   "author": "Terry Pratchett",
+   "pages": 380,
+   "genres": [
+    "funny",
+    "fantasy"
+   ],
+   "mood": "Gentle",
+   "tone": "A comic fantasy with a warm centre.",
+   "not": "Puns make you groan.",
+   "blurb": "The worst night watch in the city has to deal with a dragon.",
+   "like": [
+    "hobbit",
+    "murderclub"
+   ]
+  },
+  {
+   "id": "solaris",
+   "title": "Solaris",
+   "author": "Stanisław Lem",
+   "pages": 210,
+   "genres": [
+    "sf",
+    "classics"
+   ],
+   "mood": "Thoughtful",
+   "tone": "First contact with something truly unknowable.",
+   "not": "You want clear answers.",
+   "blurb": "On a station above a living ocean, the crew’s memories start turning up in person.",
+   "like": [
+    "dune",
+    "hailmary"
+   ]
+  },
+  {
+   "id": "shadow",
+   "title": "The Shadow of the Wind",
+   "author": "Carlos Ruiz Zafón",
+   "pages": 490,
+   "genres": [
+    "historical",
+    "crime"
+   ],
+   "mood": "Gripping",
+   "tone": "A book lover’s mystery in post-war Barcelona.",
+   "not": "Melodrama bothers you.",
+   "blurb": "A boy finds a novel, then learns someone is burning every copy.",
+   "like": [
+    "nightcircus"
+   ]
+  },
+  {
+   "id": "housemaid",
+   "title": "The Housemaid",
+   "author": "Freida McFadden",
+   "pages": 330,
+   "genres": [
+    "crime"
+   ],
+   "mood": "Gripping",
+   "tone": "Fast, twisty and easy to finish.",
+   "not": "You want believable twists.",
+   "blurb": "A live-in job looks perfect until she notices her door only locks from outside.",
+   "like": [
+    "gonegirl"
+   ]
+  },
+  {
+   "id": "yellowface",
+   "title": "Yellowface",
+   "author": "R. F. Kuang",
+   "pages": 320,
+   "genres": [
+    "literary",
+    "crime"
+   ],
+   "mood": "Gripping",
+   "tone": "A publishing satire that reads like a thriller.",
+   "not": "You need someone to like.",
+   "blurb": "A struggling writer steals her dead friend’s manuscript.",
+   "like": []
+  },
+  {
+   "id": "fourthwing",
+   "title": "Fourth Wing",
+   "author": "Rebecca Yarros",
+   "pages": 520,
+   "genres": [
+    "fantasy",
+    "romance"
+   ],
+   "mood": "Gripping",
+   "tone": "Dragons, danger and a slow-burn romance.",
+   "not": "You want quiet, literary fantasy.",
+   "blurb": "A would-be scholar is sent to a deadly school for dragon riders.",
+   "like": []
+  },
+  {
+   "id": "evelyn",
+   "title": "The Seven Husbands of Evelyn Hugo",
+   "author": "Taylor Jenkins Reid",
+   "pages": 390,
+   "genres": [
+    "historical",
+    "romance"
+   ],
+   "mood": "Gripping",
+   "tone": "Old Hollywood glamour with a secret.",
+   "not": "You want a light romance.",
+   "blurb": "A film star finally tells the truth about her seven marriages.",
+   "like": []
+  },
+  {
+   "id": "orbital",
+   "title": "Orbital",
+   "author": "Samantha Harvey",
+   "pages": 140,
+   "genres": [
+    "literary",
+    "sf"
+   ],
+   "mood": "Thoughtful",
+   "tone": "One day in orbit, written like music.",
+   "not": "You need a plot to hold on to.",
+   "blurb": "Six people circle the Earth sixteen times in a single day, watching home from far away.",
+   "like": [
+    "hailmary"
+   ]
+  },
+  {
+   "id": "intermezzo",
+   "title": "Intermezzo",
+   "author": "Sally Rooney",
+   "pages": 440,
+   "genres": [
+    "literary",
+    "romance"
+   ],
+   "mood": "Thoughtful",
+   "tone": "Two brothers, grief and complicated love.",
+   "not": "You want things said plainly.",
+   "blurb": "After their father dies, a lawyer and a chess player try to work out how to live.",
+   "like": [
+    "tomorrow"
+   ]
+  },
+  {
+   "id": "funnystory",
+   "title": "Funny Story",
+   "author": "Emily Henry",
+   "pages": 390,
+   "genres": [
+    "romance",
+    "funny"
+   ],
+   "mood": "Gentle",
+   "tone": "Fake dating with real feeling.",
+   "not": "You want surprises.",
+   "blurb": "Two people whose exes ran off together end up sharing a flat.",
+   "like": []
+  },
+  {
+   "id": "achilles",
+   "title": "The Song of Achilles",
+   "author": "Madeline Miller",
+   "pages": 350,
+   "genres": [
+    "fantasy",
+    "historical",
+    "romance"
+   ],
+   "mood": "Thoughtful",
+   "tone": "A love story you know will hurt.",
+   "not": "You need a hopeful ending.",
+   "blurb": "The Trojan War, told by the man who loved its greatest soldier.",
+   "like": []
+  },
+  {
+   "id": "orient",
+   "title": "Murder on the Orient Express",
+   "author": "Agatha Christie",
+   "pages": 250,
+   "genres": [
+    "crime",
+    "classics"
+   ],
+   "mood": "Gripping",
+   "tone": "The famous solution still surprises.",
+   "not": "You want action.",
+   "blurb": "A snowbound train, a dead passenger and a carriage full of alibis.",
+   "like": []
+  },
+  {
+   "id": "shining",
+   "title": "The Shining",
+   "author": "Stephen King",
+   "pages": 500,
+   "genres": [
+    "horror"
+   ],
+   "mood": "Gripping",
+   "tone": "A slow walk into something terrible.",
+   "not": "You read alone at night.",
+   "blurb": "A family looks after an empty mountain hotel for the winter.",
+   "like": []
+  }
+ ],
+ "wall": [
+  [
+   "circe",
+   "yellowface",
+   "hobbit",
+   "intermezzo",
+   "mexican"
+  ],
+  [
+   "klara",
+   "piranesi",
+   "beach",
+   "solaris",
+   "rebecca"
+  ],
+  [
+   "tomorrow",
+   "babel",
+   "pride",
+   "housemaid",
+   "legends"
+  ],
+  [
+   "funnystory",
+   "lefthand",
+   "rose",
+   "nightcircus",
+   "dune"
+  ]
+ ],
+ "authors": [
+  [
+   "Madeline Miller",
+   [
+    "fantasy",
+    "historical"
+   ],
+   "circe"
+  ],
+  [
+   "Kazuo Ishiguro",
+   [
+    "literary",
+    "sf"
+   ],
+   "nevergo"
+  ],
+  [
+   "Susanna Clarke",
+   [
+    "fantasy",
+    "historical"
+   ],
+   "piranesi"
+  ],
+  [
+   "Olga Tokarczuk",
+   [
+    "literary",
+    "crime"
+   ],
+   "drive"
+  ],
+  [
+   "Ursula K. Le Guin",
+   [
+    "sf",
+    "fantasy",
+    "classics"
+   ],
+   "lefthand"
+  ],
+  [
+   "Richard Osman",
+   [
+    "crime",
+    "funny"
+   ],
+   "murderclub"
+  ],
+  [
+   "Emily Henry",
+   [
+    "romance",
+    "funny"
+   ],
+   "beach"
+  ],
+  [
+   "Carlos Ruiz Zafón",
+   [
+    "historical",
+    "crime"
+   ],
+   "shadow"
+  ],
+  [
+   "Terry Pratchett",
+   [
+    "funny",
+    "fantasy"
+   ],
+   "guards"
+  ],
+  [
+   "Claire Keegan",
+   [
+    "literary",
+    "historical"
+   ],
+   "foster"
+  ],
+  [
+   "Stanisław Lem",
+   [
+    "sf",
+    "classics"
+   ],
+   "solaris"
+  ],
+  [
+   "Margaret Atwood",
+   [
+    "literary",
+    "sf"
+   ],
+   "penelopiad"
+  ],
+  [
+   "Agatha Christie",
+   [
+    "crime",
+    "classics"
+   ],
+   "orient"
+  ],
+  [
+   "Fred Vargas",
+   [
+    "crime"
+   ],
+   "vargas"
+  ],
+  [
+   "Jane Austen",
+   [
+    "romance",
+    "classics"
+   ],
+   "pride"
+  ],
+  [
+   "Shirley Jackson",
+   [
+    "horror",
+    "classics"
+   ],
+   "hill"
+  ],
+  [
+   "Stephen King",
+   [
+    "horror",
+    "crime"
+   ],
+   "shining"
+  ],
+  [
+   "Silvia Moreno-Garcia",
+   [
+    "horror",
+    "historical"
+   ],
+   "mexican"
+  ],
+  [
+   "Tara Westover",
+   [
+    "memoir"
+   ],
+   "educated"
+  ],
+  [
+   "Michelle Obama",
+   [
+    "memoir"
+   ],
+   "becoming"
+  ],
+  [
+   "Yuval Noah Harari",
+   [
+    "history"
+   ],
+   "sapiens"
+  ],
+  [
+   "Umberto Eco",
+   [
+    "historical",
+    "history"
+   ],
+   "rose"
+  ],
+  [
+   "Peter Wohlleben",
+   [
+    "nature"
+   ],
+   "trees"
+  ],
+  [
+   "Becky Chambers",
+   [
+    "sf"
+   ],
+   "psalm"
+  ]
+ ]
+}

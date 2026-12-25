@@ -1,0 +1,61 @@
+import raw from '../data/catalogue.json';
+import rawLists from '../data/lists.json';
+import type { Book, Country, GenreId } from './types';
+
+const data = raw as unknown as { books: Book[]; ranks: Record<GenreId, string[]>; wall: string[][]; authors: { name: string; g: GenreId[]; b: string }[] };
+
+export const GENRES: { id: GenreId; name: string }[] = [
+  { id: 'fantasy', name: 'Fantasy' }, { id: 'crime', name: 'Crime and thrillers' }, { id: 'romance', name: 'Romance' }, { id: 'smut', name: 'Smut' },
+  { id: 'literary', name: 'Literary fiction' }, { id: 'sf', name: 'Science fiction' }, { id: 'historical', name: 'Historical fiction' }, { id: 'horror', name: 'Horror' },
+  { id: 'memoir', name: 'Memoir' }, { id: 'classics', name: 'Classics' }, { id: 'history', name: 'History' }, { id: 'nature', name: 'Nature and science' }, { id: 'funny', name: 'Funny books' },
+];
+export const genreName = (id: GenreId) => GENRES.find((g) => g.id === id)!.name;
+
+export const BOOKS: Book[] = data.books;
+export const TOP = data.ranks;
+export const WALL = data.wall;
+
+const byId = new Map(BOOKS.map((b) => [b.id, b]));
+export const catalogueBook = (id: string) => byId.get(id);
+
+/** Best Top 100 position of each book */
+export const bestRank = new Map<string, { g: GenreId; rank: number }>();
+for (const g of GENRES) TOP[g.id].forEach((id, i) => { const r = bestRank.get(id); if (!r || i + 1 < r.rank) bestRank.set(id, { g: g.id, rank: i + 1 }); });
+
+/** Authors to offer in onboarding: a hand-picked set first, then those most present in the Top 100s */
+export const AUTHORS: { name: string; g: GenreId[]; b: string }[] = (() => {
+  const m = new Map<string, { name: string; g: GenreId[]; b: string; n: number }>();
+  for (const b of BOOKS) {
+    const top = bestRank.get(b.id); if (!top) continue;
+    const e = m.get(b.a) ?? { name: b.a, g: [], b: b.id, n: 0 };
+    e.n += 1 + (101 - top.rank) / 60;
+    if (top.rank < (bestRank.get(e.b)?.rank ?? 101)) e.b = b.id;
+    for (const g of b.g) if (!e.g.includes(g)) e.g.push(g);
+    m.set(b.a, e);
+  }
+  const picked = new Set(data.authors.map((a) => a.name));
+  return [...data.authors, ...[...m.values()].filter((a) => !picked.has(a.name)).sort((a, b) => b.n - a.n)];
+})();
+
+export interface ListRow { id: string; why: string }
+export const LISTS = rawLists as { week: string; buzz: ListRow[]; popular: ListRow[]; best: Record<Country, { source: string; rows: ListRow[] }> };
+
+export const fold = (s: string) => s.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/ł/g, 'l').replace(/Ł/g, 'L').toLowerCase().replace(/[’']/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+/** Same book across lists, searches and imports */
+export const matchKey = (title: string, author: string) =>
+  fold(title.replace(/\s*[(:].*$/, '')).replace(/^(the|a|an) /, '') + '|' + (fold(author.split(/,| and | & /)[0]).split(' ').pop() ?? '');
+const byKey = new Map(BOOKS.map((b) => [matchKey(b.t, b.a), b]));
+export const findSame = (title: string, author: string) => byKey.get(matchKey(title, author));
+
+export function searchCatalogue(q: string, extra: Book[] = [], limit = 12): Book[] {
+  const words = fold(q).split(' ').filter(Boolean);
+  if (!words.length) return [];
+  const scored: [number, Book][] = [];
+  for (const b of [...extra, ...BOOKS]) {
+    const t = fold(b.t), a = fold(b.a), all = ` ${t} ${a}`;
+    if (!words.every((w) => all.includes(' ' + w) || (w.length > 3 && all.includes(w)))) continue;
+    const joined = words.join(' ');
+    scored.push([(t === joined ? 5 : 0) + (t.startsWith(joined) ? 3 : 0) + (a.includes(joined) ? 2 : 0) + (101 - (bestRank.get(b.id)?.rank ?? 100)) / 100, b]);
+  }
+  return scored.sort((x, y) => y[0] - x[0]).slice(0, limit).map((x) => x[1]);
+}

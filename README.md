@@ -1,0 +1,29 @@
+# The Bookworm Guide
+
+A reading app: pick your genres and authors, tick off the books you've read, and get a reason-backed idea of what to read next. No account. Everything is kept on the reader's device.
+
+## Run it
+
+Needs Node 20 or later.
+
+```sh
+npm install
+npm run dev      # open the address it prints
+npm test         # unit tests
+npm run build    # type check and build into dist/
+```
+
+## How it is put together
+
+- React and TypeScript, built with Vite. Capacitor wraps the same code for iPhone and Android (`npx cap add ios`, `npx cap add android`; the native projects are not in here yet).
+- `src/lib` holds the logic: store, suggestions, reminders, shop links, backup and Goodreads import.
+- `src/ui` holds the screens.
+- `src/data/catalogue.json` is the built-in catalogue: 13 genres of 100 books, plus the weekly lists.
+- `src/data/lists.json` holds buzz, bestsellers per country and popular books. It is a snapshot with a date in it, so refresh `data/lists.json` and run `scripts/build_catalogue.py` to update it.
+
+## Good to know
+
+- Reminders need the installed phone app. A web page can't send them.
+- Shop links carry no partner ids yet. Add them in `src/lib/shops.ts`.
+- Book details come from [Open Library](https://openlibrary.org). Covers load from there while the app runs and are not stored in this repository. Check cover rights before a public launch.
+- `scripts/build_preview.sh` makes a version with covers packed in, for places that block outside images.
