@@ -4,8 +4,8 @@ import { backupName, fromBackup, fromGoodreads, reset, toBackup } from '../../li
 import { searchOpenLibrary } from '../../lib/online';
 import { DAYS, askPermission, canRemind, clock, syncReminders } from '../../lib/reminders';
 import { COUNTRIES, isCountry, shopFor, shopLink } from '../../lib/shops';
-import { bookOf, getState, patch, rateBook, setTotal, startBook, today, turnDown, update, useStore, wantBook, type OffReason } from '../../lib/store';
-import type { Book } from '../../lib/types';
+import { bookOf, getState, patch, rateBook, setTotal, startBook, today, turnDown, update, useStore, wantBook } from '../../lib/store';
+import type { Book, OffReason } from '../../lib/types';
 import { BookLine, Button, Cover, ICON, Icon, RateRow, Round, Segments, Sheet, Worm, plural } from '../kit';
 import { useNav, type SheetState } from '../nav';
 import { rateName } from './Books';
