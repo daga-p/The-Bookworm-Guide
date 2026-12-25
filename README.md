@@ -21,6 +21,13 @@ npm run build    # type check and build into dist/
 - `src/data/catalogue.json` is the built-in catalogue: 13 genres of 100 books, plus the weekly lists.
 - `src/data/lists.json` holds buzz, bestsellers per country and popular books. It is a snapshot with a date in it, so refresh `data/lists.json` and run `scripts/build_catalogue.py` to update it.
 
+## How suggestions work
+
+`src/lib/recommend.ts`, all on the reader's device. Every book that is loved, liked, ticked as read, disliked, saved, being read or turned down counts as evidence. It adds up to a taste (genres, themes, authors), and unread books are scored on how closely they are linked to those books and how well they fit that taste. The first five are picked as a set, so a second favourite genre isn't crowded out.
+
+- `src/data/links.json` says which books belong together, from public Open Library reading lists and library subjects. Only book-to-book strengths are stored. **Rebuild it whenever the catalogue changes:** `python3 scripts/build_links.py CACHE_FOLDER` (downloads about 200 MB the first time). Books without links still work, on genre and themes.
+- `scripts/score_engine.ts` hides some of a real reader's books and counts how many the engine finds again. Run it before and after changing the weights.
+
 ## Good to know
 
 - Reminders need the installed phone app. A web page can't send them.

@@ -2,10 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { fromBackup, fromGoodreads, parseCsv, toBackup } from '../src/lib/backup';
 import { ENOUGH, average, count, known, tidy } from '../src/lib/about';
 import { BOOKS, GENRES, LISTS, TOP, catalogueBook, findSame, searchCatalogue } from '../src/lib/catalogue';
-import { choose, follow, judge, ranked, unreadTop, varied } from '../src/lib/recommend';
+import { choose, follow, judge, likeness, ranked, tasteOf, unreadTop, varied } from '../src/lib/recommend';
 import { messages, plan, reminderBook } from '../src/lib/reminders';
 import { COUNTRIES, shopLink } from '../src/lib/shops';
-import { finishCurrent, fresh, logDay, rateBook, revive, setPage, setTotal, startBook, turnDown, wantBook, week } from '../src/lib/store';
+import { finishCurrent, fresh, isOff, logDay, rateBook, revive, setPage, setTotal, startBook, turnDown, wantBook, week } from '../src/lib/store';
 import type { State } from '../src/lib/types';
 
 const book = (t: string, a: string) => findSame(t, a)!;
@@ -60,6 +60,52 @@ describe('suggestions', () => {
     expect(choose(reader(), 'Short', 'Gripping').books.length).toBeGreaterThan(0);
   });
   it('suggests three books after finishing one', () => { expect(follow(rateBook(reader(), circe, 'loved'), circe)).toHaveLength(3); });
+});
+
+describe('learning', () => {
+  const at = (s: State, b: { id: string }) => ranked(s).findIndex((p) => p.book.id === b.id);
+  const martian = book('The Martian', 'Andy Weir'), hail = book('Project Hail Mary', 'Andy Weir'), gone = book('Gone Girl', 'Gillian Flynn'), none = book('And Then There Were None', 'Agatha Christie');
+  it('links books that readers put together, both ways', () => {
+    expect(likeness(hail, martian)).toBeGreaterThan(0.8); expect(likeness(martian, hail)).toBe(likeness(hail, martian));
+    expect(likeness(hail, circe)).toBeLessThan(0.3);
+  });
+  it('learns from every kind of signal, loved most', () => {
+    const none = judge(reader(), martian).score, by = (['loved', 'liked', '', 'no'] as const).map((r) => judge(rateBook(reader(), hail, r), martian).score);
+    expect(by[0]).toBeGreaterThan(by[1]); expect(by[1]).toBeGreaterThan(by[2]); expect(by[2]).toBeGreaterThan(none); expect(by[3]).toBeLessThan(none);
+    expect(at(wantBook(reader(), hail), martian)).toBeLessThan(at(reader(), martian));
+    expect(judge(rateBook(reader(), hail, ''), martian).why).toBe('Because you read Project Hail Mary');
+  });
+  it('picks up a genre the reader never chose', () => {
+    let s = reader(); expect(varied(ranked(s), 5, s).some((p) => p.book.g.includes('crime'))).toBe(false);
+    for (const b of [gone, none, book('In the Woods', 'Tana French')]) s = rateBook(s, b, 'loved');
+    expect(varied(ranked(s), 5, s).some((p) => p.book.g.includes('crime'))).toBe(true); expect(tasteOf(s).genres.get('crime')).toBe(1);
+  });
+  it('counts recent reading more than old', () => {
+    const read = (on: string) => judge({ ...reader(), read: { [hail.id]: { r: 'loved', on } } }, martian).score;
+    expect(read(new Date().toISOString().slice(0, 10))).toBeGreaterThan(read('2010-01-01'));
+  });
+  it('learns from a book outside the catalogue through its author', () => {
+    const s = rateBook(reader(), { id: 'gr-1', t: 'Rare One', a: 'Agatha  Christie', y: 0, c: 0, p: 0, g: [], th: [] }, 'loved');
+    expect(judge(s, none)).toMatchObject({ why: 'Because you loved Rare One' }); expect(at(s, none)).toBeLessThan(at(reader(), none));
+  });
+  it('keeps every chosen genre in play when one is ahead', () => {
+    let s = reader({ genres: ['fantasy', 'crime', 'sf'] }); for (const b of [gone, none]) s = rateBook(s, b, 'loved');
+    const five = varied(ranked(s), 5, s); expect(new Set(five.flatMap((p) => p.book.g)).size).toBeGreaterThan(1); expect(five.every((p) => p.book.g.includes('crime'))).toBe(false);
+  });
+  it('one miss in a chosen genre does not rule the genre out, and "not now" comes back', () => {
+    const s = turnDown(reader(), piranesi, 'genre'); expect(s.avoid.genres).toEqual([]); expect(at(s, circe)).toBeGreaterThan(at(reader(), circe));
+    expect(turnDown(reader(), gone, 'genre').avoid.genres).toEqual(['crime']);
+    expect(isOff(turnDown(reader(), circe, 'later'), circe.id)).toBe(true); expect(isOff(turnDown(reader(), circe, 'later', '2020-01-01'), circe.id)).toBe(false);
+    expect(isOff(turnDown(reader(), circe, 'long', '2020-01-01'), circe.id)).toBe(true);
+  });
+  it('answers "not my genre" straight away, even beside a loved book', () => {
+    const loved = rateBook(reader(), hail, 'loved'), sf = (s: State) => varied(ranked(s), 5, s).filter((p) => p.book.g.includes('sf')).length;
+    expect(sf(turnDown(loved, martian, 'genre'))).toBeLessThan(sf(loved));
+  });
+  it('stays quick with a long shelf', () => {
+    let s = reader(); BOOKS.slice(0, 500).forEach((b) => { s = rateBook(s, b, 'liked'); });
+    ranked(s); const t = performance.now(); ranked({ ...s }); expect(performance.now() - t).toBeLessThan(500);
+  });
 });
 
 describe('reading', () => {

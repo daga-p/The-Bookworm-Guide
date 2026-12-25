@@ -63,12 +63,12 @@ function Shelf({ title, onAll, items }: { title: string; onAll: () => void; item
   );
 }
 
-/** Five matches. They stay put when one is saved, and refill when one is read or turned down. */
+/** Five matches. They stay put when one is saved. When a book is rated, read or turned down, those that still fit stay and the rest make way for better ones. */
 export function useFive(s: State): Pick[] {
   const held = useRef<string[]>([]);
   return useMemo(() => {
-    const all = ranked(s), five = varied(all.filter((p) => !s.want.includes(p.book.id) || held.current.includes(p.book.id)));
-    const still = held.current.map((id) => all.find((p) => p.book.id === id)).filter(Boolean) as Pick[];
+    const all = ranked(s), five = varied(all.filter((p) => !s.want.includes(p.book.id) || held.current.includes(p.book.id)), 5, s);
+    const top = all.slice(0, 8), still = held.current.map((id) => top.find((p) => p.book.id === id)).filter(Boolean) as Pick[];
     const next = [...still, ...five.filter((p) => !still.some((x) => x.book.id === p.book.id || x.book.a === p.book.a))].slice(0, 5);
     held.current = next.map((p) => p.book.id);
     return next;
