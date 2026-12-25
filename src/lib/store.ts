@@ -10,7 +10,7 @@ export const guessCountry = (lang = typeof navigator === 'undefined' ? 'en-GB' :
 };
 
 export const fresh = (): State => ({
-  v: 1, onboarded: false, goal: '', genres: [], authors: [], read: {}, notes: {}, want: [], off: [], avoid: { authors: [], genres: [], maxPages: 0 },
+  v: 1, onboarded: false, goal: '', genres: [], authors: [], read: {}, want: [], off: [], avoid: { authors: [], genres: [], maxPages: 0 },
   current: '', progress: {}, days: [], reminders: { on: false, days: [1, 3, 6], time: '21:30' }, country: guessCountry(), shop: '', theme: 'dark', own: {},
 });
 
@@ -28,7 +28,6 @@ export function revive(x: unknown): State | null {
   const known = (id: string) => !!(catalogueBook(id) ?? s.own[id]);
   s.want = s.want.filter(known);
   s.read = Object.fromEntries(Object.entries(s.read).filter(([id, e]) => known(id) && isObj(e)));
-  s.notes = Object.fromEntries(Object.entries(s.notes).filter(([id, t]) => known(id) && typeof t === 'string'));
   if (s.current && !known(s.current)) s.current = '';
   return s;
 }
@@ -63,7 +62,6 @@ export const unwant = (s: State, id: string): State => ({ ...s, want: without(s.
 export const rateBook = (s: State, b: Book, r: Rating): State => ({
   ...keep(s, b), read: { ...s.read, [b.id]: { r, on: s.read[b.id]?.on ?? '' } }, want: without(s.want, b.id), current: s.current === b.id ? '' : s.current,
 });
-export const writeNote = (s: State, id: string, text: string): State => { const notes = { ...s.notes, [id]: text.trim() }; if (!notes[id]) delete notes[id]; return { ...s, notes }; };
 export const unread = (s: State, id: string): State => { const read = { ...s.read }; delete read[id]; return { ...s, read }; };
 export const startBook = (s: State, b: Book): State => {
   const want = without(s.want, b.id);

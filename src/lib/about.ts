@@ -3,9 +3,9 @@ import type { Book } from './types';
 
 /** What the book is about, and how readers rated it: number of 1, 2, 3, 4 and 5 star ratings */
 export interface About { text: string; stars: number[]; own?: boolean }
-type Packed = Record<string, [string, number[], 1?]>;
+type Packed = Record<string, string>;
 
-const NONE: About = { text: '', stars: [] };
+const blank = (b: Book): About => ({ text: b.about ?? '', stars: b.r ?? [] });
 let packed: Packed = {};
 const seen = new Map<string, About>();
 
@@ -28,22 +28,22 @@ export function tidy(raw: string, max = 700): string {
   return end > 120 ? cut.slice(0, end).trim() : cut.slice(0, cut.lastIndexOf(' ')) + '…';
 }
 
-export const count = (a: About) => a.stars.reduce((x, y) => x + y, 0);
-export const average = (a: About) => (count(a) ? a.stars.reduce((sum, n, i) => sum + n * (i + 1), 0) / count(a) : 0);
+export const count = (a: Pick<About, 'stars'>) => a.stars.reduce((x, y) => x + y, 0);
+export const average = (a: Pick<About, 'stars'>) => (count(a) ? a.stars.reduce((sum, n, i) => sum + n * (i + 1), 0) / count(a) : 0);
 /** Below this, one or two readers decide the score */
-export const ENOUGH = 10;
+export const ENOUGH = 5;
 
 export function known(b: Book): About | undefined {
   const hit = seen.get(b.id); if (hit) return hit;
   const p = packed[b.id];
-  if (p) return { text: b.about ?? p[0], stars: p[1], own: !!b.about || !!p[2] };
-  return Object.keys(packed).length || !/^OL\d+W$/.test(b.id) ? { ...NONE, text: b.about ?? '', own: true } : undefined;
+  if (p !== undefined || (b.about && b.r)) return { text: b.about ?? p, stars: b.r ?? [], own: !!b.about };
+  return Object.keys(packed).length || !/^OL\d+W$/.test(b.id) ? { text: b.about ?? '', stars: b.r ?? [], own: true } : undefined;
 }
 
 async function ask(b: Book): Promise<About> {
   const get = async (path: string) => { const r = await fetch(`https://openlibrary.org/works/${b.id}${path}`); if (!r.ok) throw new Error(String(r.status)); return r.json(); };
-  const [work, rated] = await Promise.all([b.about ? null : get('.json'), get('/ratings.json').catch(() => null)]);
-  const d = work?.description, a = { text: b.about ?? tidy(typeof d === 'string' ? d : d?.value ?? ''), stars: [1, 2, 3, 4, 5].map((n) => Number(rated?.counts?.[n]) || 0), own: !!b.about };
+  const [work, rated] = await Promise.all([b.about ? null : get('.json'), b.r ? null : get('/ratings.json').catch(() => null)]);
+  const d = work?.description, a = { text: b.about ?? tidy(typeof d === 'string' ? d : d?.value ?? ''), stars: b.r ?? [1, 2, 3, 4, 5].map((n) => Number(rated?.counts?.[n]) || 0), own: !!b.about };
   seen.set(b.id, a);
   return a;
 }
@@ -54,16 +54,10 @@ export function useAbout(b: Book): About & { busy: boolean } {
   useEffect(() => {
     if (known(b)) return;
     let live = true;
-    ask(b).catch(() => ({ ...NONE, text: b.about ?? '' })).then((a) => { if (live) setGot({ id: b.id, a }); });
+    ask(b).catch(() => blank(b)).then((a) => { if (live) setGot({ id: b.id, a }); });
     return () => { live = false; };
   }, [b.id]); // eslint-disable-line
   const a = now ?? (got?.id === b.id ? got.a : undefined);
-  return { ...(a ?? { ...NONE, text: b.about ?? '' }), busy: !a };
+  return { ...(a ?? blank(b)), busy: !a };
 }
 
-const q = (b: Book) => encodeURIComponent(`${b.t} ${b.a}`);
-/** Where to read what other people wrote. These sites don't let other apps show the text. */
-export const REVIEW_SITES = [
-  { name: 'Goodreads', link: (b: Book) => `https://www.goodreads.com/search?q=${q(b)}` },
-  { name: 'StoryGraph', link: (b: Book) => `https://app.thestorygraph.com/browse?search_term=${q(b)}` },
-];

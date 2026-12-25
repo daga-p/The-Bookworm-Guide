@@ -4,7 +4,7 @@ import { choose, ranked, varied } from '../../lib/recommend';
 import { DAYS, TIMES, askPermission, canRemind, clock, messages, reminderBook, syncReminders } from '../../lib/reminders';
 import { bookOf, getState, patch, unread, update, unwant, useStore, wantBook } from '../../lib/store';
 import type { GenreId, Goal, State } from '../../lib/types';
-import { Button, Cover, Foot, ICON, Icon, Round, Worm, plural } from '../kit';
+import { Button, Cover, Foot, ICON, Icon, Round, Score, Worm, plural } from '../kit';
 import { useNav, type Route } from '../nav';
 import { Deck, Blurb, Why } from './Discover';
 
@@ -165,7 +165,7 @@ export function FirstStep() {
       <div className="sc" style={{ paddingBottom: 190, gap: 16 }}>
         <div className="stack c"><h1>Your first match</h1><p className="lead">Four more either side. Swipe to see them.</p></div>
         <Deck picks={picks} i={i} onMove={setI} />
-        <div className="stack c pick"><h2>{p.book.t}</h2><span>{p.book.a}</span><Why p={p} /></div>
+        <div className="stack c pick"><h2>{p.book.t}</h2><span>{p.book.a}</span><Score stars={p.book.r} /><Why p={p} /></div>
         <Blurb b={p.book} />
       </div>
       <Foot>

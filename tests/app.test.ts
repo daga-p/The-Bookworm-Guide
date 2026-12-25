@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { fromBackup, fromGoodreads, parseCsv, toBackup } from '../src/lib/backup';
-import { average, count, known, tidy } from '../src/lib/about';
+import { ENOUGH, average, count, known, tidy } from '../src/lib/about';
 import { BOOKS, GENRES, LISTS, TOP, catalogueBook, findSame, searchCatalogue } from '../src/lib/catalogue';
 import { choose, follow, judge, ranked, unreadTop, varied } from '../src/lib/recommend';
 import { messages, plan, reminderBook } from '../src/lib/reminders';
 import { COUNTRIES, shopLink } from '../src/lib/shops';
-import { finishCurrent, fresh, logDay, rateBook, revive, setPage, setTotal, startBook, turnDown, wantBook, week, writeNote } from '../src/lib/store';
+import { finishCurrent, fresh, logDay, rateBook, revive, setPage, setTotal, startBook, turnDown, wantBook, week } from '../src/lib/store';
 import type { State } from '../src/lib/types';
 
 const book = (t: string, a: string) => findSame(t, a)!;
@@ -120,17 +120,13 @@ it('shop links carry the book and stay on https', () => {
 });
 it('every book has a title and an author', () => { expect(BOOKS.filter((b) => !b.t || !b.a)).toEqual([]); });
 
-describe('descriptions and reviews', () => {
+describe('descriptions and ratings', () => {
   it('cleans up volunteer text', () => {
     expect(tidy('**Bold** start.\r\n\r\nSee [this](http://x.y).\r\n----------\r\nAlso contained in:\r\n - Other')).toBe('Bold start. See this.');
     expect(tidy('From the back cover: A girl vanishes. ([source][1])\n\n[1]: https://a.b')).toBe('A girl vanishes.');
     const long = tidy('This is a sentence of words. '.repeat(60)); expect(long.length).toBeLessThanOrEqual(700); expect(long.endsWith('.')).toBe(true);
   });
-  it('averages star counts', () => { const a = { text: '', stars: [1, 0, 0, 0, 3] }; expect(count(a)).toBe(4); expect(average(a)).toBe(4); expect(average({ text: '', stars: [] })).toBe(0); });
+  it('averages star counts', () => { const a = { stars: [1, 0, 0, 0, 3] }; expect(count(a)).toBe(4); expect(average(a)).toBe(4); expect(average({ stars: [] })).toBe(0); });
   it('never asks for books that are not on Open Library', () => { expect(known({ id: 'own-1', t: 'x', a: 'y', y: 0, c: 0, p: 0, g: [], th: [] })).toMatchObject({ text: '' }); });
-  it('keeps a review through a backup and drops an emptied one', () => {
-    const s = writeNote(rateBook(reader(), circe, 'loved'), circe.id, ' So good ');
-    expect(fromBackup(toBackup(s))!.notes).toEqual({ [circe.id]: 'So good' }); expect(writeNote(s, circe.id, ' ').notes).toEqual({});
-    const old = JSON.parse(toBackup(reader())); delete old.notes; expect(revive(old.state ?? old)?.notes).toEqual({});
-  });
+  it('has real ratings for most books', () => { expect(BOOKS.filter((b) => count({ stars: b.r ?? [] }) >= ENOUGH).length).toBeGreaterThan(900); });
 });

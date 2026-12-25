@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { ENOUGH, average, count } from '../lib/about';
 import type { Book, Rating } from '../lib/types';
 import wormBar from '../assets/worm-bar.webp';
 import wormHappy from '../assets/worm-happy.webp';
@@ -46,6 +47,15 @@ export function Cover({ b, w, h, r, className = '', style, alt }: { b: Book; w?:
         : !!b.c && !bad && <img src={`https://covers.openlibrary.org/b/id/${b.c}-${width > 130 ? 'L' : 'M'}.jpg?default=false`} alt="" loading="lazy" decoding="async" draggable={false} onError={() => setBad(true)} onLoad={() => setOk(true)} style={{ opacity: ok ? 1 : 0 }} />}
     </span>
   );
+}
+
+// ---- star ratings
+export const Stars = ({ of }: { of: number }) => <span className="stars" aria-hidden="true">★★★★★<i style={{ width: `${of * 20}%` }}>★★★★★</i></span>;
+/** One line: stars, score and how many readers. Nothing when too few have rated. Small is for tiles. */
+export function Score({ stars = [], small }: { stars?: number[]; small?: boolean }) {
+  const n = count({ stars }), avg = average({ stars });
+  if (n < ENOUGH) return null;
+  return <span className="score"><span className="sr">Rated {avg.toFixed(1)} out of 5 by {n} readers</span>{small ? <i aria-hidden="true">★</i> : <Stars of={avg} />}<b aria-hidden="true">{avg.toFixed(1)}</b><span aria-hidden="true">({n.toLocaleString('en-GB')})</span></span>;
 }
 
 // ---- worm

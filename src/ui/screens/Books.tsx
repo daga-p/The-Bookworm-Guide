@@ -1,15 +1,15 @@
 import { useMemo, useState } from 'react';
 import { GENRES, TOP, catalogueBook, genreName } from '../../lib/catalogue';
-import { ENOUGH, REVIEW_SITES, average, count, useAbout } from '../../lib/about';
+import { ENOUGH, average, count, useAbout } from '../../lib/about';
 import { follow, judge, moodOf } from '../../lib/recommend';
-import { bookOf, finishCurrent, getState, logDay, rateBook, setPage, startBook, unread, unwant, update, useStore, wantBook, week, writeNote } from '../../lib/store';
-import type { Book, GenreId, Rating } from '../../lib/types';
-import { Button, Cover, Foot, ICON, Icon, RATINGS, RateRow, Round, Segments, Worm, WormBar, hours, plural } from '../kit';
+import { bookOf, finishCurrent, getState, logDay, rateBook, setPage, startBook, unread, unwant, update, useStore, wantBook, week } from '../../lib/store';
+import type { Book, GenreId, Rating as Rate } from '../../lib/types';
+import { Button, Cover, Foot, ICON, Icon, RATINGS, RateRow, Round, Score, Segments, Stars, Worm, WormBar, hours, plural } from '../kit';
 import { useNav } from '../nav';
 import type { Pick } from '../../lib/recommend';
 import { Why, topLine } from './Discover';
 
-export const rateName = (r: Rating) => RATINGS.find((x) => x.r === r)?.name ?? 'Read';
+export const rateName = (r: Rate) => RATINGS.find((x) => x.r === r)?.name ?? 'Read';
 
 export function Tops() {
   const nav = useNav(), s = useStore();
@@ -38,7 +38,7 @@ export function TopList({ genre }: { genre: GenreId }) {
       <Segments<Show> label="Show" value={show} onPick={setShow} items={[{ id: 'all', name: 'All' }, { id: 'todo', name: 'To read' }, { id: 'read', name: 'Read' }]} />
       <div className="stack" style={{ gap: 14 }}>{rows.map(({ b, i, on }) => (
         <div className="item" key={b.id}>
-          <button type="button" className="open" onClick={() => nav.open(b)}><span className="num">{i + 1}</span><Cover b={b} w={54} r={7} className={on ? 'dim' : ''} /><span className="who"><b>{b.t}</b><span>{b.a}</span></span></button>
+          <button type="button" className="open" onClick={() => nav.open(b)}><span className="num">{i + 1}</span><Cover b={b} w={54} r={7} className={on ? 'dim' : ''} /><span className="who"><b>{b.t}</b><span>{b.a}</span><Score stars={b.r} /></span></button>
           <button type="button" className="round gl" style={{ width: 46, height: 46 }} aria-pressed={on} aria-label={`${b.t}, read`} onClick={() => update((st) => (on ? unread(st, b.id) : rateBook(st, b, '')))}>{on && <Icon d={ICON.check} size={20} w={2.4} />}</button>
         </div>))}
       </div>
@@ -47,36 +47,20 @@ export function TopList({ genre }: { genre: GenreId }) {
   );
 }
 
-function Reviews({ b }: { b: Book }) {
-  const nav = useNav(), s = useStore(), a = useAbout(b), n = count(a), mine = s.notes[b.id] ?? '', [text, setText] = useState(mine), [edit, setEdit] = useState(false);
-  const top = Math.max(...a.stars, 1), isOwn = !b.g.length && !b.id.startsWith('OL'), avg = average(a).toFixed(1);
+function Rating({ stars, busy }: { stars: number[]; busy: boolean }) {
+  const n = count({ stars }), top = Math.max(...stars, 1), avg = average({ stars });
   return (
-    <section className="stack" style={{ gap: 14 }}>
-      <h2>Reviews</h2>
-      {!isOwn && (n >= ENOUGH ? (
-        <div className="card gl rated" role="img" aria-label={`Rated ${avg} out of 5 by ${n} readers`}>
-          <div><strong>{avg}</strong><Stars of={average(a)} /><span>{n.toLocaleString('en-GB')} readers<br />on Open Library</span></div>
-          <div className="bars">{[5, 4, 3, 2, 1].map((k) => <span key={k}>{k}<i><i style={{ width: `${a.stars[k - 1] / top * 100}%` }} /></i></span>)}</div>
+    <section className="stack">
+      <h2>Rating</h2>
+      {n >= ENOUGH ? (
+        <div className="card gl rated" role="img" aria-label={`Rated ${avg.toFixed(1)} out of 5 by ${n} readers`}>
+          <div><strong>{avg.toFixed(1)}</strong><Stars of={avg} /><span>{n.toLocaleString('en-GB')} readers<br />on Open Library</span></div>
+          <div className="bars">{[5, 4, 3, 2, 1].map((k) => <span key={k}>{k}<i><i style={{ width: `${stars[k - 1] / top * 100}%` }} /></i></span>)}</div>
         </div>
-      ) : !a.busy && <p className="small">Too few ratings on Open Library to show a fair score.</p>)}
-      <div className="card gl">
-        <b style={{ fontWeight: 600 }}>Your review</b>
-        {edit ? (
-          <form className="stack" style={{ gap: 12, scrollMarginBottom: 130 }} ref={(f) => { f?.scrollIntoView({ block: 'nearest' }); }} onSubmit={(e) => { e.preventDefault(); update((st) => writeNote(st, b.id, text)); setEdit(false); nav.say(text.trim() ? 'Review saved' : 'Review removed'); }}>
-            <label className="field"><span className="sr">Your review of {b.t}</span><textarea autoFocus value={text} maxLength={2000} placeholder="What stayed with you?" onChange={(e) => setText(e.target.value)} style={{ fontSize: 17 }} /></label>
-            <div className="two"><Button className="gl" onClick={() => { setText(mine); setEdit(false); }}>Cancel</Button><button type="submit" className="btn">Save</button></div>
-          </form>
-        ) : <>
-          <span style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', color: mine ? undefined : 'var(--t2)' }}>{mine || 'Only you can see it. It stays on this phone.'}</span>
-          <button type="button" className="link" style={{ color: 'var(--tx)', fontWeight: 600 }} onClick={() => setEdit(true)}>{mine ? 'Edit your review' : 'Write a review'}</button>
-        </>}
-      </div>
-      <div className="stack" style={{ gap: 10 }}><span className="small">Read what others wrote on</span>
-        <div className="two">{REVIEW_SITES.map((x) => <a key={x.name} className="btn gl" href={x.link(b)} target="_blank" rel="noopener noreferrer">{x.name}</a>)}</div></div>
+      ) : !busy && <p className="small">Not enough readers have rated this one yet.</p>}
     </section>
   );
 }
-const Stars = ({ of }: { of: number }) => <span className="stars" aria-hidden="true">★★★★★<i style={{ width: `${of * 20}%` }}>★★★★★</i></span>;
 
 export function BookPage({ id }: { id: string }) {
   const s = useStore(), b = bookOf(s, id);
@@ -94,7 +78,7 @@ function BookView({ id, b, p }: { id: string; b: Book; p: Pick }) {
     <>
       <div className="float"><Round d={ICON.back} label="Back" onClick={nav.back} />{!read && !now && !isOwn && <Round d={ICON.close} label="Not for me" onClick={() => nav.sheet({ kind: 'off', book: b })} />}</div>
       <div className="sc" style={{ paddingBottom: 140 }}>
-        <div className="stack c pick" style={{ gap: 6 }}><Cover b={b} w={204} r={14} className="big" style={{ marginBottom: 14 }} /><h1 className="s">{b.t}</h1><span>{b.a}</span></div>
+        <div className="stack c pick" style={{ gap: 6 }}><Cover b={b} w={204} r={14} className="big" style={{ marginBottom: 14 }} /><h1 className="s">{b.t}</h1><span>{b.a}</span><Score stars={about.stars} /></div>
         {!!facts.length && <div className="facts">{facts.map(([x, y]) => <div key={y}><b>{x}</b><span>{y}</span></div>)}</div>}
         {!isOwn && <div className="stack"><h2>What it’s about</h2>{about.text ? <p style={{ fontSize: 17, lineHeight: 1.45 }}>{about.text}</p> : about.busy ? <span className="blurb wait" style={{ height: '5.6em' }} /> : <p className="small">No description yet for this one.</p>}{about.text && !about.own && <span className="small">Description from Open Library</span>}</div>}
         <div className="card gl">
@@ -104,7 +88,7 @@ function BookView({ id, b, p }: { id: string; b: Book; p: Pick }) {
           {b.dark && <span>Dark themes. Some readers will find parts of this one distressing.</span>}
           {!b.tone && !isOwn && !p.why.startsWith('Number') && topLine(b) !== b.a && <span>{topLine(b)}</span>}
         </div>
-        <Reviews b={b} />
+        {!isOwn && <Rating stars={about.stars} busy={about.busy} />}
         {!!b.th.length && <div className="stack"><h2>Themes</h2><div className="tags">{b.th.map((t) => <span key={t}>{t}</span>)}</div></div>}
         {want && <Button className="plain" onClick={() => { update((st) => unwant(st, id)); nav.say('Removed from your list'); }}>Remove from your list</Button>}
         {read && <Button className="plain" onClick={() => { update((st) => unread(st, id)); nav.say('Taken off your finished shelf'); }}>I haven’t read this</Button>}

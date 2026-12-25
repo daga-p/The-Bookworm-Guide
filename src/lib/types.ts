@@ -10,6 +10,8 @@ export interface Book {
   /** Hand-written notes, present for a small set of books */
   m?: string; tone?: string; skip?: string; about?: string; like?: string[];
   dark?: 1;
+  /** How many Open Library readers gave 1, 2, 3, 4 and 5 stars */
+  r?: number[];
 }
 
 export interface ReadEntry { r: Rating; on: string }
@@ -22,8 +24,6 @@ export interface State {
   genres: GenreId[];
   authors: string[];
   read: Record<string, ReadEntry>;
-  /** The reader's own reviews */
-  notes: Record<string, string>;
   want: string[];
   /** Books turned down, and what that taught us */
   off: string[];

@@ -88,16 +88,17 @@ def main():
     for c in cur['books']:
         if c['like']: books[ids[c['id']]]['like'] = [ids[x] for x in c['like']]
 
+    row = lambda r: {'id': outside(r[0], r[1], r[2].split())['id'], 'why': r[3]}
+    out = {'week': lists['week'], 'buzz': [row(r) for r in lists['buzz']],
+           'popular': [{'id': i, 'why': ''} for i in lists['popular'] if i in books],
+           'best': {k: {'source': v['source'], 'rows': [row(r) for r in v['rows']]} for k, v in lists['best'].items()}}
+    for i, stars in json.load(open('data/ratings.json')).items():
+        if i in books: books[i]['r'] = stars
     by_title = {b['t']: b for b in books.values()}
     for line in open('data/about_own.txt'):
         t, text = line.rstrip('\n').split('|', 1)
         if t not in by_title: print('no such book:', t); continue
         by_title[t]['about'] = text
-
-    row = lambda r: {'id': outside(r[0], r[1], r[2].split())['id'], 'why': r[3]}
-    out = {'week': lists['week'], 'buzz': [row(r) for r in lists['buzz']],
-           'popular': [{'id': i, 'why': ''} for i in lists['popular'] if i in books],
-           'best': {k: {'source': v['source'], 'rows': [row(r) for r in v['rows']]} for k, v in lists['best'].items()}}
     dump = lambda o, f: open(f, 'w').write(json.dumps(o, ensure_ascii=False, separators=(',', ':')).replace('},{"id"', '},\n{"id"') + '\n')
     dump({'books': list(books.values()), 'ranks': ranks, 'wall': [[ids[x] for x in c] for c in cur['wall']],
           'authors': [{'name': a[0], 'g': a[1], 'b': ids[a[2]]} for a in cur['authors'] if a[2] in ids]}, 'src/data/catalogue.json')

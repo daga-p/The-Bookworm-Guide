@@ -5,7 +5,7 @@ import { choose, ranked, unreadTop, varied, type Length, type Mood, type Pick } 
 import { COUNTRIES } from '../../lib/shops';
 import { bookOf, startBook, unwant, update, useStore, wantBook } from '../../lib/store';
 import type { Book, State } from '../../lib/types';
-import { Button, Cover, ICON, Icon, Round, Segments } from '../kit';
+import { Button, Cover, ICON, Icon, Round, Score, Segments } from '../kit';
 import { useNav } from '../nav';
 
 export type ListName = 'buzz' | 'best' | 'popular';
@@ -58,7 +58,7 @@ function Shelf({ title, onAll, items }: { title: string; onAll: () => void; item
   return (
     <section className="shelf">
       <button type="button" onClick={onAll}>{title}<Icon d={ICON.next} size={20} w={2.2} /></button>
-      <div className="row">{items.map(({ book, why }) => <button type="button" key={book.id} className="bk" aria-label={`${book.t} by ${book.a}. ${why}`} onClick={() => nav.open(book)}><Cover b={book} w={124} />{why || book.t}</button>)}</div>
+      <div className="row">{items.map(({ book, why }) => <button type="button" key={book.id} className="bk" aria-label={`${book.t} by ${book.a}. ${why}`} onClick={() => nav.open(book)}><Cover b={book} w={124} /><span>{why || book.t}<Score stars={book.r} small /></span></button>)}</div>
     </section>
   );
 }
@@ -80,7 +80,7 @@ export function Home({ at, setAt }: { at: number; setAt: (i: number) => void }) 
     <div className="sc" style={{ gap: 18 }}>
       <div className="head"><h1>Next read</h1><Round d={ICON.shuffle} label="Pick one for me" onClick={() => nav.go({ name: 'choose' })} /></div>
       <Deck picks={picks} i={i} onMove={setAt} />
-      <div className="stack c pick" style={{ gap: 6 }} aria-live="polite"><h2>{p.book.t}</h2><span>{p.book.a}</span><Why p={p} /></div>
+      <div className="stack c pick" style={{ gap: 6 }} aria-live="polite"><h2>{p.book.t}</h2><span>{p.book.a}</span><Score stars={p.book.r} /><Why p={p} /></div>
       <Blurb b={p.book} />
       <div className="acts">
         <Round d={ICON.close} size={56} label="Not for me" onClick={() => nav.sheet({ kind: 'off', book: p.book })} />
@@ -113,7 +113,7 @@ export function Charts({ list, onList }: { list: ListName; onList: (l: ListName)
         const on = s.want.includes(book.id), read = !!s.read[book.id];
         return (
           <div className="item" key={book.id}>
-            <button type="button" className="open" onClick={() => nav.open(book)}>{list === 'popular' && <span className="num">{i + 1}</span>}<Cover b={book} w={64} r={8} /><span className="who"><b>{book.t}</b><span>{book.a}</span>{why && <em>{why}</em>}<Blurb b={book} lines={2} link={false} /></span></button>
+            <button type="button" className="open" onClick={() => nav.open(book)}>{list === 'popular' && <span className="num">{i + 1}</span>}<Cover b={book} w={64} r={8} /><span className="who"><b>{book.t}</b><span>{book.a}</span><Score stars={book.r} />{why && <em>{why}</em>}<Blurb b={book} lines={2} link={false} /></span></button>
             {read ? <span className="small">Read</span> : <Round d={on ? ICON.check : ICON.plus} size={46} icon={20} label={`${on ? 'Remove' : 'Save'} ${book.t}`} pressed={on} onClick={() => update((st) => (on ? unwant(st, book.id) : wantBook(st, book)))} />}
           </div>
         );
@@ -134,7 +134,7 @@ export function Choose() {
       <div className="head"><Round d={ICON.back} label="Back" onClick={nav.back} /><h2 style={{ flex: 1, textAlign: 'center', paddingRight: 62 }}>Pick one for me</h2></div>
       <div className="mid c" aria-live="polite">
         <button type="button" aria-label={`Open ${b.t}`} onClick={() => nav.open(b)}><Cover b={b} w={186} r={14} className="big" key={b.id} /></button>
-        <h1 className="s" style={{ marginTop: 10 }}>{b.t}</h1><span>{b.a}</span><span style={{ fontWeight: 500 }}>{why}</span><Blurb b={b} lines={2} />
+        <h1 className="s" style={{ marginTop: 10 }}>{b.t}</h1><span>{b.a}</span><Score stars={b.r} /><span style={{ fontWeight: 500 }}>{why}</span><Blurb b={b} lines={2} />
       </div>
       <Segments label="Length" value={len} onPick={(v) => { setLen(v); setSkip(0); }} items={seg<Length>(['Any', 'Short', 'Medium', 'Long'])} />
       <div style={{ marginTop: -10 }}><Segments label="Mood" value={mood} onPick={(v) => { setMood(v); setSkip(0); }} items={seg<Mood>(['Any', 'Gentle', 'Gripping', 'Thoughtful'])} /></div>

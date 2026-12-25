@@ -11,7 +11,7 @@ for (const b of BOOKS) {
   const r = raw[b.id]; let t = r ? tidy(r.about) : '';
   if (t.length < 60 || !english(t)) t = '';
   if (!t && !b.about) gaps.push(`${b.id}\t${b.t}\t${b.a}`);
-  out[b.id] = [b.about ? '' : t, r?.stars ?? []];
+  if (!b.about && t) out[b.id] = t;
 }
 writeFileSync(to, JSON.stringify(out));
 console.log(gaps.join('\n')); console.log(BOOKS.length, 'books,', gaps.length, 'without a description');
