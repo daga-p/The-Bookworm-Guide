@@ -24,7 +24,7 @@ final class Tests: XCTestCase {
     /// A new reader gets from the welcome screen to their first suggestions
     func testOnboarding() {
         app.launch()
-        text("Know what to read next", wait: 120); shot("1 welcome"); tap("Get started")
+        text("Your next read", wait: 120); shot("1 welcome"); tap("Get started")
         tap("Fantasy"); tap("Romantasy"); tap("Romance"); shot("2 genres"); tap("Continue")
         tap("Skip"); sleep(2); shot("3 top 100"); tap("I haven")
         text("nudge you then"); shot("4 reminders"); tap("Skip")

@@ -75,7 +75,7 @@ export function useFive(s: State): Pick[] {
   }, [s.read, s.off, s.avoid, s.genres, s.authors, s.current]); // eslint-disable-line
 }
 
-export function Home({ at, setAt, first }: { at: number; setAt: (i: number) => void; first?: boolean }) {
+export function NextRead({ at, setAt, first }: { at: number; setAt: (i: number) => void; first?: boolean }) {
   const nav = useNav(), s = useStore();
   const picks = useFive(s);
   const i = Math.min(at, picks.length - 1), p = picks[i], shelf = useShelf(p.book);

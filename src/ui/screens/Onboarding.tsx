@@ -34,7 +34,7 @@ export function Welcome() {
       <div className="shade" />
       <div className="say">
         <div className="worm"><Worm pose="read" w={172} /></div>
-        <h1>Know what to read next</h1>
+        <h1>Your next read:<br />found!</h1>
         <p style={{ fontSize: 18, lineHeight: 1.4, marginBottom: 8, textWrap: 'balance' }}>Tell us a few books you loved. The Bookworm Guide finds the one after.</p>
         <Button onClick={() => nav.go({ name: 'genres' })}>Get started</Button>
         <Button className="plain" onClick={() => { patch({ onboarded: true }); nav.reset({ name: 'home' }); }}>Look around first</Button>
@@ -152,7 +152,7 @@ export function RhythmStep() {
     const st = getState();
     // With nothing to go on there's no match to look for
     if (st.genres.length || st.authors.length || Object.keys(st.read).length) { nav.reset({ name: 'match', blocked: ask && !on }); return; }
-    nav.reset({ name: 'home', first: true });
+    nav.reset({ name: 'next', first: true });
     if (ask && !on) nav.say(BLOCKED);
   };
   return (
@@ -168,7 +168,7 @@ export function RhythmStep() {
 export function Match({ blocked }: { blocked?: boolean }) {
   const nav = useNav(), s = useStore();
   const covers = useMemo(() => choose(getState(), 'Any', 'Any').books.slice(0, 3), []);
-  useEffect(() => { const still = matchMedia('(prefers-reduced-motion: reduce)').matches, t = setTimeout(() => { nav.reset({ name: 'home', first: true }); if (blocked) nav.say(BLOCKED); }, still ? 0 : 2200); return () => clearTimeout(t); }, []); // eslint-disable-line
+  useEffect(() => { const still = matchMedia('(prefers-reduced-motion: reduce)').matches, t = setTimeout(() => { nav.reset({ name: 'next', first: true }); if (blocked) nav.say(BLOCKED); }, still ? 0 : 2200); return () => clearTimeout(t); }, []); // eslint-disable-line
   return (
     <div className="mid c matching" role="status">
       <div className="fan" aria-hidden="true">{covers.map((b) => <Cover key={b.id} b={b} w={104} />)}</div>
@@ -179,8 +179,19 @@ export function Match({ blocked }: { blocked?: boolean }) {
   );
 }
 
-/** Reminder days and time, from Settings */
-export const Times = () => <><BackTop /><div className="sc under" style={{ gap: 18 }}><When h="Reminder times" p="Changes are saved as you make them." /></div></>;
+/** The switch for reminders, in Settings and beside the days and times */
+export function RemindMe() {
+  const nav = useNav(), s = useStore(), r = s.reminders;
+  const toggle = async () => {
+    const on = !r.on && (await askPermission());
+    if (!r.on && !on) nav.say(BLOCKED);
+    patch({ reminders: { ...getState().reminders, on } }); void syncReminders(getState());
+  };
+  return <div><div><b>Reading reminders</b><span>{r.days.length ? [...r.days].sort((a, b) => a - b).map((d) => DAYS[d].slice(0, 3)).join(', ') + ' at ' + clock(r.time) : 'No days chosen'}{!canRemind() && '. They arrive once the app is installed from an app store.'}</span></div><button type="button" className="switch" role="switch" aria-checked={r.on} aria-label="Reading reminders" onClick={() => void toggle()} /></div>;
+}
+
+/** Reminder days and time, from Home and Settings */
+export const Times = () => <><BackTop /><div className="sc under" style={{ gap: 18 }}><div className="set gl"><RemindMe /></div><When h="Reminder times" p="Changes are saved as you make them." /></div></>;
 
 /** Genres and authors again, from Settings */
 export function Tastes() {
