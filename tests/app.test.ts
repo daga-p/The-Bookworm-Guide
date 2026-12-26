@@ -205,7 +205,7 @@ describe('bringing in a reading history', async () => {
   });
   it('refuses other files', () => { expect(readFile(fresh(), 'x,y\n1,2')).toBeNull(); expect(readFile(fresh(), '')).toBeNull(); expect(readFile(fresh(), '{"v":1}')).toBeNull(); });
   it('knows translations and other titles', () => {
-    for (const [t, a, is] of [['Orgullo y prejuicio', 'Jane Austen', 'Pride and Prejudice'], ['Le Petit Prince', 'Antoine de Saint-Exupéry', 'The Little Prince'], ['1984', 'George Orwell', 'Nineteen Eighty-Four'], ["Harry Potter and the Sorcerer's Stone (Harry Potter, #1)", 'J.K. Rowling', "Harry Potter and the Philosopher's Stone"], ['Das Lied von Achill', 'Madeline Miller', 'The Song of Achilles'], ['Duma i uprzedzenie', 'Austen, Jane', 'Pride and Prejudice']])
+    for (const [t, a, is] of [['Orgullo y prejuicio', 'Jane Austen', 'Pride and Prejudice'], ['Le Petit Prince', 'Antoine de Saint-Exupéry', 'The Little Prince'], ['1984', 'George Orwell', 'Nineteen Eighty-Four'], ["Harry Potter and the Sorcerer's Stone (Harry Potter, #1)", 'J.K. Rowling', "Harry Potter and the Philosopher's Stone"], ['Das Lied des Achill', 'Madeline Miller', 'The Song of Achilles'], ['Duma i uprzedzenie', 'Austen, Jane', 'Pride and Prejudice']])
       expect(bookByTitle(t, a)?.t, t).toBe(is);
     expect(bookByIsbn('9782070612758')?.t).toBe('The Little Prince'); expect(bookByIsbn('0141439513')?.t).toBe('Pride and Prejudice');
     expect(bookByTitle('Circe', 'Someone Else')).toBeUndefined();

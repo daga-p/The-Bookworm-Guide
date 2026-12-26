@@ -59,7 +59,7 @@ for line in open(sys.argv[1], encoding='utf-8'):
         if n is not None: isbns[n].update(ids)
     t = short(e.get('title') or '')
     k = key(t)
-    if 1 < len(k) and len(t) <= 70 and not re.search(r'\b(box|boxed|set|collection|bundle|books|trilogy|summary|study guide|coffret|lot)\b', k):
+    if 1 < len(k) and len(t) <= 70 and not re.search(r'\b(box|boxed|set|collection|bundle|books|trilogy|summary|study guide|coffret|lot|works|novels|werke|oeuvres|obras|dziela|livres)\b', k):
         for i in ids:
             # A translation counts at once. An odd English title needs a second edition to back it up.
             titles[i][k] += 2 if lang - {'eng'} else 1
@@ -78,7 +78,9 @@ for i, b in books.items():
     alt = []
     for k, n in titles[i].most_common():
         who = (k, surname(b))
-        if n < 2 or k == key(b['t']) or own.get(who, i) != i: continue
+        if n < 2 or k == key(b['t']) or own.get(who, i) != i or k == fold(b['a']): continue
+        # "Dune 2" is not Dune
+        if re.fullmatch(re.escape(key(b['t'])) + r'( \w+)? \d+', k): continue
         # Two of our books share this title: only believe it when one is far ahead
         if n < 0.8 * sum(owner[who].values()): continue
         alt.append(shown[(i, k)])
