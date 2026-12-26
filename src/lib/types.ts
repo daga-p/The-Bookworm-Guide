@@ -1,4 +1,4 @@
-export type GenreId = 'fantasy' | 'crime' | 'romance' | 'smut' | 'literary' | 'sf' | 'historical' | 'horror' | 'memoir' | 'classics' | 'history' | 'nature' | 'funny';
+export type GenreId = 'fantasy' | 'crime' | 'romance' | 'smut' | 'literary' | 'sf' | 'historical' | 'horror' | 'memoir' | 'classics' | 'history' | 'nature' | 'funny' | 'romantasy' | 'ya' | 'manga' | 'selfhelp';
 export type Rating = 'loved' | 'liked' | 'no' | '';
 export type Country = 'uk' | 'us' | 'de' | 'es' | 'fr' | 'pl';
 export type Goal = 'next' | 'more' | 'track' | '';

@@ -4,7 +4,7 @@ A reading app: pick your genres and authors, tick off the books you've read, and
 
 ## Run it
 
-Needs Node 20 or later.
+Needs Node 24 or later.
 
 ```sh
 npm install
@@ -13,19 +13,27 @@ npm test         # unit tests
 npm run build    # type check and build into dist/
 ```
 
+## iPhone app
+
+On a Mac: `npm run build && npx cap sync ios && npx cap open ios`. Without a Mac, two GitHub workflows do the work:
+
+- **iPhone app** builds it for every pull request, walks through onboarding in a simulator and waits for a real reminder to arrive.
+- **Send to TestFlight** signs and uploads it. Start it by hand. The secrets it needs are listed at the top of `.github/workflows/testflight.yml`.
+
 ## How it is put together
 
-- React and TypeScript, built with Vite. Capacitor wraps the same code for iPhone and Android (`npx cap add ios`, `npx cap add android`; the native projects are not in here yet).
-- `src/lib` holds the logic: store, suggestions, reminders, shop links, backup and Goodreads import.
+- React and TypeScript, built with Vite. Capacitor wraps the same code as an iPhone app, in `ios/`. Android can be added later with `npx cap add android`.
+- `src/lib` holds the logic: store, suggestions, reminders, shop links, backup, import from Goodreads, StoryGraph and Babelio, and barcode scanning.
 - `src/ui` holds the screens.
-- `src/data/catalogue.json` is the built-in catalogue: 13 genres of 100 books, plus the weekly lists.
-- `src/data/lists.json` holds buzz, bestsellers per country and popular books. It is a snapshot with a date in it, so refresh `data/lists.json` and run `scripts/build_catalogue.py` to update it.
+- `src/data/catalogue.json` is the built-in catalogue: 17 genres of 100 books, plus the weekly lists.
+- `src/data/lists.json` holds buzz, bestsellers per country and popular books, with a date in it. To refresh them, edit `data/lists.json` and run `python3 scripts/build_catalogue.py data/top-100.json data/alt_covers.json`. That also writes `feed/week.json`, which installed apps fetch from `main` when they start, so new lists don't need an app update.
 
 ## How suggestions work
 
 `src/lib/recommend.ts`, all on the reader's device. Every book that is loved, liked, ticked as read, disliked, saved, being read or turned down counts as evidence. It adds up to a taste (genres, themes, authors), and unread books are scored on how closely they are linked to those books and how well they fit that taste. The first five are picked as a set, so a second favourite genre isn't crowded out.
 
 - `src/data/links.json` says which books belong together, from public Open Library reading lists and library subjects. Only book-to-book strengths are stored. **Rebuild it whenever the catalogue changes:** `python3 scripts/build_links.py CACHE_FOLDER` (downloads about 200 MB the first time). Books without links still work, on genre and themes.
+- `src/data/editions.json` holds the ISBNs and translated titles of every catalogue book, so imported and scanned books are recognised in any edition. Rebuild it with `scripts/build_editions.py` when books are added; it needs Open Library's editions dump (about 13 GB). Books missing from it still match on their own title and author.
 - `scripts/score_engine.ts` hides some of a real reader's books and counts how many the engine finds again. Run it before and after changing the weights.
 
 ## Good to know

@@ -23,7 +23,7 @@ Faceless Killers|An old farming couple are attacked in rural Sweden, and the dyi
 Before I Go to Sleep|Every morning Christine wakes with no memory of the last twenty years. Her secret journal begins with a warning: don't trust Ben, her husband.
 The Black Echo|A body in a drainpipe turns out to be a man Harry Bosch served with in Vietnam's tunnels. The LAPD detective follows the case to a daring bank robbery.
 The Postman Always Rings Twice|A drifter stops at a roadside diner and falls for the owner's wife. Together they plan a murder, which is the easy part.
-Red Queen|Antonia Scott has one of the sharpest minds in the world and has stopped using it. A disgraced policeman must persuade her to help on one more case.
+Red Queen by Juan Gómez-Jurado|Antonia Scott has one of the sharpest minds in the world and has stopped using it. A disgraced policeman must persuade her to help on one more case.
 The Silence of the White City|Twenty years after a series of ritual murders in Vitoria, they begin again, just as the man convicted of them is due for release. Profiler Kraken investigates.
 Alex|A young woman is snatched off a Paris street and caged. As Commandant Verhoeven looks for her, it becomes clear that Alex is much more than a victim.
 Southern Seas|A rich businessman dreamed of Gauguin's South Seas and was found stabbed in Barcelona. Pepe Carvalho, detective and gourmet, asks where he spent his missing year.
@@ -293,3 +293,146 @@ Funny Story|Daphne's fiancé leaves her for his childhood best friend. Alone in 
 The Song of Achilles|Patroclus, an awkward exiled prince, is taken in by the father of golden Achilles. The boys grow up together and fall in love. Then Troy calls, and a prophecy says what glory will cost. The old story, told tenderly and from close by.
 Murder on the Orient Express|The Orient Express is stopped by snow in the Balkans. In the morning an American passenger is found dead, stabbed a dozen times, his door locked from the inside. The killer must still be on the train, and so is Hercule Poirot.
 The Shining|Jack Torrance takes a winter job looking after the Overlook Hotel, cut off by snow. He hopes to write and to mend his family. His small son Danny, who sees things others can't, knows that the hotel is not empty, and that it wants them.
+Kingdom of the Wicked|In nineteenth-century Sicily, a young witch finds her twin sister murdered. She summons a demon prince to help her take revenge, though she has been warned her whole life never to trust one.
+The Very Secret Society of Irregular Witches|Mika Moon is a witch who has always kept to herself. Then she is hired to teach three young witches in a remote house by the sea, where a grumpy librarian doesn't want her there.
+Defy the Night|A sickness is spreading and only the rich can afford the cure. Tessa steals it for those who can't, until a break-in at the palace brings her face to face with the king's feared brother.
+The Wrath and the Dawn|Every night the young ruler of Khorasan takes a new bride, and every morning she is killed. Shahrzad volunteers, planning to avenge her best friend, and stays alive by telling him stories.
+Half a Soul|A faerie took half of Theodora's soul when she was a child, leaving her unable to feel fear or embarrassment. In Regency London, that catches the attention of the rude and brilliant Lord Sorcier.
+A River Enchanted|Jack returns to the island where he was born because girls are going missing. To find them he must play music for the spirits, beside Adaira, the childhood rival he never forgot.
+For the Wolf|As the second daughter, Red must be given to the Wolf in the wood. She goes willingly, and finds that the Wolf is a man, and that the wood is not what the legends say.
+The Ex Hex|Vivi cursed the boy who broke her heart, never thinking it would work. Nine years later he comes back to their magical small town, and everything starts going wrong for both of them.
+Fear the Flames|Elowen is a princess who escaped her cruel father and is bonded to five dragons. To take her revenge she makes an alliance with a feared enemy commander.
+Fall of Ruin and Wrath|Lis's gift of intuition has kept her safe as a courtesan in the household of a baron. When she helps a captured stranger, she learns that he is one of the powerful beings who rule the realm.
+A Far Wilder Magic|Margaret is the best shot in town and Wes is a failed alchemist's apprentice. They team up for a hunt whose prize is a legendary magical fox, in a place that wants neither of them to win.
+A Shadow in the Ember|Sera was promised to the Primal of Death before she was born, and raised in secret to make him love her and then kill him. He is nothing like what she was told to expect.
+Paladin's Grace|Stephen is a paladin whose god has died. Grace is a perfumer running from her past. They meet by accident in an alley, and are soon caught up in a poisoning plot and a string of murders.
+Immortal Longings|In a crowded city, people who can jump between bodies fight to the death for a fortune. Princess Calla enters to get close to the king she means to kill, and finds an ally she can't afford to love.
+A Court This Cruel and Lovely|Prisca hides a forbidden magic that would mean her death. When she is found out she has to run, with a dangerous mercenary as her only chance of staying alive.
+The Undertaking of Hart and Mercy|Hart is a lonely marshal and Mercy runs an undertaker's shop. They can't stand each other, until Hart writes a letter to nobody in particular, and Mercy, not knowing who sent it, writes back.
+A Dark and Drowning Tide|Lorelei, a sharp-tongued folklorist, joins an expedition to find a magical spring. When their leader is murdered, the only person she can trust is Sylvia, her academic rival.
+Curse of Shadows and Thorns|Elise is a noblewoman who doesn't want the marriage arranged for her. The man hired to manage it has a curse of his own and a secret plan, and neither expects to fall in love.
+House of Beating Wings|Fallon is a part-fae girl with no magic in a kingdom ruled by it. When a prophecy says she could be queen, she sets out to find five lost iron crows, without knowing what she will wake.
+Stolen Songbird|Cécile is kidnapped and taken to a city of trolls beneath a mountain, to marry their prince and break a curse. She waits for her chance to escape, then starts to see why the prince needs an ally.
+Faebound|Yeeran is an elven colonel exiled from her army after a fatal mistake. Beyond the border she and her sister are captured by the fae, who were thought to be extinct.
+Blood & Steel|Thea dreams of becoming a warrior, though women are forbidden to wield blades. She knows from birth how long she has left to live, and she is determined not to waste it.
+The Ever King|Livia once befriended a boy imprisoned by her people, the heir to a kingdom under the sea. Years later he returns as a king who wants revenge, and takes her prisoner.
+Wild Reverence|Matilda is a goddess and a messenger, born among gods who would kill for her magic. A mortal has dreamed of her since childhood. Set long before Divine Rivals.
+Rain of Shadows and Endings|Tessa has always been an outsider, and hopes not to be noticed. Instead she is claimed by one of the most feared families in the realm, whose heir has plans she doesn't know about.
+Metal Slinger|Brynn has been raised at sea by people exiled from the land. When she is finally allowed on shore for a market day, she finds out how much of what she was told isn't true.
+In Five Years|Dannie has her whole life planned. On the night she gets engaged she wakes five years in the future, with another man. An hour later she is back, and then she meets him.
+A tres metros sobre el cielo|Babi is a model student from a comfortable home in Rome. Step rides motorbikes and gets into fights. Their first love turns both of their lives around.
+The True Love Experiment|Fizzy writes romance novels but has never been in love. She agrees to star in a dating show to find her soulmate, and is drawn to the one man who isn't a contestant: the producer.
+Loneliness on the Net|A scientist and a married woman meet online and grow close through messages and emails. A bittersweet Polish love story from the early days of the internet.
+Out|Four women work nights at a boxed-lunch factory outside Tokyo. When one of them kills her violent husband, the others help her get rid of the body. A dark, tense crime novel.
+Solitaire|Tori Spring would rather sleep and blog than deal with people. Then a mysterious group called Solitaire starts playing pranks at school, and a very persistent new boy decides to be her friend.
+Loveless|Georgia loves romance but has never had a crush on anyone. At university she sets out to fix that, and slowly learns that she is aromantic and asexual, and how much friendship can mean.
+I Am Not Your Perfect Mexican Daughter|Julia's older sister Olga was the perfect daughter, until she died in an accident. As Julia struggles with grief and her parents' expectations, she finds hints that Olga had secrets.
+Two Can Keep a Secret|Ellery moves to her mother's small home town, where girls have gone missing before. Just before homecoming, someone starts leaving threats that it will happen again.
+Long Way Down|Will's brother has been shot, and he gets in the lift with a gun to take revenge. On every floor someone gets in who was part of the story, and all of them are dead. A novel told in verse.
+The Sisterhood of the Traveling Pants|Four best friends are about to spend their first summer apart. They share a pair of second-hand jeans that somehow fits all of them, and post it to one another along with their stories.
+Memorias de Idhún|Jack, Victoria and Kirtash are drawn into the fate of Idhún, a world ruled by a cruel necromancer and his winged snakes. A much-loved Spanish fantasy trilogy about magic, war and a love between three people.
+Phobos|Six girls and six boys leave for Mars in a televised speed-dating show, with no way back. Léonor has a secret of her own, and the people running the mission have a far worse one.
+Whisky Galore|During the Second World War, two Scottish islands have run out of whisky. Then a ship carrying thousands of bottles is wrecked just offshore, and the islanders get to work.
+Smile|Raina trips, falls and badly injures her two front teeth. What follows is years of braces, surgery and embarrassment, along with boys and friends who aren't really friends. A true story, told as a comic.
+Naruto, Vol. 1|Naruto is a loud young ninja whose village shuns him because a fox demon is sealed inside him. He is determined to earn their respect and become their leader, the Hokage.
+The Apothecary Diaries, Vol. 1|Maomao, a young apothecary, is kidnapped and sold as a servant in the imperial palace. She tries to stay unnoticed, but her knowledge of poisons draws her into the court's mysteries.
+Batman: Year One|Bruce Wayne returns to Gotham and takes his first, clumsy steps as Batman. At the same time, Jim Gordon arrives as one of the few honest policemen in a corrupt city.
+Tokyo Ghoul, Vol. 1|Ken Kaneki barely survives a date with a ghoul, a creature that lives on human flesh. He wakes up as half ghoul himself, and has to find a way to live between two worlds.
+Akira, Vol. 1|In Neo-Tokyo, rebuilt after a devastating explosion, the teenage bikers Kaneda and Tetsuo stumble on a secret military project. Tetsuo starts to develop powers that nobody can control.
+Tintin in Tibet|Tintin dreams that his friend Chang has survived a plane crash in the Himalayas. Nobody believes him, so he sets out into the snow with Snowy and a reluctant Captain Haddock.
+Blue Is the Warmest Color|Clémentine is a teenager when she passes a girl with blue hair in the street and can't forget her. A tender and sad graphic novel about first love and learning to accept yourself.
+Dragon Ball, Vol. 1|Goku is a strong and very innocent boy with a tail who lives alone in the wild. Then he meets Bulma, who is searching for seven magic balls that together grant a wish.
+Ouran High School Host Club, Vol. 1|Haruhi is a scholarship student at a school for the very rich. After breaking an expensive vase she has to work off the debt in the boys' host club, where everyone assumes she is a boy.
+Black Butler, Vol. 1|Ciel is a twelve-year-old earl in Victorian England who carries out secret work for the queen. At his side is Sebastian, a perfect butler who is really a demon bound to him by contract.
+Gyo|A terrible smell comes out of the sea near Okinawa, followed by fish walking on metal legs. Soon they are everywhere. Body horror from the author of Uzumaki.
+Nausicaä of the Valley of the Wind, Vol. 1|Long after war has poisoned the earth, giant insects guard a spreading toxic forest. Nausicaä, a princess who understands them, is pulled into a new war between empires.
+Solo Leveling, Vol. 1|Jinwoo is the weakest of the hunters who fight monsters for a living. After nearly dying in a hidden dungeon he gains a power nobody else has: he can level up.
+Ranma 1/2, Vol. 1|After falling into a cursed spring, the martial artist Ranma turns into a girl when splashed with cold water and back into a boy with hot. Then his father arranges an engagement for him.
+Blacksad|John Blacksad is a private detective in 1950s America, and a cat. In a world where everyone is an animal, he looks into the murder of an actress he once loved. Beautifully painted noir.
+Nana, Vol. 1|Two women named Nana meet on a train to Tokyo. One is following her boyfriend, the other wants to make it as a punk singer. They end up sharing a flat and becoming close friends.
+Look Back|Fujino is proud of the comics she draws for the school paper, until she sees the work of Kyomoto, a classmate who never leaves home. A short, moving story about friendship and making art.
+Ghost in the Shell|In a future where minds are connected and bodies can be replaced, Major Motoko Kusanagi leads a police unit against cybercrime, and faces a hacker who takes over people's minds.
+Vagabond, Vol. 1|After losing a great battle, young Takezo comes home as a hunted man. It is the start of his long road to becoming Miyamoto Musashi, Japan's most famous swordsman.
+The Arab of the Future|Riad Sattouf remembers his early childhood in Libya, Syria and France, with a French mother and a Syrian father full of grand ideas. Funny, sharp and often uncomfortable.
+Buddha, Vol. 1|Osamu Tezuka begins his retelling of the life of the Buddha with the world he is born into: an India divided by caste, where a slave boy tries to save his mother.
+Blue Period, Vol. 1|Yatora gets good marks and has plenty of friends, but feels empty. Then a painting changes how he sees the world, and he decides to try for Japan's most demanding art school.
+20th Century Boys, Vol. 1|Kenji runs a convenience store and has given up on his dreams. Then a cult starts using a symbol that he and his friends made up as children, along with their story about the end of the world.
+Corto Maltese: The Ballad of the Salty Sea|The Pacific, 1913. The sailor Corto Maltese is found adrift, and is soon caught up with pirates, two shipwrecked cousins and a secret island as the First World War begins.
+Lone Wolf and Cub, Vol. 1|Ogami Itto was the shogun's executioner until he was framed and his wife was killed. Now he wanders Japan as an assassin for hire, with his small son in a wooden cart.
+Wrinkles|Emilio, a retired bank manager, moves into a care home in the early stages of Alzheimer's. With his roommate Miguel he tries to hide how much he is forgetting. Gentle, funny and very moving.
+Kimi ni Todoke, Vol. 1|Sawako looks so much like a ghost from a horror film that her classmates are afraid of her. Then the popular Kazehaya talks to her, and she slowly starts to make friends.
+Cardcaptor Sakura, Vol. 1|Ten-year-old Sakura opens a strange book and lets a set of magical cards escape. With help from their small guardian, and her best friend's costumes, she has to catch them all.
+Mortelle Adèle, Vol. 1|Adèle is rude, clever and thinks up terrible experiments for her cat and her parents. Short, wicked comic strips that children in France adore.
+Frieren: Beyond Journey's End, Vol. 1|The heroes have beaten the Demon King and gone home. Frieren, an elf who lives for thousands of years, watches her friends grow old, and sets out to understand what they meant to her.
+Astro Boy, Vol. 1|A scientist who has lost his son builds a robot boy to replace him, then turns him away. Astro finds a new home and uses his powers to protect both people and robots.
+Horimiya, Vol. 1|At school Hori is popular and Miyamura is quiet and gloomy. Outside it, she runs the household and he has tattoos and piercings. They find out each other's secret and grow close.
+Witch Hat Atelier, Vol. 1|Coco has always been told that magic is only for those born with it. When she learns how spells are really made, her mistake has terrible results, and she becomes a witch's apprentice to put it right.
+Mortadelo y Filemón: El sulfato atómico|Two hopeless secret agents are sent to recover a stolen spray that makes insects grow to enormous size. A classic Spanish comic, first published in 1969.
+Elon Musk|Walter Isaacson followed Musk for two years, through Tesla, SpaceX and the purchase of Twitter. He looks at the difficult childhood, the risks and the way Musk treats people.
+Einstein: His Life and Universe|How a patent clerk who struggled to find a teaching job changed the way we understand the universe. Isaacson draws on Einstein's letters to show the person as well as the science.
+Madame Curie|The life of Marie Curie, told by her daughter Ève: her poor student years in Paris, the discovery of radium, two Nobel Prizes and a marriage built on shared work.
+Marie Antoinette|Stefan Zweig's portrait of an ordinary young woman placed in an extraordinary position, from the pleasures of Versailles to the revolution and the scaffold.
+Frida|The life of the Mexican painter Frida Kahlo: the accident that left her in pain for life, her stormy marriage to Diego Rivera, her politics, and the paintings she made from all of it.
+Limonov|The true and unlikely life of Eduard Limonov: a petty criminal in Ukraine, a poet, a butler in New York, a writer in Paris, a soldier in the Balkans and a political agitator in Russia.
+Van Gogh: The Life|A detailed biography of Vincent van Gogh, based on years of research and his many letters. It follows his troubled family life and his late start as a painter, and questions how he died.
+Isabella of Castile|How a young woman won the crown of Castile and, with Ferdinand of Aragon, shaped modern Spain. It covers Columbus and the conquest of Granada, and also the Inquisition and the expulsion of the Jews.
+The 7 Habits of Highly Effective People|Covey sets out seven habits for work and life, such as deciding what matters most, putting it first and listening before you speak. One of the best-known self-help books ever written.
+The Mountain Is You|A short book about self-sabotage: why we get in our own way, what those habits are trying to protect us from, and how to change them.
+12 Rules for Life|The psychologist Jordan Peterson offers twelve rules for living, drawing on psychology, myth, religion and his own work with patients. Widely read and widely argued about.
+Adult Children of Emotionally Immature Parents|A psychologist describes what it is like to grow up with parents who are distant, rejecting or self-absorbed, and how adults can recover and set better limits.
+Cómo hacer que te pasen cosas buenas|The Spanish psychiatrist Marian Rojas Estapé explains how the brain reacts to stress and worry, and what we can do to enjoy life more. A huge bestseller in Spain.
+Girl, Wash Your Face|Rachel Hollis takes on the lies she once believed about herself, one per chapter, using stories from her own life to encourage women to go after what they want.
+Digital Minimalism|Cal Newport argues for using far less technology, and choosing it with care. He suggests a thirty-day break from optional apps, then letting back in only what truly helps.
+Hold Me Tight|Dr Sue Johnson, who developed emotionally focused therapy, sets out seven conversations that help couples stop having the same fight and feel close again.
+Designing Your Life|Two Stanford teachers use the way designers think to help you plan a life and career that suit you, by trying things out instead of waiting for one perfect answer.
+Tiny Habits|A Stanford behaviour scientist shows how to build habits by starting very small, attaching them to something you already do, and celebrating straight away.
+Tiny Beautiful Things|The best of Cheryl Strayed's advice columns as "Dear Sugar". She answers letters about love, loss and family with honesty, humour and stories from her own life.
+Awaken the Giant Within|Tony Robbins's programme for taking control of your emotions, health, relationships and money, starting with the decisions you make and the beliefs behind them.
+Stumbling on Happiness|A Harvard psychologist explains why we are so bad at guessing what will make us happy. A witty tour of memory, imagination and the tricks our minds play.
+Radical Acceptance|Tara Brach, a psychologist and meditation teacher, writes about the feeling of never being good enough, and how mindfulness and compassion can loosen its hold.
+The Mastery of Love|The author of The Four Agreements writes about fear in relationships, and why loving other people well starts with accepting yourself.
+The Child in You|A German psychotherapist explains how childhood shapes the way we see ourselves and other people, with exercises for comforting the hurt "shadow child" and strengthening the "sun child".
+How the Word Is Passed|Clint Smith visits places connected with slavery, from Monticello to a Louisiana prison and an island off Senegal, and asks how honestly each one tells its story.
+Femina|A new look at the Middle Ages through the women who were left out of the story, including rulers, artists, warriors and spies. Based on recent discoveries and overlooked objects.
+Zodiac Academy: The Awakening|Twins Tory and Darcy grew up in foster care, then learn that they are lost heirs in a world of Fae. At a brutal magical academy, four powerful boys want to keep them off the throne.
+Watchmen|In an alternative 1985, costumed heroes have been outlawed and nuclear war looks close. When one of them is murdered, the masked Rorschach starts to investigate, and uncovers something far bigger.
+The Dark Knight Returns|Batman has been retired for ten years and Gotham is falling apart. Now in his fifties, Bruce Wayne puts the mask back on, and has to face old enemies and an old friend.
+Batman: The Killing Joke|The Joker sets out to prove that one bad day can drive anyone mad, with Commissioner Gordon as his victim. A short, dark story that also imagines how the Joker began.
+Blue Lock, Vol. 1|Japan wants the best striker in the world, so three hundred young forwards are locked in a training camp and only one will make it. Isagi has to learn to be selfish to survive.
+Assassination Classroom, Vol. 1|The worst class in school gets a new teacher: a cheerful, tentacled creature who plans to destroy the Earth in a year. Their job is to learn from him, and to kill him first.
+Haikyu!!, Vol. 1|Hinata is short but determined to play volleyball. When he starts high school he finds that his new teammate is Kageyama, the brilliant player who once crushed him.
+Attack on Titan, Vol. 1|What is left of humanity lives behind huge walls, safe from the man-eating Titans outside. Then a Titan taller than the wall breaks through, and young Eren swears to destroy them all.
+Sailor Moon, Vol. 1|Usagi is a clumsy schoolgirl who cries easily. When a talking cat gives her a magic brooch she becomes Sailor Moon, and sets out to find the other guardians and the Moon Princess.
+The Blue Lotus|Tintin travels to Shanghai to break up an opium ring. In a country under threat from Japan he makes a friend for life in Chang, a boy he saves from drowning.
+American Prometheus|The life of J. Robert Oppenheimer, who led the making of the atomic bomb and was later pushed out by his own government. It won the Pulitzer Prize and inspired the film Oppenheimer.
+The Power Broker|How Robert Moses, who was never elected to anything, held power for decades and built the roads, bridges and parks of modern New York, whatever the cost to the people in the way.
+Mao: The Unknown Story|A harsh and much-debated biography of Mao Zedong by the author of Wild Swans and a historian. It presents him as a leader driven by power and responsible for millions of deaths.
+Churchill: Walking with Destiny|Andrew Roberts tells the whole life of Winston Churchill, from a lonely childhood through war, failure and return, using papers that earlier biographers couldn't see.
+Dear Martin|Justyce is a top student with a bright future, but that doesn't stop a policeman putting him in handcuffs. He starts writing letters to Dr Martin Luther King Jr to work out what to do.
+Ta deuxième vie commence quand tu comprends que tu n'en as qu'une|Camille has a job, a husband and a son, and still isn't happy. After a breakdown in the rain she meets a man who helps people out of their routine, one small challenge at a time.
+Salt: A World History|The story of the only rock we eat. Kurlansky shows how salt built cities, paid for wars, started revolutions and shaped what we cook.
+The Hate U Give|Starr lives between two worlds: her poor neighbourhood and her smart private school. When she sees a policeman shoot her unarmed friend Khalil, everyone wants to know what really happened.
+V for Vendetta|Britain has become a fascist state. A masked man known only as V starts a one-man war against it, and takes in Evey, a young woman he saves from the secret police.
+Murdoku|Eighty logic puzzles dressed up as murder mysteries, set in places such as a bakery, a casino and a farm. Work out where every suspect was, and you have the killer. They get harder as you go.
+Michael|A man with a big life behind him finds that he is probably dead, and is offered a way back. It returns him to a painful time as a boy in a new town, where small kindnesses begin to help.
+The Killer Isn't Alice|A murder mystery you solve yourself. Alice has left you eighteen clues and a list of 46,600 suspects, and you cross out names until only one is left.
+Is It Too Late to Make a Run for It?|Judi Dench looks back on her life and work in conversation with her friend Brendan O'Hea, starting with her childhood in York and the family and teachers who shaped her.
+Whale Harbor|In 1960s Ireland a father has to make hard choices for his eleven grieving sons. One of them leaves for a ranch in Montana, and when a younger brother goes missing it marks the family for decades.
+Der Nachtzug|In a single night a Berlin lawyer loses his wife to a murderer and his small son to a kidnapper. The killer lures him onto a luxury night train and sets an impossible price for the boy.
+Broder|Broder lost the family dairy farm to his twin brother and became a vet instead. Twenty years later he comes back to look after his brother's herd, just as the farm is slipping out of control.
+Pony Show|A Hamburg publisher in her fifties is suspected of murder when her young assistant disappears. The trial becomes a media spectacle that splits the country.
+Die Lücken|A village in the Hunsrück prides itself on taking people in, but doesn't talk about its Nazi past. The novel moves through the generations towards the arrival of a family who have fled Iran. Winner of the 2026 German Book Prize.
+Ein und Alles|Sascha doesn't come home from work, and money is missing from his company. His wife Mila won't believe that he ran away. Then she starts to hear his footsteps, and begins to look for answers herself.
+La hora antes del alba|Alba is alone after her grandfather's death, in a South American country under a dictatorship, waiting for her first love without knowing if he is alive. The sequel to The House of the Spirits, and winner of the 2026 Planeta Prize.
+Cosamala|A dark, lyrical novel that starts from a real crime in the Spanish Civil War and tells it through witchcraft and the supernatural.
+Todas las noches, todas las ciudades|A famous novelist is questioned about a series of murders that match the ones in his latest book. Then he collapses, and wakes up as a different man.
+La hipótesis más peligrosa|Cal is sixteen and has never met his father. He finds him in a Mediterranean port, and the two set sail on a boat that is mixed up in the trade in stolen art.
+L'Inconnue du quai de Javel|In September 1949 a young woman who modelled for the painters of Montparnasse was found dead in Paris, and nobody was ever arrested. Seventy-five years later Philippe Jaenada reopens the case.
+Le Palais|Arun has had an extraordinary memory for smells since he was a boy, tasting leftover wine in his father's restaurant in India. It takes him into the grand world of French wine, with its ambition, love and revenge.
+Je|Jane Eyre, told by the woman in the attic. Lilia Hassaine gives a voice to Rochester's first wife, from her youth in Jamaica to her life shut away in England.
+Świata jest za dużo|A novel of many voices around Lower Silesia, where a whole population was replaced after the war, with threads that reach Lviv, Drohobych and Buenos Aires.
+Posusz|A glider pilot from Silesia, torn between being Polish and being German, deserts the Luftwaffe in the Second World War. He hides in the mountains and joins the Polish partisans.
+Konfrontacja|After a terror attack in the middle of Warsaw, the attackers promise more but won't say why. From prison, Wiktor Forst spots a clue and brings in Joanna Chyłka and Seweryn Zaorski to help.
+Waldkauz|A novel that opens in Upper Silesia in the troubled August of 1920, as Poles and Germans fight over the region.
+Schronisko, które przestało istnieć|Mountain huts are burning in the Karkonosze and bodies are turning up. The answers go back to 1945 and to a crime from the 1960s that was never solved.
+Instinct, Vol. 1|Haki can feel what the people around him feel. After he is told that he has an incurable illness he meets a mysterious young woman, and strange things begin to happen in his city.

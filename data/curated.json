@@ -910,6 +910,181 @@
     "sf"
    ],
    "psalm"
+  ],
+  [
+   "Sarah J. Maas",
+   [
+    "romantasy",
+    "fantasy"
+   ],
+   "A Court of Thorns and Roses"
+  ],
+  [
+   "Holly Black",
+   [
+    "romantasy",
+    "ya"
+   ],
+   "The Cruel Prince"
+  ],
+  [
+   "Suzanne Collins",
+   [
+    "ya"
+   ],
+   "The Hunger Games"
+  ],
+  [
+   "John Green",
+   [
+    "ya"
+   ],
+   "The Fault in Our Stars"
+  ],
+  [
+   "Alice Oseman",
+   [
+    "ya",
+    "manga"
+   ],
+   "Heartstopper"
+  ],
+  [
+   "Stephanie Garber",
+   [
+    "romantasy",
+    "ya"
+   ],
+   "Caraval"
+  ],
+  [
+   "Jennifer L. Armentrout",
+   [
+    "romantasy"
+   ],
+   "From Blood and Ash"
+  ],
+  [
+   "Rebecca Ross",
+   [
+    "romantasy"
+   ],
+   "Divine Rivals"
+  ],
+  [
+   "Leigh Bardugo",
+   [
+    "ya",
+    "fantasy"
+   ],
+   "Six of Crows"
+  ],
+  [
+   "Angie Thomas",
+   [
+    "ya"
+   ],
+   "The Hate U Give"
+  ],
+  [
+   "Karen M. McManus",
+   [
+    "ya"
+   ],
+   "One of Us Is Lying"
+  ],
+  [
+   "Junji Ito",
+   [
+    "manga",
+    "horror"
+   ],
+   "Uzumaki"
+  ],
+  [
+   "Alan Moore",
+   [
+    "manga"
+   ],
+   "Watchmen"
+  ],
+  [
+   "Naoki Urasawa",
+   [
+    "manga"
+   ],
+   "Monster, Vol. 1"
+  ],
+  [
+   "Marjane Satrapi",
+   [
+    "manga",
+    "memoir"
+   ],
+   "Persepolis"
+  ],
+  [
+   "Eiichiro Oda",
+   [
+    "manga"
+   ],
+   "One Piece, Vol. 1"
+  ],
+  [
+   "Tatsuki Fujimoto",
+   [
+    "manga"
+   ],
+   "Chainsaw Man, Vol. 1"
+  ],
+  [
+   "Hergé",
+   [
+    "manga"
+   ],
+   "Tintin in Tibet"
+  ],
+  [
+   "James Clear",
+   [
+    "selfhelp"
+   ],
+   "Atomic Habits"
+  ],
+  [
+   "Brené Brown",
+   [
+    "selfhelp"
+   ],
+   "Daring Greatly"
+  ],
+  [
+   "Ryan Holiday",
+   [
+    "selfhelp"
+   ],
+   "The Obstacle Is the Way"
+  ],
+  [
+   "Cal Newport",
+   [
+    "selfhelp"
+   ],
+   "Deep Work"
+  ],
+  [
+   "Mark Manson",
+   [
+    "selfhelp"
+   ],
+   "The Subtle Art of Not Giving a F*ck"
+  ],
+  [
+   "Robert Greene",
+   [
+    "selfhelp"
+   ],
+   "The 48 Laws of Power"
   ]
  ]
 }

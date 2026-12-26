@@ -1,5 +1,7 @@
+import { Capacitor } from '@capacitor/core';
+import { Preferences } from '@capacitor/preferences';
 import { useSyncExternalStore } from 'react';
-import { catalogueBook } from './catalogue';
+import { catalogueBook, isBuiltIn } from './catalogue';
 import type { Book, Country, OffReason, Rating, State } from './types';
 
 const KEY = 'bookworm-guide:v1';
@@ -40,10 +42,28 @@ let state = load();
 let saved = true;
 const subs = new Set<() => void>();
 export const getState = () => state;
+
+/** iOS may clear a web view's storage when the phone is short of space, so the installed app keeps a second copy */
+const twin = Capacitor.isNativePlatform();
+let writing: ReturnType<typeof setTimeout> | undefined;
+export async function restore() {
+  if (!twin) return;
+  try {
+    if (localStorage.getItem(KEY)) return;
+    const { value } = await Preferences.get({ key: KEY }), old = value && revive(JSON.parse(value));
+    if (old) { state = old; localStorage.setItem(KEY, value); }
+  } catch (e) { console.warn('The second copy could not be read', e); }
+}
+export function flush() {
+  if (!twin) return;
+  clearTimeout(writing); void Preferences.set({ key: KEY, value: JSON.stringify(state) }).catch((e) => console.warn('The second copy could not be saved', e));
+}
+
 export const savedOk = () => saved;
 export function update(fn: (s: State) => State) {
   state = fn(state);
   try { localStorage.setItem(KEY, JSON.stringify(state)); saved = true; } catch { saved = false; }
+  if (twin) { clearTimeout(writing); writing = setTimeout(flush, 300); }
   subs.forEach((f) => f());
 }
 export const patch = (p: Partial<State>) => update((s) => ({ ...s, ...p }));
@@ -53,8 +73,8 @@ export const bookOf = (s: State, id: string): Book | undefined => catalogueBook(
 export const today = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
 const without = (a: string[], id: string) => a.filter((x) => x !== id);
-/** Keep a copy of a book that isn't in the catalogue, so its shelf entry survives */
-const keep = (s: State, b: Book): State => (catalogueBook(b.id) ? s : { ...s, own: { ...s.own, [b.id]: b } });
+/** Keep a copy of a book that isn't built into the app (added by hand, found online or from a weekly list), so its shelf entry survives */
+const keep = (s: State, b: Book): State => (isBuiltIn(b.id) ? s : { ...s, own: { ...s.own, [b.id]: b } });
 
 // Pure changes, one per thing a reader can do
 export const wantBook = (s: State, b: Book): State => (s.want.includes(b.id) ? s : { ...keep(s, b), want: [b.id, ...s.want], off: without(s.off, b.id) });
@@ -92,6 +112,21 @@ export const turnDown = (s: State, b: Book, why: OffReason, day = today()): Stat
     maxPages: why === 'long' && b.p ? Math.min(s.avoid.maxPages || Infinity, b.p) : s.avoid.maxPages,
   },
 });
+
+/** Not for me, with no reason given yet */
+export const refuse = (s: State, b: Book): State => ({ ...s, off: [...without(s.off, b.id), b.id], want: without(s.want, b.id) });
+/** Suggest it again: drops the no and whatever was ruled out because of it */
+export const allow = (s: State, b: Book): State => {
+  const why = s.turned[b.id]?.why, turned = { ...s.turned }; delete turned[b.id];
+  return { ...s, off: without(s.off, b.id), turned, avoid: {
+    authors: why === 'author' ? without(s.avoid.authors, b.a) : s.avoid.authors, genres: why === 'genre' ? s.avoid.genres.filter((g) => g !== b.g[0]) : s.avoid.genres,
+    maxPages: why === 'long' && s.avoid.maxPages === b.p ? 0 : s.avoid.maxPages,
+  } };
+};
+/** Put the book down without finishing it. Its page is kept. */
+export const stopReading = (s: State): State => ({ ...s, current: '' });
+/** Undo: every shelf as it was. Pages read since then stay. */
+export const putBack = (s: State, b: State): State => ({ ...s, read: b.read, want: b.want, off: b.off, turned: b.turned, avoid: b.avoid, current: b.current, progress: { ...b.progress, ...s.progress } });
 
 /** "Just not now" lasts two months. Every other no is for good. */
 export const isOff = (s: State, id: string, now = Date.now()) => s.off.includes(id) && !(s.turned[id]?.why === 'later' && now - Date.parse(s.turned[id].on) > 60 * 864e5);

@@ -1,0 +1,57 @@
+import XCTest
+
+final class Tests: XCTestCase {
+    let app = XCUIApplication(bundleIdentifier: "app.bookwormguide")
+    let phone = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+
+    override func setUp() { continueAfterFailure = false }
+
+    func shot(_ name: String) {
+        let a = XCTAttachment(screenshot: XCUIScreen.main.screenshot()); a.name = name; a.lifetime = .keepAlways; add(a)
+    }
+    func tap(_ start: String, wait: TimeInterval = 20) {
+        // A button that stays pressed counts as a switch here
+        let kinds = NSPredicate(format: "label BEGINSWITH %@ AND (elementType == %d OR elementType == %d)", start, XCUIElement.ElementType.button.rawValue, XCUIElement.ElementType.switch.rawValue)
+        let b = app.webViews.descendants(matching: .any).matching(kinds).firstMatch
+        guard b.waitForExistence(timeout: wait) else { shot("missing " + start); return XCTFail("No button: \(start)\n\(app.debugDescription)") }
+        b.tap()
+    }
+    func text(_ part: String, wait: TimeInterval = 20) {
+        let t = app.webViews.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", part)).firstMatch
+        if !t.waitForExistence(timeout: wait) { shot("missing " + part); XCTFail("No text: \(part)\n\(app.debugDescription)") }
+    }
+
+    /// A new reader gets from the welcome screen to their first suggestions
+    func testOnboarding() {
+        app.launch()
+        text("Know what to read next", wait: 120); shot("1 welcome"); tap("Get started")
+        tap("Fantasy"); tap("Romantasy"); tap("Romance"); shot("2 genres"); tap("Continue")
+        tap("Skip"); sleep(2); shot("3 top 100"); tap("I haven")
+        text("nudge you then"); shot("4 reminders"); tap("Skip")
+        text("Your first match"); sleep(4); shot("5 first match")
+        tap("Search any book"); sleep(3); shot("6 search"); tap("Already read"); tap("Done")
+        text("Your first match")
+    }
+
+    /// Runs on an app whose saved copy was put in place beforehand, with a reminder due in a few minutes
+    func testReminderArrives() {
+        // The first look at the home screen can take minutes on a slow machine. It's taken here, where nothing is waiting on it.
+        let slow = XCTExpectedFailure.Options(); slow.isStrict = false
+        continueAfterFailure = true
+        XCTExpectFailure("The home screen was slow to answer", options: slow) { _ = phone.buttons["Allow"].exists }
+        continueAfterFailure = false
+        app.launch()
+        text("Next read", wait: 120); sleep(4); shot("1 home from saved copy")
+        tap("Settings"); shot("2 settings"); tap("Reading reminders")
+        sleep(3); shot("3 permission")
+        let allow = phone.buttons["Allow"]
+        XCTAssertTrue(allow.waitForExistence(timeout: 60), "iPhone never asked about notifications"); allow.tap()
+        sleep(3); shot("4 reminders on")
+        XCUIDevice.shared.press(.home)
+        let note = phone.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", "Circe")).firstMatch
+        let came = note.waitForExistence(timeout: 600); shot("5 reminder")
+        XCTAssertTrue(came, "The reminder did not arrive")
+        note.tap()
+        XCTAssertTrue(app.wait(for: .runningForeground, timeout: 20)); sleep(2); shot("6 opened from reminder")
+    }
+}
