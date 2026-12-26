@@ -85,7 +85,7 @@ function BookView({ id, b, p }: { id: string; b: Book; p: Pick }) {
           <Button onClick={() => nav.sheet({ kind: 'shop', book: b })}><Icon d={ICON.bag} size={20} />Get the book</Button>
         </div>
         {!!facts.length && <div className="facts">{facts.map(([v, y]) => <div key={y}><b>{v}</b><span>{y}</span></div>)}</div>}
-        {!isOwn && <div className="stack"><h2>What it’s about</h2>{about.text ? <p style={{ fontSize: 17, lineHeight: 1.45 }}>{about.text}</p> : about.busy ? <span className="blurb wait" style={{ height: '5.6em' }} /> : <p className="small">No description yet for this one.</p>}{about.text && !about.own && <span className="small">Description from Open Library</span>}</div>}
+        {!isOwn && <div className="stack"><h2>What it’s about</h2>{about.text ? <p style={{ fontSize: 17, lineHeight: 1.45 }}>{about.text}</p> : <p className="small">No description yet for this one.</p>}</div>}
         <div className="card gl">
           <b style={{ fontWeight: 600 }}>{isOwn ? 'Added by you' : online ? 'Found on Open Library' : <Why p={p} />}</b>
           {b.tone && <span>{b.tone}</span>}
