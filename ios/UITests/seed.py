@@ -3,7 +3,7 @@ import datetime, json, os, plistlib, sys
 
 lines = json.load(open('src/data/catalogue.json'))['books']
 circe = next(b['id'] for b in lines if b['t'] == 'Circe')
-at = datetime.datetime.now() + datetime.timedelta(minutes=5)
+at = datetime.datetime.now() + datetime.timedelta(minutes=8)
 state = {'v': 1, 'onboarded': True, 'goal': 'next', 'genres': ['fantasy', 'romance', 'classics'], 'want': [circe],
          'reminders': {'on': False, 'days': list(range(7)), 'time': at.strftime('%H:%M')}}
 folder = os.path.join(sys.argv[1], 'Library', 'Preferences'); os.makedirs(folder, exist_ok=True)

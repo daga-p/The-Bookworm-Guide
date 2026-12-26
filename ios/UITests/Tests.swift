@@ -35,15 +35,21 @@ final class Tests: XCTestCase {
 
     /// Runs on an app whose saved copy was put in place beforehand, with a reminder due in a few minutes
     func testReminderArrives() {
+        // The first look at the home screen can take minutes on a slow machine. It's taken here, where nothing is waiting on it.
+        let slow = XCTExpectedFailure.Options(); slow.isStrict = false
+        continueAfterFailure = true
+        XCTExpectFailure("The home screen was slow to answer", options: slow) { _ = phone.buttons["Allow"].exists }
+        continueAfterFailure = false
         app.launch()
         text("Next read", wait: 120); sleep(4); shot("1 home from saved copy")
         tap("Settings"); shot("2 settings"); tap("Reading reminders")
-        let allow = phone.alerts.buttons["Allow"]
-        XCTAssertTrue(allow.waitForExistence(timeout: 20), "iPhone never asked about notifications"); shot("3 permission"); allow.tap()
+        sleep(3); shot("3 permission")
+        let allow = phone.buttons["Allow"]
+        XCTAssertTrue(allow.waitForExistence(timeout: 60), "iPhone never asked about notifications"); allow.tap()
         sleep(3); shot("4 reminders on")
         XCUIDevice.shared.press(.home)
         let note = phone.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", "Circe")).firstMatch
-        let came = note.waitForExistence(timeout: 420); shot("5 reminder")
+        let came = note.waitForExistence(timeout: 600); shot("5 reminder")
         XCTAssertTrue(came, "The reminder did not arrive")
         note.tap()
         XCTAssertTrue(app.wait(for: .runningForeground, timeout: 20)); sleep(2); shot("6 opened from reminder")

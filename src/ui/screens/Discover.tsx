@@ -86,7 +86,6 @@ export function Home({ at, setAt, first }: { at: number; setAt: (i: number) => v
     <TabTop />
     <div className="sc under" style={{ gap: 18 }}>
       <div className="head"><h1 className={first ? 's' : ''}>{first ? 'Your first match' : 'Next read'}</h1><button type="button" className="pill gl with" onClick={() => nav.go({ name: 'choose' })}><Icon d={ICON.shuffle} size={18} />Pick for me</button></div>
-      {first && <p className="lead" style={{ marginTop: -8 }}>Swipe to see four more.</p>}
       {!s.genres.length && <button type="button" className="gl invite" onClick={() => nav.go({ name: 'genres' })}><Worm pose="read" w={72} /><span><b>Make these yours</b>Tell us what you like in five quick steps.</span><Icon d={ICON.next} size={20} /></button>}
       <Deck picks={picks} i={i} onMove={setAt} />
       <div className="stack c pick" style={{ gap: 6 }} aria-live="polite"><h2>{p.book.t}</h2><span>{p.book.a}</span><Score stars={p.book.r} /><Why p={p} /></div>
