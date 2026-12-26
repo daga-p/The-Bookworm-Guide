@@ -6,7 +6,7 @@ permissions: { contents: read }
 concurrency: { group: "ios-${{ github.ref }}", cancel-in-progress: true }
 jobs:
   simulator:
-    runs-on: macos-26
+    runs-on: macos-26-intel # the arm64 Macs often have no free capacity
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v6
