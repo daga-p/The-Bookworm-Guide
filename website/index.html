@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>The Bookworm Guide</title>
+<meta name="description" content="A free reading app that helps you choose your next book.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:dark;--night:#1a0a33;--violet:#5a20cf;--blush:#ffd3e9;--ink:#2a0b45;--pink:#dc1f7e}
+*{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth;scroll-padding-top:20px}
+body{margin:0;background:var(--night);color:#fff;font:17px/1.55 'Instrument Sans','Helvetica Neue',Arial,sans-serif;overflow-x:clip}
+img{display:block;max-width:100%;height:auto}h1,h2,h3,p,ul,figure{margin:0;padding:0}
+h1,h2{line-height:1.05;letter-spacing:-.03em;font-weight:700;text-wrap:balance}
+h1{font-size:clamp(38px,6vw,68px)}h2{font-size:clamp(32px,4.4vw,50px)}h3{font-size:21px;line-height:1.25}
+p{max-width:60ch}a{color:inherit;text-underline-offset:4px}a:focus-visible{outline:3px solid currentColor;outline-offset:4px;border-radius:4px}
+.band{padding:clamp(56px,8vw,112px) max(5vw,20px)}.in{max-width:1160px;margin:auto}
+.phone{border:7px solid #0d0319;border-radius:40px;overflow:hidden;background:#0d0319}.phone img{width:100%;border-radius:32px}
+.hero{background:var(--violet);padding-block:22px 0;overflow:hidden}
+nav{display:flex;flex-wrap:wrap;align-items:center;gap:8px 26px}nav b{display:flex;align-items:center;gap:12px;font-size:18px;margin-right:auto}nav img{width:44px}
+nav a{padding:10px 0;text-decoration:none;font-weight:500}nav a:hover{text-decoration:underline}
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:4vw;align-items:center}
+.say{display:grid;gap:22px;padding-block:48px}.say p{font-size:20px;line-height:1.45}
+.tag{justify-self:start;background:var(--blush);color:var(--ink);padding:12px 20px;border-radius:99px;font-weight:600}
+.pic{position:relative;align-self:end;height:clamp(400px,50vw,600px)}
+.pic .phone{position:absolute;right:0;bottom:-7px;max-height:calc(100% - 27px);width:min(290px,50%);border-bottom:0;border-radius:40px 40px 0 0}
+.pic>img{position:absolute;left:0;bottom:22px;width:min(330px,55%)}
+.blush{background:var(--blush);color:var(--ink)}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px;margin-top:52px}
+.three figure{display:grid;gap:22px;align-content:start}.three .phone{width:100%;max-width:300px}.three p{margin-top:6px}
+.lists{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:6vw;align-items:center}
+.lists p{margin-top:20px}.g{list-style:none;display:flex;flex-wrap:wrap;gap:6px 20px;font-size:clamp(23px,2.9vw,35px);font-weight:600;line-height:1.25;letter-spacing:-.02em}
+.g li:nth-child(3n+1){color:#ff9ed2}.g li:nth-child(3n){color:#c9adff}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:5vw}.two>div{display:grid;gap:16px;align-content:start}
+.pinkb{background:var(--pink)}.shop{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:5vw;align-items:center}.shop p{margin-top:18px;font-size:18px}
+footer{background:#0d0319;padding:36px max(5vw,20px)}footer .in{display:flex;flex-wrap:wrap;gap:12px 32px;align-items:center}footer img{width:40px}footer p{margin-right:auto}
+@media(max-width:760px){.top,.lists,.two,.shop{grid-template-columns:minmax(0,1fr)}.say{padding-block:32px 8px}.pic{height:min(118vw,520px)}.lists,.two,.shop{gap:36px}.shop img{max-width:280px}
+.three{grid-template-columns:minmax(0,1fr);gap:52px}.three .phone{max-width:270px;margin:auto}nav a{font-size:16px}nav b{width:100%}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style></head><body>
+<header class="band hero"><div class="in">
+<nav aria-label="Main"><b><img src="icon.png" alt="" width="160" height="160">The Bookworm Guide</b><a href="#how">How it works</a><a href="#shops">Bookshops</a><a href="#privacy">Privacy</a></nav>
+<div class="top"><div class="say"><h1>Find the book you’ll want to read next</h1>
+<p>Tell the app what you love and what you’ve read. It suggests your next book, and tells you why.</p>
+<span class="tag">Coming to iPhone. Free, with no account.</span></div>
+<div class="pic"><div class="phone"><img src="next.webp" width="780" height="1688" alt="The Next read screen, suggesting Red Sister because the reader loved Gideon the Ninth"></div><img src="worm.webp" alt="A smiling pink bookworm lying on three books"></div></div>
+</div></header>
+<main>
+<section class="band blush" id="how"><div class="in"><h2>One place for everything you read</h2>
+<div class="three" id="screens"></div></div></section>
+<section class="band"><div class="in lists"><div><h2>17 genres, 100 books each</h2><p>Browse the Top 100 for any genre and mark what you’ve already read. The unread ones become suggestions.</p></div><ul class="g" id="genres"></ul></div></section>
+<section class="band pinkb" id="shops"><div class="in shop"><div><h2>Buy from a bookshop in your country</h2>
+<p>Choose “Get the book” and pick a shop. It opens in your browser, and you buy from the shop directly.</p>
+<p>We may earn a commission if you buy. It never changes what we suggest.</p>
+<p>Made for readers in the UK, USA, Spain, France, Germany and Poland. The app is in English to begin with.</p></div>
+<img src="worm-read.webp" alt="The bookworm reading a book"></div></section>
+<section class="band blush" id="privacy"><div class="in"><h2>Your reading stays on your phone</h2><div class="two" style="margin-top:36px">
+<div><h3>What we keep</h3><p>Nothing. There is no account to create. Your books, ratings and settings are stored on your phone, and you can save a copy or clear them at any time.</p></div>
+<div><h3>When the app goes online</h3><p>It loads covers and searches for books at Open Library, and fetches the weekly lists from GitHub. Those services see the request, including what you search for. A bookshop you open follows its own privacy rules.</p></div></div></div></section>
+</main>
+<footer><div class="in"><img src="icon.png" alt="" width="160" height="160"><p>The Bookworm Guide</p><span>Book details from <a href="https://openlibrary.org">Open Library</a></span></div></footer>
+<script>{
+const s=[['library','Keep your list','Search for any book, then add it to Want to read or Already read.','The Library screen with six books to read'],['reading','See how far you’ve got','Log your pages, see your reading days, and choose when you want a reminder.','The Reading screen at page 182 of The Night Circus'],['top100','Work through a Top 100','Pick a genre and watch your count go up.','The Top 100 screen with genres and progress']];
+document.getElementById('screens').innerHTML=s.map(([f,h,p,a])=>`<figure><div class="phone"><img src="${f}.webp" width="780" height="1688" alt="${a}"></div><figcaption><h3>${h}</h3><p>${p}</p></figcaption></figure>`).join('');
+document.getElementById('genres').innerHTML=["Fantasy", "Romantasy", "Romance", "Smut", "Crime and thrillers", "Young adult", "Literary fiction", "Science fiction", "Historical fiction", "Horror", "Humour & satire", "Manga & graphic novels", "Classics", "Memoir & biography", "Self-help & personal growth", "History", "Nature and science"].map(g=>`<li>${g}</li>`).join('');
+}</script></body></html>
