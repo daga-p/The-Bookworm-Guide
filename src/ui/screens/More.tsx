@@ -2,9 +2,11 @@ import { Directory, Encoding, Filesystem } from '@capacitor/filesystem';
 import { Share } from '@capacitor/share';
 import { useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react';
 import { BOOKS, bestRank, findSame, searchCatalogue } from '../../lib/catalogue';
-import { backupName, fromBackup, fromGoodreads, reset, toBackup } from '../../lib/backup';
+import { backupName, fromBackup, reset, toBackup } from '../../lib/backup';
+import { altTitles, bookByIsbn, isbn13, isbnCore, loadEditions } from '../../lib/editions';
 import { searchOpenLibrary } from '../../lib/online';
 import { DAYS, askPermission, canRemind, clock, syncReminders } from '../../lib/reminders';
+import { canScan, scan } from '../../lib/scan';
 import { COUNTRIES, isCountry, shopFor, shopLink } from '../../lib/shops';
 import { getState, patch, today, update, useStore } from '../../lib/store';
 import type { Book } from '../../lib/types';
@@ -22,8 +24,17 @@ export function Add({ q: start, now, onQ }: { q?: string; now?: boolean; onQ: (q
   // Ready to type, unless the reader is coming back to results
   useEffect(() => { if (start === undefined) box.current?.focus({ preventScroll: true }); }, []); // eslint-disable-line
   const [web, setWeb] = useState(lastWeb);
-  const term = q.trim();
-  const here = useMemo(() => (term ? searchCatalogue(term, Object.values(s.own)) : [...BOOKS].filter((b) => !b.g.includes('smut') && bestRank.has(b.id)).sort((a, b) => bestRank.get(a.id)!.rank - bestRank.get(b.id)!.rank).slice(0, 12)), [term, s.own]);
+  // Titles in other languages arrive a moment after the screen does
+  const [known, setKnown] = useState(altTitles.size);
+  useEffect(() => { void loadEditions().then(() => setKnown(altTitles.size), () => {}); }, []);
+  const term = q.trim(), core = isbnCore(term), isbn = core === undefined ? '' : isbn13(core);
+  const camera = async () => {
+    const r = await scan(); if (!r) return;
+    if ('problem' in r) nav.say(r.problem === 'camera' ? 'The camera is off for this app. You can allow it in your phone’s settings.' : 'The scanner didn’t open. Try again, or type the title.');
+    else if (isbnCore(r.code) === undefined) nav.say('That’s not a book’s number. Look for the barcode starting with 978.');
+    else setQ(r.code);
+  };
+  const here = useMemo(() => (isbn ? [bookByIsbn(isbn)].filter((b) => !!b) : term ? searchCatalogue(term, Object.values(s.own), 12, altTitles) : [...BOOKS].filter((b) => !b.g.includes('smut') && bestRank.has(b.id)).sort((a, b) => bestRank.get(a.id)!.rank - bestRank.get(b.id)!.rank).slice(0, 12)), [term, s.own, known]);
   useEffect(() => {
     if (term.length < 3 || (lastWeb.q === term && lastWeb.state === 'ok')) { if (term.length > 2) setWeb(lastWeb); return; }
     const stop = new AbortController(), t = setTimeout(() => {
@@ -39,17 +50,19 @@ export function Add({ q: start, now, onQ }: { q?: string; now?: boolean; onQ: (q
     <>
       <div className="searchtop">
         <label className="find gl"><Icon d={ICON.search} /><span className="sr">Search any book or author</span><input ref={box} type="search" value={q} placeholder="Title or author" autoComplete="off" autoCorrect="off" enterKeyHint="search" onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()} />
-          {q && <button type="button" className="clear" aria-label="Clear search" onClick={() => { setQ(''); box.current?.focus(); }}><Icon d={ICON.close} size={16} w={2.2} /></button>}</label>
+          {q && <button type="button" className="clear" aria-label="Clear search" onClick={() => { setQ(''); box.current?.focus(); }}><Icon d={ICON.close} size={16} w={2.2} /></button>}{!q && canScan() && <button type="button" className="clear" aria-label="Scan a barcode" onClick={() => void camera()}><Icon d={ICON.scan} size={24} /></button>}</label>
         <button type="button" className="cancel" onClick={nav.back}>Done</button>
       </div>
       <div className="sc grow under" style={{ paddingBottom: 'calc(40px + var(--bot))' }}>
-        <h1 className="s">{term ? (all.length ? 'Results' : busy ? 'Searching' : `No match for “${term}”`) : now ? 'What are you reading?' : 'Find a book'}</h1>
+        <h1 className="s">{term ? (all.length ? 'Results' : busy ? 'Searching' : isbn ? 'We don’t know this one' : `No match for “${term}”`) : now ? 'What are you reading?' : 'Find a book'}</h1>
         {!term && <p className="lead">{now ? 'Search for it, or pick one below.' : 'Mark it as read, or save it for later.'}</p>}
+        {!term && !now && <button type="button" className="link" style={{ margin: '-8px 0' }} onClick={() => nav.go({ name: 'import' })}>Bring in books from another app</button>}
         {!term && <h2>Popular right now</h2>}
         {!!all.length && <ul className="hits">{all.map((b) => <BookRow key={b.id} b={b} now={now} leave={() => onQ(q)} />)}</ul>}
         <p className="small" role="status">{busy ? 'Looking further afield…' : term && online?.state === 'off' && all.length ? 'These are from our own shelves. Wider search needs a connection.' : ''}</p>
-        {!all.length && !busy && <div className="mid c"><Worm pose="sleep" w={190} /><p className="lead">{online?.state === 'off' ? 'Wider search isn’t reachable right now, but you can still add it yourself.' : 'Check the spelling, or add it yourself.'}</p></div>}
-        {term && !busy && <Button className={all.length ? 'gl' : ''} onClick={() => { onQ(q); nav.go({ name: 'manual', t: q.trim(), now }); }}>{all.length ? 'Not here? Add it by hand' : 'Add it by hand'}</Button>}
+        {!all.length && !busy && <div className="mid c"><Worm pose="sleep" w={190} /><p className="lead">{online?.state === 'off' ? 'Wider search isn’t reachable right now, but you can still add it yourself.' : isbn ? 'Try its title, or add it yourself.' : 'Check the spelling, or add it yourself.'}</p></div>}
+        {isbn && canScan() && <Button onClick={() => void camera()}><Icon d={ICON.scan} />Scan another</Button>}
+        {term && !busy && <Button className={all.length ? 'gl' : ''} onClick={() => { onQ(q); nav.go({ name: 'manual', t: isbn ? '' : term, now }); }}>{all.length ? 'Not here? Add it by hand' : 'Add it by hand'}</Button>}
       </div>
     </>
   );
@@ -58,12 +71,6 @@ export function Add({ q: start, now, onQ }: { q?: string; now?: boolean; onQ: (q
 function pickFile(e: ChangeEvent<HTMLInputElement>, done: (text: string) => void, fail: () => void) {
   const f = e.target.files?.[0]; e.target.value = '';
   if (f) f.text().then(done, fail);
-}
-
-/** Reads the file Goodreads gives its members. Sits inside a label. */
-export function Goodreads() {
-  const nav = useNav(), bad = () => nav.say('That file couldn’t be read');
-  return <input className="sr" type="file" accept=".csv,text/csv" onChange={(e) => pickFile(e, (t) => { const x = fromGoodreads(getState(), t); if (!x) return bad(); update(() => x.state); nav.say(`Added ${plural(x.read, 'finished book')} and ${x.want} to read`); }, bad)} />;
 }
 
 async function shareFile(path: string, data: string) {
@@ -108,7 +115,7 @@ export function Settings() {
           <div><div><b>Kept on this phone</b><span>There’s no account to sign in to</span></div></div>
           <div><div><b>Save a copy</b><span>For moving to a new phone</span></div><button type="button" className="do" onClick={() => void save()}>Save</button></div>
           <div><div><b>Open a saved copy</b><span>Replaces what’s here now</span></div><label className="do">Choose<input className="sr" type="file" accept=".json,application/json" onChange={(e) => pickFile(e, (t) => { const x = fromBackup(t); x ? setFound(x) : bad(); }, bad)} /></label></div>
-          <div><div><b>Bring in Goodreads</b><span>Use the file they give you under My Books, Import and export</span></div><label className="do">Choose<Goodreads /></label></div>
+          <div><div><b>Bring in books from another app</b><span>Goodreads, StoryGraph or Babelio</span></div><button type="button" className="do" onClick={() => nav.go({ name: 'import' })}>Start</button></div>
           <div><div><b>Start again</b><span>Clears everything in the app</span></div><button type="button" className="do" onClick={() => setWipe(true)}>Clear</button></div>
         </div></div>
         <div className="stack c" style={{ padding: '14px 0', textAlign: 'center' }}><img src="./icon-192.png" width={64} height={64} alt="" style={{ borderRadius: 15 }} /><b>The Bookworm Guide</b><p className="small">Book details and covers from Open Library. Links to shops may earn us a commission.</p></div>

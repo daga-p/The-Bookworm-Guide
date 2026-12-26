@@ -3,12 +3,12 @@ import type { Book, GenreId, State } from '../lib/types';
 import type { ListName } from './screens/Discover';
 
 export type Route =
-  | { name: 'welcome' | 'genres' | 'authors' | 'hundred' | 'loved' | 'rhythm' }
+  | { name: 'welcome' | 'genres' | 'authors' | 'hundred' | 'loved' | 'rhythm' } | { name: 'match'; blocked?: boolean }
   | { name: 'home'; /** Straight after setup */ first?: boolean } | { name: 'tops' | 'reading' | 'library' }
-  | { name: 'choose' | 'settings' | 'tastes' | 'times' } | { name: 'toplist'; genre: GenreId } | { name: 'charts'; list: ListName }
+  | { name: 'choose' | 'settings' | 'tastes' | 'times' | 'import' } | { name: 'toplist'; genre: GenreId } | { name: 'charts'; list: ListName }
   | { name: 'book'; id: string; /** A search result that isn't on any shelf yet */ book?: Book } | { name: 'finish'; id: string; /** How things were, for "Not finished yet" */ before: State }
   | { name: 'add'; q?: string; /** Looking for the book in hand, so results offer to start it */ now?: boolean } | { name: 'manual'; t?: string; now?: boolean };
-export const SETUP: Route['name'][] = ['genres', 'authors', 'hundred', 'loved', 'rhythm'];
+export const SETUP: Route['name'][] = ['genres', 'authors', 'hundred', 'loved', 'rhythm', 'match'];
 
 export type SheetState = { kind: 'shop'; book: Book } | null;
 /** The one message bar. It says what just happened and offers the way back. */

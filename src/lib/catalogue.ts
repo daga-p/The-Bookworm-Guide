@@ -45,18 +45,19 @@ export const AUTHORS: { name: string; g: GenreId[]; b: string }[] = (() => {
 })();
 
 export const fold = (s: string) => s.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/ł/g, 'l').replace(/Ł/g, 'L').toLowerCase().replace(/[’']/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+export const titleKey = (title: string) => fold(title.replace(/\s*[(:].*$/, '')).replace(/^(the|a|an) /, '');
+export const surnameOf = (author: string) => fold(author.split(/,| and | & /)[0]).split(' ').pop() ?? '';
 /** Same book across lists, searches and imports */
-export const matchKey = (title: string, author: string) =>
-  fold(title.replace(/\s*[(:].*$/, '')).replace(/^(the|a|an) /, '') + '|' + (fold(author.split(/,| and | & /)[0]).split(' ').pop() ?? '');
+export const matchKey = (title: string, author: string) => titleKey(title) + '|' + surnameOf(author);
 const byKey = new Map(BOOKS.map((b) => [matchKey(b.t, b.a), b]));
 export const findSame = (title: string, author: string) => byKey.get(matchKey(title, author));
 
-export function searchCatalogue(q: string, extra: Book[] = [], limit = 12): Book[] {
+export function searchCatalogue(q: string, extra: Book[] = [], limit = 12, alt?: Map<string, string>): Book[] {
   const words = fold(q).split(' ').filter(Boolean);
   if (!words.length) return [];
   const scored: [number, Book][] = [];
   for (const b of [...extra, ...BOOKS]) {
-    const t = fold(b.t), a = fold(b.a), all = ` ${t} ${a}`;
+    const t = fold(b.t), a = fold(b.a), all = ` ${t} ${a}${alt?.get(b.id) ?? ''}`;
     if (!words.every((w) => all.includes(' ' + w) || (w.length > 3 && all.includes(w)))) continue;
     const joined = words.join(' ');
     scored.push([(t === joined ? 5 : 0) + (t.startsWith(joined) ? 3 : 0) + (a.includes(joined) ? 2 : 0) + (101 - (bestRank.get(b.id)?.rank ?? 100)) / 100, b]);

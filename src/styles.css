@@ -149,3 +149,7 @@ a.btn{text-decoration:none}
 @media (max-height:900px){.deck{zoom:.8;margin:0 -25px}}
 @media (max-height:740px){.deck{zoom:.6;margin:0 -34px}}
 @media (max-width:389px){.seg button{padding:0 5px;font-size:14px}.sc .find{font-size:16px}.searchtop>.find{padding:0 14px;gap:9px;font-size:15.5px}.btn{padding:0 10px;font-size:16px;gap:6px}}
+.how-to{list-style:none;margin:0;padding:0;counter-reset:n;display:flex;flex-direction:column;gap:16px}.how-to li{counter-increment:n;display:flex;gap:14px;align-items:flex-start;font-size:17px;line-height:1.4}.how-to li::before{content:counter(n);flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--sel);color:var(--selt);font-weight:700;font-size:15px}.how-to li>span{padding-top:3px}
+.more{flex:none;width:92px;border-radius:12px;display:grid;place-items:center;text-align:center;font-size:15px;padding:8px}
+.matching{height:100%;padding:24px;position:relative;z-index:1}.fan{display:flex;justify-content:center;margin-bottom:26px}.fan>*{margin:0 -14px;animation:deal .6s both cubic-bezier(.2,.9,.3,1.2)}.fan>:nth-child(1){rotate:-9deg}.fan>:nth-child(2){animation-delay:.25s;z-index:1;translate:0 -12px}.fan>:nth-child(3){rotate:9deg;animation-delay:.5s}@keyframes deal{from{opacity:0;transform:translateY(40px) scale(.8)}}
+.many{font-weight:500;color:var(--t2)}.card{padding:18px;border-radius:26px}

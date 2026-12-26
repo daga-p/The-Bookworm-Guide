@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { AUTHORS, GENRES, TOP, WALL, catalogueBook, genreName } from '../../lib/catalogue';
 import { choose } from '../../lib/recommend';
 import { DAYS, TIMES, askPermission, canRemind, clock, messages, reminderBook, syncReminders } from '../../lib/reminders';
@@ -7,7 +7,6 @@ import type { GenreId, State } from '../../lib/types';
 import { Button, Cover, Foot, ICON, Icon, Round, Worm } from '../kit';
 import { useNav } from '../nav';
 import { BackTop, SearchBar } from '../shelf';
-import { Goodreads } from './More';
 
 const STEPS = ['genres', 'authors', 'hundred', 'loved', 'rhythm'];
 const toggle = <T,>(a: T[], x: T) => (a.includes(x) ? a.filter((y) => y !== x) : [...a, x]);
@@ -97,7 +96,7 @@ export function HundredStep() {
       <div className="sc under" style={{ paddingBottom: 130 }}>
         <Title h="Which have you read?" p="Tick them off. We’ll suggest from what’s left." />
         <SearchBar />
-        <label className="link" style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', margin: '-10px 0' }}>Bring in your Goodreads file<Goodreads /></label>
+        <button type="button" className="link" style={{ margin: '-10px 0' }} onClick={() => nav.go({ name: 'import' })}>Bring in books from another app</button>
         <div className="row" style={{ gap: 8 }}>{lists.map((x) => <button type="button" key={x} className="pill gl pickable" aria-pressed={x === g} onClick={() => setG(x)}>{genreName(x)}{!!count(x) && <i>{count(x)}</i>}</button>)}</div>
         <div className="three" key={g} style={{ gap: 11 }}>{TOP[g].map((id, i) => {
           const b = catalogueBook(id)!, on = !!s.read[id];
@@ -105,20 +104,23 @@ export function HundredStep() {
         })}</div>
       </div>
       <Foot>
-        <Button onClick={() => nav.go({ name: n ? 'loved' : 'rhythm' })}>{n ? `Continue with ${n} read` : 'I haven’t read any of these'}</Button>
+        <Button onClick={() => nav.go({ name: Object.values(s.read).some((x) => !x.r || x.r === 'loved') ? 'loved' : 'rhythm' })}>{n ? `Continue with ${n} read` : 'I haven’t read any of these'}</Button>
       </Foot>
     </>
   );
 }
 
 export function LovedStep() {
-  const nav = useNav(), s = useStore(), ids = Object.keys(s.read), any = ids.some((id) => s.read[id].r === 'loved');
+  const nav = useNav(), s = useStore();
+  // Books brought in with a rating don't need one here, and a long history would bury the button
+  const ids = useMemo(() => Object.keys(getState().read).filter((id) => ['', 'loved'].includes(getState().read[id].r)).sort((a, b) => +!!getState().read[a].r - +!!getState().read[b].r).slice(0, 60), []);
+  const any = ids.some((id) => s.read[id]?.r === 'loved');
   return (
     <>
       <Top step="loved" skip={() => nav.go({ name: 'rhythm' })} />
       <div className="sc under">
         <Title h="Which did you love?" p="These count most when we choose for you." />
-        <div className="two">{ids.map((id) => { const b = bookOf(s, id)!, on = s.read[id].r === 'loved'; return <button type="button" key={id} className="love" aria-pressed={on} aria-label={`Loved ${b.t}`} onClick={() => update((st) => ({ ...st, read: { ...st.read, [id]: { ...st.read[id], r: on ? '' : 'loved' } } }))}><Cover b={b} w={170} style={{ width: '100%' }} /><span className="ok"><Icon d={ICON.heart} size={24} fill={on} /></span></button>; })}</div>
+        <div className="two">{ids.map((id) => { const b = bookOf(s, id)!, on = s.read[id]?.r === 'loved'; return <button type="button" key={id} className="love" aria-pressed={on} aria-label={`Loved ${b.t}`} onClick={() => update((st) => ({ ...st, read: { ...st.read, [id]: { ...st.read[id], r: on ? '' : 'loved' } } }))}><Cover b={b} w={170} style={{ width: '100%' }} /><span className="ok"><Icon d={ICON.heart} size={24} fill={on} /></span></button>; })}</div>
       </div>
       <Foot><Button onClick={() => nav.go({ name: 'rhythm' })}>{any ? 'Continue' : 'None of them'}</Button></Foot>
     </>
@@ -139,6 +141,7 @@ function When({ h, p }: { h: string; p: string }) {
   </>;
 }
 
+const BLOCKED = 'Your phone is blocking notifications. You can allow them in its settings.';
 export function RhythmStep() {
   const nav = useNav(), s = useStore(), n = s.reminders.days.length;
   // Every way out of the last step finishes setup
@@ -146,8 +149,11 @@ export function RhythmStep() {
     const on = ask && n > 0 && (await askPermission());
     patch({ onboarded: true, reminders: { ...getState().reminders, on } });
     void syncReminders(getState());
+    const st = getState();
+    // With nothing to go on there's no match to look for
+    if (st.genres.length || st.authors.length || Object.keys(st.read).length) { nav.reset({ name: 'match', blocked: ask && !on }); return; }
     nav.reset({ name: 'home', first: true });
-    if (ask && !on) nav.say('Your phone is blocking notifications. You can allow them in its settings.');
+    if (ask && !on) nav.say(BLOCKED);
   };
   return (
     <>
@@ -155,6 +161,21 @@ export function RhythmStep() {
       <div className="sc under" style={{ paddingBottom: 130, gap: 18 }}><When h="When do you like to read?" p="We’ll nudge you then, and only then." /></div>
       <Foot><Button disabled={!n} onClick={() => void finish(true)}>{n ? 'Turn on reminders' : 'Pick at least one day'}</Button></Foot>
     </>
+  );
+}
+
+/** A short moment between setup and the first suggestion. It moves on by itself, and Back can't return to it. */
+export function Match({ blocked }: { blocked?: boolean }) {
+  const nav = useNav(), s = useStore();
+  const covers = useMemo(() => choose(getState(), 'Any', 'Any').books.slice(0, 3), []);
+  useEffect(() => { const still = matchMedia('(prefers-reduced-motion: reduce)').matches, t = setTimeout(() => { nav.reset({ name: 'home', first: true }); if (blocked) nav.say(BLOCKED); }, still ? 0 : 2200); return () => clearTimeout(t); }, []); // eslint-disable-line
+  return (
+    <div className="mid c matching" role="status">
+      <div className="fan" aria-hidden="true">{covers.map((b) => <Cover key={b.id} b={b} w={104} />)}</div>
+      <Worm pose="inch" w={230} className="inch" />
+      <h1>Finding your match</h1>
+      <p className="lead">{Object.keys(s.read).length ? 'Weighing up what you’ve read and loved.' : 'Weighing up your favourites.'}</p>
+    </div>
   );
 }
 

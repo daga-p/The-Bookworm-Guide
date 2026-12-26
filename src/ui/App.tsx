@@ -9,12 +9,13 @@ import { NavContext, SETUP, type Message, type Nav, type Route, type SheetState 
 import { BookPage, Finish, Library, Reading, TopList, Tops } from './screens/Books';
 import { Charts, Choose, Home } from './screens/Discover';
 import { Add, Manual, Settings, Shop } from './screens/More';
-import { AuthorsStep, GenresStep, HundredStep, LovedStep, RhythmStep, Tastes, Times, Welcome } from './screens/Onboarding';
+import { BringIn } from './screens/Import';
+import { AuthorsStep, GenresStep, HundredStep, LovedStep, Match, RhythmStep, Tastes, Times, Welcome } from './screens/Onboarding';
 
 const TABS = [{ name: 'home', label: 'Next read', d: ICON.spark }, { name: 'tops', label: 'Top 100', d: ICON.cup }, { name: 'reading', label: 'Reading', d: ICON.book }, { name: 'library', label: 'Library', d: ICON.shelf }] as const;
 /** These cover the tabs. Each has its way out at the top right. */
 const COVERS: Route['name'][] = ['welcome', ...SETUP, 'add', 'manual', 'finish'];
-const AMBIENT: Partial<Record<Route['name'], number>> = { genres: 1, authors: 2, hundred: 3, loved: 4, rhythm: 1, times: 1, tops: 2, charts: 4, book: 3, choose: 1, finish: 2, library: 4, add: 1, manual: 1, settings: 2, tastes: 1 };
+const AMBIENT: Partial<Record<Route['name'], number>> = { genres: 1, authors: 2, hundred: 3, loved: 4, rhythm: 1, match: 0, import: 3, times: 1, tops: 2, charts: 4, book: 3, choose: 1, finish: 2, library: 4, add: 1, manual: 1, settings: 2, tastes: 1 };
 
 export function App() {
   const s = useStore();
@@ -60,6 +61,8 @@ export function App() {
       case 'hundred': return <HundredStep />;
       case 'loved': return <LovedStep />;
       case 'rhythm': return <RhythmStep />;
+      case 'match': return <Match blocked={route.blocked} />;
+      case 'import': return <BringIn />;
       case 'times': return <Times />;
       case 'tastes': return <Tastes />;
       case 'home': return <Home at={card} setAt={setCard} first={route.first} />;
