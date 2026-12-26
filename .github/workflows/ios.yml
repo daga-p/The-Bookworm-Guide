@@ -7,7 +7,7 @@ concurrency: { group: "ios-${{ github.ref }}", cancel-in-progress: true }
 jobs:
   simulator:
     runs-on: macos-26-intel # the arm64 Macs often have no free capacity
-    timeout-minutes: 45
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
@@ -19,13 +19,21 @@ jobs:
       - name: Build
         run: xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath /tmp/app CODE_SIGNING_ALLOWED=NO -quiet build
       - name: Start a simulator
+        timeout-minutes: 15
         run: |
+          xcrun simctl list devices available
           id=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];print([x['udid'] for k in sorted(d) if 'iOS' in k for x in d[k] if x['name'].startswith('iPhone')][-1])")
           echo "SIM=$id" >> "$GITHUB_ENV"
           xcrun simctl boot "$id"; xcrun simctl bootstatus "$id" -b
-          brew list xcodegen >/dev/null 2>&1 || brew install xcodegen
+      - name: Get the test tool
+        timeout-minutes: 10
+        env: { HOMEBREW_NO_AUTO_UPDATE: 1, HOMEBREW_NO_INSTALL_CLEANUP: 1 }
+        run: which xcodegen || brew install xcodegen
+      - name: Build the tests
+        timeout-minutes: 15
+        run: |
           xcodegen --spec ios/UITests/project.yml
-          xcodebuild build-for-testing -project ios/UITests/UITests.xcodeproj -scheme UITests -destination "id=$id" -derivedDataPath /tmp/ui CODE_SIGNING_ALLOWED=NO -quiet
+          xcodebuild build-for-testing -project ios/UITests/UITests.xcodeproj -scheme UITests -destination "id=$SIM" -derivedDataPath /tmp/ui CODE_SIGNING_ALLOWED=NO -quiet
       - name: New reader
         run: |
           xcrun simctl install "$SIM" /tmp/app/Build/Products/Debug-iphonesimulator/App.app

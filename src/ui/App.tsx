@@ -3,7 +3,7 @@ import { StatusBar, Style } from '@capacitor/status-bar';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { canRemind, syncReminders } from '../lib/reminders';
 import { flush, getState, savedOk, useStore } from '../lib/store';
-import { ICON, Icon, Round } from './kit';
+import { ICON, Icon } from './kit';
 import { NavContext, type Nav, type Route, type SheetState } from './nav';
 import { BookPage, Finish, Library, Reading, TopList, Tops } from './screens/Books';
 import { Charts, Choose, Home } from './screens/Discover';
@@ -24,7 +24,7 @@ export function App() {
   const back = useCallback(() => { setSheet(null); setStack((x) => (x.length > 1 ? x.slice(0, -1) : x)); }, []);
   const go = useCallback((r: Route) => { setSheet(null); setStack((x) => { const el = box.current?.querySelector('.sc'); if (el) scroll.current.set(x[x.length - 1], el.scrollTop); return [...x, r]; }); }, []);
   const reset = useCallback((r: Route) => { setSheet(null); setCard(0); setStack([r]); }, []);
-  const nav = useMemo<Nav>(() => ({ route, go, reset, back, say, sheet: setSheet, open: (b) => go({ name: 'book', id: b.id }) }), [route, go, reset, back, say]);
+  const nav = useMemo<Nav>(() => ({ route, from: stack[stack.length - 2], go, reset, back, say, sheet: setSheet, open: (b) => go({ name: 'book', id: b.id, book: b }) }), [route, stack, go, reset, back, say]);
 
   // Coming back to a screen puts it where it was
   useEffect(() => { const y = scroll.current.get(route), el = box.current?.querySelector('.sc'); if (y && el) el.scrollTop = y; }, [route]);
@@ -47,6 +47,8 @@ export function App() {
 
   // The matching screen is a pause, not a place to go back to
   const matched = useCallback(() => setStack((x) => [...x.slice(0, -1), { name: 'first' }]), []);
+  // What was typed stays with the screen, so coming back from a book finds the same results
+  const typed = useCallback((q: string) => setStack((x) => { const top = x[x.length - 1]; return top.name === 'add' ? [...x.slice(0, -1), { ...top, q }] : x; }), []);
   const screen = (() => {
     switch (route.name) {
       case 'welcome': return <Welcome />;
@@ -64,11 +66,11 @@ export function App() {
       case 'choose': return <Choose />;
       case 'tops': return <Tops />;
       case 'toplist': return <TopList genre={route.genre} />;
-      case 'book': return <BookPage id={route.id} />;
+      case 'book': return <BookPage id={route.id} found={route.book} />;
       case 'reading': return <Reading />;
       case 'finish': return <Finish id={route.id} />;
       case 'library': return <Library tab={shelf} onTab={setShelf} />;
-      case 'add': return <Add q={route.q} />;
+      case 'add': return <Add q={route.q} now={route.now} onQ={typed} />;
       case 'settings': return <Settings />;
     }
   })();
@@ -81,7 +83,6 @@ export function App() {
         <main key={stack.length + route.name} style={{ display: 'contents' }} inert={!!sheet}>{screen}</main>
         {showTabs && <div className="tabs" inert={!!sheet}>
           <nav className="gl" aria-label="Main">{TABS.map((t) => <button type="button" key={t.name} aria-current={t.name === tab ? 'page' : undefined} onClick={() => reset({ name: t.name })}><Icon d={t.d} size={22} />{t.label}</button>)}</nav>
-          <Round d={ICON.plus} size={66} icon={24} label="Add a book" onClick={() => go({ name: 'add' })} />
         </div>}
         {sheet && <Sheets sheet={sheet} close={() => setSheet(null)} />}
         <div className="toast" role="status"><span>{toast}</span></div>

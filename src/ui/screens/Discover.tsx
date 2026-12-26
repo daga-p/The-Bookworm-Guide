@@ -20,6 +20,18 @@ export function Blurb({ b, lines = 3, link = true }: { b: Book; lines?: number; 
   return link ? <button type="button" className="blurb" aria-label={`About ${b.t}: ${text}`} onClick={() => nav.open(b)}><span style={style}>{text}</span><b>Read more</b></button> : <span className="blurb"><span style={style}>{text}</span></span>;
 }
 
+/** The way into search, at the top of every main screen */
+export function SearchBar() {
+  const nav = useNav();
+  return <button type="button" className="find gl" onClick={() => nav.go({ name: 'add' })}><Icon d={ICON.search} /><span>Search any book or author</span></button>;
+}
+
+/** The same way in on screens that open from a tab, where the bar would crowd the page */
+export function SearchIcon() {
+  const nav = useNav(), s = useStore();
+  return s.onboarded ? <Round d={ICON.search} label="Search any book or author" onClick={() => nav.go({ name: 'add' })} /> : null;
+}
+
 /** Swipeable covers. The one in front opens the book; its neighbours come forward. */
 export function Deck({ picks, i, onMove }: { picks: Pick[]; i: number; onMove: (i: number) => void }) {
   const nav = useNav(), x = useRef<number | null>(null), swiped = useRef(0), n = picks.length;
@@ -94,6 +106,7 @@ export function Home({ at, setAt }: { at: number; setAt: (i: number) => void }) 
   return (
     <div className="sc" style={{ gap: 18 }}>
       <div className="head"><h1>Next read</h1><Round d={ICON.shuffle} label="Pick one for me" onClick={() => nav.go({ name: 'choose' })} /></div>
+      <SearchBar />
       <Deck picks={picks} i={i} onMove={setAt} />
       <div className="stack c pick" style={{ gap: 6 }} aria-live="polite"><h2>{p.book.t}</h2><span>{p.book.a}</span><Score stars={p.book.r} /><Why p={p} /></div>
       <div className="acts">
@@ -122,7 +135,7 @@ export function Charts({ list, onList }: { list: ListName; onList: (l: ListName)
   const note = { buzz: `Named in BookTok and book trend round-ups. Checked ${day(LISTS.week)}.`, best: `${LISTS.best[s.country].source}. In no particular order.`, popular: `Most looked up on Open Library, week of ${day(LISTS.week)}.` }[list];
   return (
     <div className="sc">
-      <div className="head"><Round d={ICON.back} label="Back" onClick={nav.back} /><h1>Trending</h1></div>
+      <div className="head"><Round d={ICON.back} label="Back" onClick={nav.back} /><h1>Trending</h1><SearchIcon /></div>
       <Segments label="List" value={list} onPick={onList} items={[{ id: 'buzz', name: 'Buzzing' }, { id: 'best', name: 'Bestsellers' }, { id: 'popular', name: 'Popular' }]} />
       <p className="small">{note}</p>
       <div className="stack" style={{ gap: 18 }}>{rows.map(({ book, why }, i) => {
@@ -147,7 +160,7 @@ export function Choose() {
   const seg = <T extends string>(a: T[]) => a.map((x) => ({ id: x, name: x }));
   return (
     <div className="sc grow" style={{ paddingBottom: 28 }}>
-      <div className="head"><Round d={ICON.back} label="Back" onClick={nav.back} /><h2 style={{ flex: 1, textAlign: 'center', paddingRight: 62 }}>Pick one for me</h2></div>
+      <div className="head"><Round d={ICON.back} label="Back" onClick={nav.back} /><h2 style={{ flex: 1, textAlign: 'center' }}>Pick one for me</h2><SearchIcon /></div>
       <div className="mid c" aria-live="polite">
         <button type="button" aria-label={`Open ${b.t}`} onClick={() => nav.open(b)}><Cover b={b} w={150} r={12} className="big" key={b.id} /></button>
         <h1 className="s" style={{ marginTop: 10 }}>{b.t}</h1><span>{b.a}</span><Score stars={b.r} /><span style={{ fontWeight: 500 }}>{why}</span><Blurb b={b} lines={2} />

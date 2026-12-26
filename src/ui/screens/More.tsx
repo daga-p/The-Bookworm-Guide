@@ -6,40 +6,69 @@ import { backupName, fromBackup, fromGoodreads, reset, toBackup } from '../../li
 import { searchOpenLibrary } from '../../lib/online';
 import { DAYS, askPermission, canRemind, clock, syncReminders } from '../../lib/reminders';
 import { COUNTRIES, isCountry, shopFor, shopLink } from '../../lib/shops';
-import { bookOf, getState, patch, rateBook, setTotal, startBook, today, turnDown, update, useStore, wantBook } from '../../lib/store';
+import { bookOf, getState, patch, rateBook, setTotal, startBook, today, turnDown, unread, unwant, update, useStore, wantBook } from '../../lib/store';
 import type { Book, OffReason } from '../../lib/types';
-import { BookLine, Button, Cover, ICON, Icon, RateRow, Round, Segments, Sheet, Worm, plural } from '../kit';
+import { BookLine, Button, Cover, ICON, Icon, RATINGS, RateRow, Round, Score, Segments, Sheet, Worm, plural } from '../kit';
 import { useNav, type SheetState } from '../nav';
-import { rateName } from './Books';
+import { SearchIcon } from './Discover';
 
-export function Add({ q: start = '' }: { q?: string }) {
-  const nav = useNav(), s = useStore(), [q, setQ] = useState(start);
-  const [web, setWeb] = useState<{ q: string; books: Book[]; state: 'busy' | 'ok' | 'off' }>({ q: '', books: [], state: 'ok' });
+/** One search result: the book itself, and one tap to put it on a shelf or take it off again */
+function Result({ b, now, leave }: { b: Book; now?: boolean; leave: () => void }) {
+  const nav = useNav(), s = useStore(), read = !!s.read[b.id], want = s.want.includes(b.id), current = s.current === b.id;
+  const open = () => { leave(); nav.open(b); };
+  const markRead = () => update((st) => (read ? unread(st, b.id) : rateBook(st, b, '')));
+  return (
+    <li className="hit">
+      <button type="button" className="line" aria-label={`${b.t} by ${b.a}`} onClick={open}><Cover b={b} w={62} r={8} /><span className="who"><b>{b.t}</b><span>{b.a}</span><Score stars={b.r} /></span><Icon d={ICON.next} size={18} /></button>
+      <div className="two">
+        <button type="button" className="pill gl pickable" aria-pressed={read} aria-label={`Already read ${b.t}`} onClick={markRead}><Icon d={ICON.check} size={18} w={2.2} />Already read</button>
+        {current ? <span className="pill now"><Icon d={ICON.book} size={18} />Reading now</span>
+          : now ? <button type="button" className="pill gl" aria-label={`Start reading ${b.t}`} onClick={() => { update((st) => startBook(st, b)); nav.reset({ name: 'reading' }); }}><Icon d={ICON.book} size={18} />Reading it now</button>
+          : <button type="button" className="pill gl pickable" aria-pressed={want} aria-label={`Want to read ${b.t}`} onClick={() => update((st) => (want ? unwant(st, b.id) : wantBook(st, b)))}><Icon d={want ? ICON.check : ICON.plus} size={18} w={2.2} />{want ? 'On your list' : 'Want to read'}</button>}
+      </div>
+      {read && <div className="how" role="group" aria-label={`How was ${b.t}?`}>{RATINGS.map((x) => { const on = s.read[b.id].r === x.r; return <button type="button" key={x.name} aria-pressed={on} onClick={() => update((st) => rateBook(st, b, on ? '' : x.r))}><Icon d={x.d} size={18} fill={on} />{x.name}</button>; })}</div>}
+    </li>
+  );
+}
+
+/** The last wider search, so that coming back from a book shows the same results at once */
+interface Web { q: string; books: Book[]; state: 'busy' | 'ok' | 'off' }
+let lastWeb: Web = { q: '', books: [], state: 'ok' };
+
+export function Add({ q: start, now, onQ }: { q?: string; now?: boolean; onQ: (q: string) => void }) {
+  const nav = useNav(), s = useStore(), [q, type] = useState(start ?? ''), box = useRef<HTMLInputElement>(null);
+  const setQ = (x: string) => { type(x); onQ(x); };
+  // Ready to type, unless the reader is coming back to results
+  useEffect(() => { if (start === undefined) box.current?.focus({ preventScroll: true }); }, []); // eslint-disable-line
+  const [web, setWeb] = useState(lastWeb);
   const term = q.trim();
   const here = useMemo(() => (term ? searchCatalogue(term, Object.values(s.own)) : [...BOOKS].filter((b) => !b.g.includes('smut') && bestRank.has(b.id)).sort((a, b) => bestRank.get(a.id)!.rank - bestRank.get(b.id)!.rank).slice(0, 12)), [term, s.own]);
   useEffect(() => {
-    if (term.length < 3) return;
+    if (term.length < 3 || (lastWeb.q === term && lastWeb.state === 'ok')) { if (term.length > 2) setWeb(lastWeb); return; }
     const stop = new AbortController(), t = setTimeout(() => {
       setWeb({ q: term, books: [], state: 'busy' });
-      searchOpenLibrary(term, stop.signal).then((books) => setWeb({ q: term, books, state: 'ok' }), () => { if (!stop.signal.aborted) setWeb({ q: term, books: [], state: 'off' }); });
+      searchOpenLibrary(term, stop.signal).then((books) => setWeb(lastWeb = { q: term, books, state: 'ok' }), () => { if (!stop.signal.aborted) setWeb({ q: term, books: [], state: 'off' }); });
     }, 450);
     return () => { clearTimeout(t); stop.abort(); };
   }, [term]);
   const online = web.q === term ? web : null;
   const all = [...here, ...(term && online ? online.books : [])].filter((b, i, a) => a.findIndex((x) => x.id === b.id) === i);
-  const status = (b: Book) => (s.read[b.id] ? rateName(s.read[b.id].r) : s.current === b.id ? 'Reading now' : s.want.includes(b.id) ? 'On your list' : '');
   const busy = term.length > 2 && (!online || online.state === 'busy');
   return (
     <>
-      <div className="sc grow">
-        <h1>Add a book</h1>
-        {!!all.length && <h2 style={{ fontSize: 17 }}>{term ? 'Results' : 'Books many readers know'}</h2>}
-        <div className="stack" style={{ gap: 14 }}>{all.map((b) => <button type="button" key={b.id} className="line" style={{ textAlign: 'left', width: '100%' }} onClick={() => nav.sheet({ kind: 'add', book: b })}><Cover b={b} w={50} r={7} /><span className="who"><b>{b.t}</b><span>{b.a}</span></span><span className="small">{status(b)}</span><Icon d={ICON.next} size={18} /></button>)}</div>
-        <p className="small" role="status">{busy ? 'Looking further afield…' : term && online?.state === 'off' && all.length ? 'These are from our own shelves. Wider search needs a connection.' : ''}</p>
-        {!all.length && !busy && <div className="mid"><Worm pose="sleep" w={190} /><h1 className="s">No match for “{term}”</h1><p className="lead">{online?.state === 'off' ? 'Wider search isn’t reachable right now, but you can still add it yourself.' : 'Check the spelling, or add it yourself.'}</p></div>}
-        {term && !busy && <Button className={all.length ? 'gl' : ''} onClick={() => nav.sheet({ kind: 'manual' })}>Add it by hand</Button>}
+      <div className="searchtop">
+        <label className="find gl"><Icon d={ICON.search} /><span className="sr">Search any book or author</span><input ref={box} type="search" value={q} placeholder="Title or author" autoComplete="off" autoCorrect="off" enterKeyHint="search" onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()} />
+          {q && <button type="button" className="clear" aria-label="Clear search" onClick={() => { setQ(''); box.current?.focus(); }}><Icon d={ICON.close} size={16} w={2.2} /></button>}</label>
+        <button type="button" className="cancel" onClick={nav.back}>Done</button>
       </div>
-      <div className="tabs"><label className="find gl"><Icon d={ICON.search} /><span className="sr">Title or author</span><input type="search" value={q} placeholder="Title or author" autoComplete="off" autoCorrect="off" enterKeyHint="search" onChange={(e) => setQ(e.target.value)} /></label><Round d={ICON.close} size={62} label={q ? 'Clear search' : 'Close'} onClick={() => (q ? setQ('') : nav.back())} /></div>
+      <div className="sc grow under" style={{ paddingBottom: 'calc(40px + var(--bot))' }}>
+        <h1 className="s">{term ? (all.length ? 'Results' : busy ? 'Searching' : `No match for “${term}”`) : now ? 'What are you reading?' : 'Find a book'}</h1>
+        {!term && <p className="lead">{now ? 'Search for it, or pick one below.' : 'Mark it as read, or save it for later. These are books many readers know.'}</p>}
+        {!!all.length && <ul className="hits">{all.map((b) => <Result key={b.id} b={b} now={now} leave={() => onQ(q)} />)}</ul>}
+        <p className="small" role="status">{busy ? 'Looking further afield…' : term && online?.state === 'off' && all.length ? 'These are from our own shelves. Wider search needs a connection.' : ''}</p>
+        {!all.length && !busy && <div className="mid c"><Worm pose="sleep" w={190} /><p className="lead">{online?.state === 'off' ? 'Wider search isn’t reachable right now, but you can still add it yourself.' : 'Check the spelling, or add it yourself.'}</p></div>}
+        {term && !busy && <Button className={all.length ? 'gl' : ''} onClick={() => nav.sheet({ kind: 'manual' })}>{all.length ? 'Not here? Add it by hand' : 'Add it by hand'}</Button>}
+      </div>
     </>
   );
 }
@@ -75,7 +104,7 @@ export function Settings() {
   return (
     <>
       <div className="sc" style={{ paddingBottom: 40 }}>
-        <div className="head"><Round d={ICON.back} label="Back" onClick={nav.back} /><h1>Settings</h1></div>
+        <div className="head"><Round d={ICON.back} label="Back" onClick={nav.back} /><h1>Settings</h1><SearchIcon /></div>
         <Segments label="Look" value={s.theme} onPick={(theme) => patch({ theme })} items={[{ id: 'dark', name: 'Dark' }, { id: 'light', name: 'Light' }]} />
         <div className="stack"><h2>Your tastes</h2><div className="set gl"><div><div><b>Genres and authors</b><span>{plural(s.genres.length, 'genre')}, {plural(s.authors.length, 'author')}</span></div><button type="button" className="do" onClick={() => nav.go({ name: 'tastes' })}>Change</button></div></div></div>
         <div className="stack"><h2>Reminders</h2><div className="set gl">

@@ -7,7 +7,7 @@ import type { Book, GenreId, Rating as Rate } from '../../lib/types';
 import { Button, Cover, Foot, ICON, Icon, RATINGS, RateRow, Round, Score, Segments, Stars, Worm, WormBar, hours, plural } from '../kit';
 import { useNav } from '../nav';
 import type { Pick } from '../../lib/recommend';
-import { Why, topLine } from './Discover';
+import { SearchBar, SearchIcon, Why, topLine } from './Discover';
 
 export const rateName = (r: Rate) => RATINGS.find((x) => x.r === r)?.name ?? 'Read';
 
@@ -16,7 +16,7 @@ export function Tops() {
   const order = [...GENRES].sort((a, b) => +s.genres.includes(b.id) - +s.genres.includes(a.id));
   return (
     <div className="sc">
-      <h1>Top 100</h1><p className="lead">A hundred books for every genre. Tick what you’ve read and we’ll suggest the rest.</p>
+      <h1>Top 100</h1><SearchBar /><p className="lead">A hundred books for every genre. Tick what you’ve read and we’ll suggest the rest.</p>
       <div className="two">{order.map((g) => {
         const n = TOP[g.id].filter((id) => s.read[id]).length, i = GENRES.indexOf(g);
         return <button type="button" key={g.id} className={`tile tall t${(i * 2 + (i >> 2)) % 5}`} onClick={() => nav.go({ name: 'toplist', genre: g.id })}><b>{g.name}</b><Cover b={catalogueBook(TOP[g.id][0])!} w={80} /><span className="n" style={{ '--w': n + '%' } as React.CSSProperties}>{n} of 100<i /></span></button>;
@@ -32,7 +32,7 @@ export function TopList({ genre }: { genre: GenreId }) {
   const rows = TOP[genre].map((id, i) => ({ b: catalogueBook(id)!, i, on: !!s.read[id] })).filter((x) => show === 'all' || (show === 'read') === x.on);
   return (
     <div className="sc" style={{ gap: 16 }}>
-      <div className="head"><Round d={ICON.back} label="Back" onClick={nav.back} /><h1 className="s">{genreName(genre)}</h1></div>
+      <div className="head"><Round d={ICON.back} label="Back" onClick={nav.back} /><h1 className="s">{genreName(genre)}</h1><SearchIcon /></div>
       <div style={{ display: 'flex', alignItems: 'flex-end', gap: 12, marginTop: 4 }}><span style={{ fontSize: 88, lineHeight: 0.8, fontWeight: 600, letterSpacing: '-.06em', marginLeft: -4 }}>{n}</span><span style={{ fontSize: 17, lineHeight: 1.25, fontWeight: 500 }}>of 100<br />read so far</span></div>
       <div style={{ margin: '12px 0' }}><WormBar frac={n / 100} /></div>
       <Segments<Show> label="Show" value={show} onPick={setShow} items={[{ id: 'all', name: 'All' }, { id: 'todo', name: 'To read' }, { id: 'read', name: 'Read' }]} />
@@ -62,8 +62,8 @@ function Rating({ stars, busy }: { stars: number[]; busy: boolean }) {
   );
 }
 
-export function BookPage({ id }: { id: string }) {
-  const s = useStore(), b = bookOf(s, id);
+export function BookPage({ id, found }: { id: string; found?: Book }) {
+  const s = useStore(), b = bookOf(s, id) ?? found;
   const p = useMemo(() => (b ? judge(s, b) : undefined), [s, b]);
   if (!b || !p) return null;
   return <BookView key={id} id={id} b={b} p={p} />;
@@ -71,22 +71,22 @@ export function BookPage({ id }: { id: string }) {
 
 function BookView({ id, b, p }: { id: string; b: Book; p: Pick }) {
   const nav = useNav(), s = useStore(), about = useAbout(b);
-  const read = s.read[id], want = s.want.includes(id), now = s.current === id, isOwn = !b.g.length;
+  const read = s.read[id], want = s.want.includes(id), now = s.current === id, isOwn = id.startsWith('own-'), online = !isOwn && !b.g.length;
   const facts = [b.p ? [String(b.p), 'pages'] : null, b.p ? [hours(b.p).replace(/^about/, 'About').replace(/^under/, 'Under'), 'to read'] : null, b.tone ? [moodOf(b), 'mood'] : b.y ? [b.y < 0 ? `${-b.y} BCE` : String(b.y), 'published'] : null].filter(Boolean) as string[][];
   const state = now ? 'You’re reading this now' : read ? { loved: 'You loved this', liked: 'You liked this', no: 'This wasn’t for you', '': 'You’ve read this' }[read.r] : '';
   return (
     <>
-      <div className="float"><Round d={ICON.back} label="Back" onClick={nav.back} />{!read && !now && !isOwn && <Round d={ICON.close} label="Not for me" onClick={() => nav.sheet({ kind: 'off', book: b })} />}</div>
+      <div className="float">{nav.from?.name === 'add' ? <button type="button" className="gl backto" aria-label="Back to search" onClick={nav.back}><Icon d={ICON.back} />Search</button> : <Round d={ICON.back} label="Back" onClick={nav.back} />}<span>{!read && !now && !isOwn && !online && <Round d={ICON.close} label="Not for me" onClick={() => nav.sheet({ kind: 'off', book: b })} />}{nav.from?.name !== 'add' && <SearchIcon />}</span></div>
       <div className="sc" style={{ paddingBottom: 140 }}>
         <div className="stack c pick" style={{ gap: 6 }}><Cover b={b} w={204} r={14} className="big" style={{ marginBottom: 14 }} /><h1 className="s">{b.t}</h1><span>{b.a}</span><Score stars={about.stars} /></div>
         {!!facts.length && <div className="facts">{facts.map(([x, y]) => <div key={y}><b>{x}</b><span>{y}</span></div>)}</div>}
         {!isOwn && <div className="stack"><h2>What it’s about</h2>{about.text ? <p style={{ fontSize: 17, lineHeight: 1.45 }}>{about.text}</p> : about.busy ? <span className="blurb wait" style={{ height: '5.6em' }} /> : <p className="small">No description yet for this one.</p>}{about.text && !about.own && <span className="small">Description from Open Library</span>}</div>}
         <div className="card gl">
-          <b style={{ fontWeight: 600 }}>{state || (isOwn ? 'Added by you' : <Why p={p} />)}</b>
+          <b style={{ fontWeight: 600 }}>{state || (isOwn ? 'Added by you' : online ? 'Found on Open Library' : <Why p={p} />)}</b>
           {b.tone && <span>{b.tone}</span>}
           {b.skip && <span><b>Skip it if</b> {b.skip[0].toLowerCase() + b.skip.slice(1)}</span>}
           {b.dark && <span>Dark themes. Some readers will find parts of this one distressing.</span>}
-          {!b.tone && !isOwn && !p.why.startsWith('Number') && topLine(b) !== b.a && <span>{topLine(b)}</span>}
+          {!b.tone && !isOwn && !online && !p.why.startsWith('Number') && topLine(b) !== b.a && <span>{topLine(b)}</span>}
         </div>
         {!isOwn && <Rating stars={about.stars} busy={about.busy} />}
         {!!b.th.length && <div className="stack"><h2>Themes</h2><div className="tags">{b.th.map((t) => <span key={t}>{t}</span>)}</div></div>}
@@ -95,7 +95,7 @@ function BookView({ id, b, p }: { id: string; b: Book; p: Pick }) {
         {!read && !now && <Button className="plain" onClick={() => nav.sheet({ kind: 'rate', book: b })}>I’ve already read it</Button>}
       </div>
       <Foot><div className="two">
-        {now ? <Button onClick={() => nav.reset({ name: 'reading' })}>Reading now</Button> : read ? <Button onClick={() => nav.sheet({ kind: 'rate', book: b })}>Change rating</Button> : want ? <Button onClick={() => { update((st) => startBook(st, b)); nav.reset({ name: 'reading' }); }}>Start reading</Button>
+        {now ? <Button disabled={!s.onboarded} onClick={() => nav.reset({ name: 'reading' })}>Reading now</Button> : read ? <Button onClick={() => nav.sheet({ kind: 'rate', book: b })}>Change rating</Button> : want ? <Button onClick={() => { update((st) => startBook(st, b)); if (s.onboarded) nav.reset({ name: 'reading' }); else { nav.back(); nav.say('Marked as reading now'); } }}>Start reading</Button>
           : <Button onClick={() => { update((st) => wantBook(st, b)); nav.say('Saved to your list'); }}>Want to read</Button>}
         <Button className="gl" onClick={() => nav.sheet({ kind: 'shop', book: b })}>Get the book</Button>
       </div></Foot>
@@ -106,9 +106,9 @@ function BookView({ id, b, p }: { id: string; b: Book; p: Pick }) {
 export function Reading() {
   const nav = useNav(), s = useStore(), b = s.current ? bookOf(s, s.current) : undefined;
   if (!b) return (
-    <div className="sc grow"><h1>Reading</h1>
+    <div className="sc grow"><h1>Reading</h1><SearchBar />
       <div className="mid"><div style={{ marginBottom: 10 }}><Worm pose="sleep" w={190} /></div><h1 className="s">Nothing on the go</h1><p className="lead" style={{ marginBottom: 10 }}>Start a book and your progress shows up here.</p>
-        <Button onClick={() => nav.go({ name: 'choose' })}>Pick one for me</Button><Button className="gl" onClick={() => nav.go({ name: 'add' })}>Add a book I’m reading</Button></div>
+        <Button onClick={() => nav.go({ name: 'choose' })}>Pick one for me</Button><Button className="gl" onClick={() => nav.go({ name: 'add', now: true })}>Add a book I’m reading</Button></div>
     </div>
   );
   const { page, total } = s.progress[b.id] ?? { page: 0, total: b.p || 300 }, w = week(s), days = w.filter((d) => d.read).length, logged = w.some((d) => d.now && d.read), left = total - page;
@@ -117,6 +117,7 @@ export function Reading() {
   return (
     <div className="sc">
       <h1>Reading</h1>
+      <SearchBar />
       <button type="button" onClick={() => nav.open(b)} style={{ display: 'flex', gap: 18, alignItems: 'flex-end', textAlign: 'left' }}><Cover b={b} w={124} r={12} className="big" /><span className="stack" style={{ flex: 1, minWidth: 0, gap: 5, paddingBottom: 6 }}><span style={{ fontSize: 26, fontWeight: 600, letterSpacing: '-.03em', lineHeight: 1.06 }}>{b.t}</span><span style={{ color: 'var(--t2)' }}>{b.a}</span></span></button>
       <div className="stack" style={{ gap: 12 }}>
         <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between' }}>
@@ -167,6 +168,7 @@ export function Library({ tab, onTab }: { tab: Tab; onTab: (t: Tab) => void }) {
   return (
     <div className="sc grow">
       <div className="head"><h1>Library</h1><Round d={ICON.tune} label="Settings" onClick={() => nav.go({ name: 'settings' })} /></div>
+      <SearchBar />
       <Segments<Tab> label="Shelf" value={tab} onPick={onTab} items={[{ id: 'want', name: `Want to read  ${s.want.length}` }, { id: 'done', name: `Finished  ${done.length}` }]} />
       {tab === 'want' && !!s.want.length && <>
         <button type="button" className="gl" onClick={() => nav.go({ name: 'choose' })} style={{ minHeight: 60, padding: '0 20px', borderRadius: 30, display: 'flex', alignItems: 'center', gap: 14, fontWeight: 600, fontSize: 17, textAlign: 'left' }}><Icon d={ICON.shuffle} />Can’t decide? Pick one for me</button>
