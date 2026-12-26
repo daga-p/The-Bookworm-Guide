@@ -7,7 +7,7 @@ concurrency: { group: "ios-${{ github.ref }}", cancel-in-progress: true }
 jobs:
   simulator:
     runs-on: macos-26-intel # the arm64 Macs often have no free capacity
-    timeout-minutes: 75
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
@@ -25,6 +25,8 @@ jobs:
           id=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];print([x['udid'] for k in sorted(d) if 'iOS' in k for x in d[k] if x['name'].startswith('iPhone')][-1])")
           echo "SIM=$id" >> "$GITHUB_ENV"
           xcrun simctl boot "$id"; xcrun simctl bootstatus "$id" -b
+          # Moving covers keep these slow machines too busy to run tests
+          xcrun simctl spawn "$id" defaults write com.apple.Accessibility ReduceMotionEnabled -bool true
       - name: Build the tests
         timeout-minutes: 15
         run: |
@@ -41,13 +43,13 @@ jobs:
       - name: New reader
         run: |
           xcrun simctl install "$SIM" /tmp/app/Build/Products/Debug-iphonesimulator/App.app
-          xcodebuild test-without-building -collect-test-diagnostics never -project ios/UITests/UITests.xcodeproj -scheme UITests -destination "id=$SIM" -derivedDataPath /tmp/ui -only-testing:UITests/Tests/testOnboarding -resultBundlePath /tmp/one.xcresult
+          ios/UITests/run.sh testOnboarding /tmp/one.xcresult
       - name: Saved copy and reminder
         run: |
           xcrun simctl uninstall "$SIM" app.bookwormguide
           xcrun simctl install "$SIM" /tmp/app/Build/Products/Debug-iphonesimulator/App.app
           python3 ios/UITests/seed.py "$(xcrun simctl get_app_container "$SIM" app.bookwormguide data)"
-          xcodebuild test-without-building -collect-test-diagnostics never -project ios/UITests/UITests.xcodeproj -scheme UITests -destination "id=$SIM" -derivedDataPath /tmp/ui -only-testing:UITests/Tests/testReminderArrives -resultBundlePath /tmp/two.xcresult
+          ios/UITests/run.sh testReminderArrives /tmp/two.xcresult
       - name: Collect screenshots
         if: always()
         run: |
