@@ -159,10 +159,13 @@ export function judge(s: State, b: Book): Pick {
   return { book: b, why: why || 'A wild card, outside your usual genres', src, score };
 }
 
+/** Books that are only here because they're on a sales chart, often in that country's language */
+const onCharts = new Set(BOOKS.filter((b) => !bestRank.has(b.id) && raters(b) < 5 && !buzzing.has(b.id) && Object.values(LISTS.best).some((c) => c.rows.some((r) => r.id === b.id))).map((b) => b.id));
 /** Everything the reader could be offered, best first */
 export function ranked(s: State): Pick[] {
+  const here = new Set(LISTS.best[s.country].rows.map((r) => r.id));
   return BOOKS
-    .filter((b) => !s.read[b.id] && !isOff(s, b.id) && s.current !== b.id && (s.genres.includes('smut') || !b.g.includes('smut')))
+    .filter((b) => (!onCharts.has(b.id) || here.has(b.id)) && !s.read[b.id] && !isOff(s, b.id) && s.current !== b.id && (s.genres.includes('smut') || !b.g.includes('smut')))
     .map((b) => judge(s, b)).sort((a, b) => b.score - a.score || a.book.id.localeCompare(b.book.id));
 }
 

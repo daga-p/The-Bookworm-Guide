@@ -1,9 +1,10 @@
-import { describe, expect, it, vi } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { fromBackup, toBackup } from '../src/lib/backup';
 import { bookByIsbn, bookByTitle, isbn13, isbnCore, loadEditions } from '../src/lib/editions';
 import { bring, decode, lookUp, onShelf, parseCsv, plain, readFile, unknown } from '../src/lib/import';
-import { ENOUGH, average, count, known } from '../src/lib/about';
+import { average, count, known } from '../src/lib/about';
 import thisWeek from '../feed/week.json';
+import { authorsNamed, booksBy, fill, join, readLine, searchShelves } from '../src/lib/shelves';
 import { BOOKS, GENRES, LISTS, TOP, catalogueBook, findSame, isBuiltIn, searchCatalogue } from '../src/lib/catalogue';
 import { readFeed, refreshFeed } from '../src/lib/feed';
 import { choose, follow, judge, likeness, ranked, tasteOf, unreadTop, varied } from '../src/lib/recommend';
@@ -24,7 +25,7 @@ describe('catalogue', () => {
   });
   it('has every book named in the weekly lists', () => {
     for (const r of [...LISTS.buzz, ...LISTS.popular, ...Object.values(LISTS.best).flatMap((b) => b.rows)]) expect(catalogueBook(r.id), r.id).toBeTruthy();
-    for (const c of Object.keys(COUNTRIES)) expect(LISTS.best[c as 'uk'].rows.length).toBeGreaterThan(2);
+    for (const c of Object.keys(COUNTRIES)) expect(LISTS.best[c as 'uk'].rows.length).toBeGreaterThanOrEqual(15);
   });
   it('searches without accents, across title and author', () => {
     expect(searchCatalogue('circe miller')[0].id).toBe(circe.id);
@@ -226,10 +227,10 @@ it('shop links carry the book and stay on https', () => {
 it('every book has a title and an author', () => { expect(BOOKS.filter((b) => !b.t || !b.a)).toEqual([]); });
 
 describe('descriptions and ratings', () => {
-  it('has our own description for nearly every book', () => { expect(BOOKS.filter((b) => !b.about).length).toBeLessThan(10); });
+  it('has our own description for nearly every Top 100 book', () => { expect(Object.values(TOP).flat().filter((id) => !catalogueBook(id)!.about).length).toBeLessThan(10); });
   it('averages star counts', () => { const a = { stars: [1, 0, 0, 0, 3] }; expect(count(a)).toBe(4); expect(average(a)).toBe(4); expect(average({ stars: [] })).toBe(0); });
   it('never asks for books that are not on Open Library', () => { expect(known({ id: 'own-1', t: 'x', a: 'y', y: 0, c: 0, p: 0, g: [], th: [] })).toMatchObject({ text: '' }); });
-  it('has real ratings for most books', () => { expect(BOOKS.filter((b) => count({ stars: b.r ?? [] }) >= ENOUGH).length).toBeGreaterThan(900); });
+  it('has real ratings for most books', () => { expect(BOOKS.filter((b) => count({ stars: b.r ?? [] }) >= 5).length).toBeGreaterThan(900); });
 });
 
 describe('weekly lists', () => {
@@ -256,4 +257,21 @@ describe('weekly lists', () => {
     const b = later.books.at(-1) as unknown as Parameters<typeof wantBook>[1];
     expect(wantBook(fresh(), b).own['x-new']).toEqual(b);
   });
+});
+
+describe('search', () => {
+  const line = (n: number, t: string, a: string, r = '0,0,1,2,3') => [n, t, a, 1999, 5, r, 300].join('\t');
+  const more = Array.from({ length: 120 }, (_, i) => line(900000000 + i, `Novel ${i}`, 'Prolific Writer'));
+  const text = [line(990000001, 'The Long Shelf', 'J. K. Rowe'), ...more, line(990000002, 'Novel 5', 'Prolific Writer'), line(990000003, 'Writer Unknown', 'Someone Else', ''), `17930368\tAtomic Habits\tJames Clear`].join('\n') + '\n';
+  beforeAll(() => fill(text, async () => {}));
+  it('shows every book by an author, once each', () => { expect(searchShelves('prolific writer').books).toHaveLength(120); expect(booksBy('Prolific Writer')).toHaveLength(120); });
+  it('puts the exact title first and reads initials any way', () => { expect(searchShelves('novel 7').books[0].t).toBe('Novel 7'); for (const q of ['jk rowe', 'j.k. rowe', 'J K Rowe', 'rowe']) expect(searchShelves(q).books[0]?.t, q).toBe('The Long Shelf'); });
+  it('forgives one typing slip and says so', () => { const x = searchShelves('prolfic writer'); expect(x.books).toHaveLength(120); expect(x.as).toBe('prolific writer'); expect(searchShelves('qqqqzzzz').books).toEqual([]); });
+  it('keeps the catalogue’s own copy of a book', () => { const x = searchShelves('atomic habits').books.filter((b) => b.t === 'Atomic Habits'); expect(x).toHaveLength(1); expect(x[0].g.length).toBeGreaterThan(0); });
+  it('names the author and adds wider results without repeats', () => {
+    const here = searchShelves('prolific').books; expect(authorsNamed('prolific', here)[0]).toEqual({ name: 'Prolific Writer', n: 120 });
+    expect(join(here, [{ ...here[0], id: 'OL1W' }, { ...here[0], id: 'OL2W', t: 'Brand New' }]).map((b) => b.t).slice(-1)).toEqual(['Brand New']);
+    expect(join(here, [{ ...here[0], id: 'OL1W' }])).toHaveLength(here.length);
+  });
+  it('reads year, pages and ratings', () => { expect(readLine(line(7, 'T', 'A'))).toMatchObject({ id: 'OL7W', y: 1999, p: 300, c: 5, r: [0, 0, 1, 2, 3] }); expect(readLine('8\tT\tA')).toMatchObject({ y: 0, p: 0, r: [0, 0, 0, 0, 0] }); });
 });

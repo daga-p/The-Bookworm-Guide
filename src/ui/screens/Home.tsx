@@ -3,7 +3,7 @@ import { GENRES, TOP, catalogueBook } from '../../lib/catalogue';
 import { DAYS, clock } from '../../lib/reminders';
 import { bookOf, isOff, useStore } from '../../lib/store';
 import type { Book } from '../../lib/types';
-import { Cover, ICON, Icon, Worm, plural } from '../kit';
+import { Cover, ICON, Icon, Score, Worm, plural } from '../kit';
 import { useNav } from '../nav';
 import { TabTop } from '../shelf';
 import { rowsOf, useFive } from './Discover';
@@ -36,7 +36,7 @@ export function Home() {
         <div className="brand"><img src="./icon-192.png" width={42} height={42} alt="" /><h1>The Bookworm Guide</h1></div>
         {!s.genres.length && <button type="button" className="gl invite" onClick={() => nav.go({ name: 'genres' })}><span>These are popular picks. Tell us your taste for better ones.</span><b className="go">Start</b></button>}
         <div className="hubs">
-          <button type="button" className="hub wide t0" onClick={() => nav.reset({ name: 'next' })}><Cover b={top.book} w={106} r={10} /><b>Next read</b><span><strong>{top.book.t}</strong>{top.why}</span></button>
+          <button type="button" className="hub wide t0" onClick={() => nav.reset({ name: 'next' })}><Cover b={top.book} w={106} r={10} /><b>Next read</b><span><strong>{top.book.t}</strong>{top.why}<Score b={top.book} small /></span></button>
           <Tile name="Reading" line={page ? `Page ${page.page}` : 'Nothing on the go'} tint={1} b={fine(now) ? now : undefined} empty={!now} onTap={() => nav.reset({ name: 'reading' })}>{page && <i style={{ '--w': `${Math.min(100, (page.page / page.total) * 100)}%` } as CSSProperties} />}</Tile>
           <Tile name="Top 100" line={`Lists for ${GENRES.length} genres`} tint={3} b={catalogueBook(unread)} onTap={() => nav.reset({ name: 'tops' })} />
           <Tile name="Want to read" line={s.want.length ? plural(s.want.length, 'book') : 'Save books for later'} tint={4} b={want} empty={!s.want.length} onTap={() => nav.list('want')} />

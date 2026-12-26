@@ -1,7 +1,10 @@
 import type { Book, Country } from './types';
 
 export interface ListRow { id: string; why: string }
-export interface Lists { week: string; buzz: ListRow[]; popular: ListRow[]; best: Record<Country, { source: string; rows: ListRow[] }> }
+/** The first `top` rows are this week's chart, and `ranked` says whether their order is the chart's own. Earlier bestsellers follow. */
+export interface Best { source: string; rows: ListRow[]; top?: number; ranked?: boolean }
+/** `popular` is only read by app versions up to build 3. Since then, popular means the week's chart in the reader's country. */
+export interface Lists { week: string; buzz: ListRow[]; popular: ListRow[]; best: Record<Country, Best> }
 /** This week's lists, with full details of any book on them that is outside the Top 100s */
 export interface Feed extends Lists { format: 1; books: Book[] }
 

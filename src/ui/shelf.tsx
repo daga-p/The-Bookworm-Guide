@@ -56,7 +56,7 @@ export function BookRow({ b, rank, now, children, leave }: { b: Book; rank?: num
   return (
     <li className="hit">
       <button type="button" className="line" aria-label={`${rank ? `Number ${rank}, ` : ''}${b.t} by ${b.a}`} onClick={() => { leave?.(); nav.open(b); }}>
-        <span className="ranked"><Cover b={b} w={62} r={8} />{rank && <i>{rank}</i>}</span><span className="who"><b>{b.t}</b><span>{b.a}</span><Score stars={b.r} />{children}</span><Icon d={ICON.next} size={18} />
+        <span className="ranked"><Cover b={b} w={62} r={8} />{rank && <i>{rank}</i>}</span><span className="who"><b>{b.t}</b><span>{b.a}</span><Score b={b} />{children}</span><Icon d={ICON.next} size={18} />
       </button>
       <div className="two">
         <button type="button" className="pill gl pickable" aria-pressed={x.read} aria-label={`Already read ${b.t}`} onClick={() => x.toRead(true)}><Icon d={ICON.check} size={18} w={2.2} />Already read</button>
@@ -82,7 +82,7 @@ export function HowWas({ b, onPick }: { b: Book; onPick?: (name: string) => void
 
 // ---- the top row
 const NAMES: Partial<Record<Route['name'], string>> = { home: 'Home', next: 'Next read', tops: 'Top 100', reading: 'Reading', library: 'Library', choose: 'Pick for me', settings: 'Settings', charts: 'Trending', add: 'Search', finish: 'Finished', hundred: 'Your books', loved: 'Your books' };
-const nameOf = (r?: Route) => (!r ? 'Back' : r.name === 'toplist' ? genreName(r.genre) : NAMES[r.name] ?? 'Back');
+const nameOf = (r?: Route) => (!r ? 'Back' : r.name === 'toplist' ? genreName(r.genre) : r.name === 'author' ? r.author : NAMES[r.name] ?? 'Back');
 
 /** On the five tabs: search, and the way to Settings */
 export function TabTop() {

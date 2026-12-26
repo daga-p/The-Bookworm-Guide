@@ -47,8 +47,8 @@ export function Deck({ picks, i, onMove }: { picks: Pick[]; i: number; onMove: (
 
 /** Lists with their reason, for the reader's country. Smut only shows to readers who chose it. */
 export function rowsOf(s: State, list: ListName): { book: Book; why: string }[] {
-  const rows = list === 'best' ? LISTS.best[s.country].rows : LISTS[list];
-  return rows.map((r) => ({ book: bookOf(s, r.id)!, why: r.why })).filter((r) => r.book && (list !== 'popular' || s.genres.includes('smut') || !r.book.g.includes('smut'))).slice(0, 15);
+  const best = LISTS.best[s.country], rows = list === 'buzz' ? LISTS.buzz : list === 'best' ? best.rows : best.rows.slice(0, best.top ?? 20);
+  return rows.map((r) => ({ book: bookOf(s, r.id)!, why: r.why })).filter((r) => r.book && (list === 'buzz' || s.genres.includes('smut') || !r.book.g.includes('smut')));
 }
 export const topLine = (b: Book) => { const t = bestRank.get(b.id); return t ? `Number ${t.rank} in ${genreName(t.g)}` : b.a; };
 
@@ -58,7 +58,7 @@ function Shelf({ title, onAll, items }: { title: string; onAll: () => void; item
   return (
     <section className="shelf">
       <button type="button" onClick={onAll}>{title}<Icon d={ICON.next} size={20} w={2.2} /></button>
-      <div className="row">{items.map(({ book, why }) => <button type="button" key={book.id} className="bk" aria-label={`${book.t} by ${book.a}. ${why}`} onClick={() => nav.open(book)}><Cover b={book} w={124} /><span>{why || book.t}<Score stars={book.r} small /></span></button>)}</div>
+      <div className="row">{items.map(({ book, why }) => <button type="button" key={book.id} className="bk" aria-label={`${book.t} by ${book.a}. ${why}`} onClick={() => nav.open(book)}><Cover b={book} w={124} /><span>{why || book.t}<Score b={book} small /></span></button>)}</div>
     </section>
   );
 }
@@ -87,7 +87,7 @@ export function NextRead({ at, setAt, first }: { at: number; setAt: (i: number) 
       <div className="head"><h1 className={first ? 's' : ''}>{first ? 'Your first match' : 'Next read'}</h1><button type="button" className="pill gl with" onClick={() => nav.go({ name: 'choose' })}><Icon d={ICON.shuffle} size={18} />Pick for me</button></div>
       {!s.genres.length && <button type="button" className="gl invite" onClick={() => nav.go({ name: 'genres' })}><Worm pose="read" w={72} /><span><b>Make these yours</b>Tell us what you like in five quick steps.</span><Icon d={ICON.next} size={20} /></button>}
       <Deck picks={picks} i={i} onMove={setAt} />
-      <div className="stack c pick" style={{ gap: 6 }} aria-live="polite"><h2>{p.book.t}</h2><span>{p.book.a}</span><Score stars={p.book.r} /><Why p={p} /></div>
+      <div className="stack c pick" style={{ gap: 6 }} aria-live="polite"><h2>{p.book.t}</h2><span>{p.book.a}</span><Score b={p.book} /><Why p={p} /></div>
       <div className="acts">
         <ShelfButtons b={p.book} />
         <Button className="plain" onClick={shelf.refuse}><Icon d={ICON.down} size={18} />Not for me</Button>
@@ -96,11 +96,10 @@ export function NextRead({ at, setAt, first }: { at: number; setAt: (i: number) 
       <Blurb b={p.book} />
       <div className="stack" style={{ gap: 28, paddingTop: 14 }}>
         <Shelf title="Unread from your Top 100s" onAll={() => nav.go({ name: 'tops' })} items={tops.map((book) => ({ book, why: topLine(book) }))} />
-        <Shelf title="Buzzing now" onAll={() => nav.go({ name: 'charts', list: 'buzz' })} items={rowsOf(s, 'buzz')} />
-        <Shelf title={`Bestsellers in ${COUNTRIES[s.country].the}`} onAll={() => nav.go({ name: 'charts', list: 'best' })} items={rowsOf(s, 'best').map((r) => ({ ...r, why: r.why || r.book.t }))} />
+        <Shelf title="Buzzing now" onAll={() => nav.go({ name: 'charts', list: 'buzz' })} items={rowsOf(s, 'buzz').slice(0, 15)} />
         <section className="shelf">
-          <button type="button" onClick={() => nav.go({ name: 'charts', list: 'popular' })}>Popular this week<Icon d={ICON.next} size={20} w={2.2} /></button>
-          <div className="row" style={{ paddingBottom: 14 }}>{rowsOf(s, 'popular').slice(0, 10).map(({ book }, k) => <button type="button" key={book.id} className="rank" aria-label={`Number ${k + 1}, ${book.t} by ${book.a}`} onClick={() => nav.open(book)}><i>{k + 1}</i><Cover b={book} w={112} /></button>)}</div>
+          <button type="button" onClick={() => nav.go({ name: 'charts', list: 'popular' })}>Popular this week in {COUNTRIES[s.country].the}<Icon d={ICON.next} size={20} w={2.2} /></button>
+          <div className="row" style={{ paddingBottom: 14 }}>{rowsOf(s, 'popular').slice(0, 10).map(({ book }, k) => <button type="button" key={book.id} className="rank" aria-label={`${LISTS.best[s.country].ranked ? `Number ${k + 1}, ` : ''}${book.t} by ${book.a}`} onClick={() => nav.open(book)}>{LISTS.best[s.country].ranked && <i>{k + 1}</i>}<Cover b={book} w={112} /><Score b={book} small /></button>)}</div>
         </section>
       </div>
     </div>
@@ -109,9 +108,10 @@ export function NextRead({ at, setAt, first }: { at: number; setAt: (i: number) 
 }
 
 const day = (d: string) => new Date(d + 'T12:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long' });
+const LEFT_OUT = 'Annuals and cookbooks are left out.';
 export function Charts({ list, onList }: { list: ListName; onList: (l: ListName) => void }) {
   const s = useStore(), rows = rowsOf(s, list);
-  const note = { buzz: `Named in BookTok and book trend round-ups. Checked ${day(LISTS.week)}.`, best: `${LISTS.best[s.country].source}. In no particular order.`, popular: `Most looked up on Open Library, week of ${day(LISTS.week)}.` }[list];
+  const note = { buzz: `Named in BookTok and book trend round-ups. Checked ${day(LISTS.week)}.`, best: `${LISTS.best[s.country].source}. ${LEFT_OUT}`, popular: `This week’s bestsellers in ${COUNTRIES[s.country].the}${LISTS.best[s.country].ranked ? ', in chart order' : ''}. ${LEFT_OUT}` }[list];
   return (
     <>
       <BackTop />
@@ -119,7 +119,7 @@ export function Charts({ list, onList }: { list: ListName; onList: (l: ListName)
         <h1>Trending</h1>
         <Segments label="List" value={list} onPick={onList} items={[{ id: 'buzz', name: 'Buzzing' }, { id: 'best', name: 'Bestsellers' }, { id: 'popular', name: 'Popular' }]} />
         <p className="small">{note}</p>
-        <ul className="hits">{rows.map(({ book, why }, i) => <BookRow key={book.id} b={book} rank={list === 'popular' ? i + 1 : undefined}>{why && <em>{why}</em>}<Blurb b={book} lines={2} link={false} /></BookRow>)}</ul>
+        <ul className="hits">{rows.map(({ book, why }, i) => <BookRow key={book.id} b={book} rank={list === 'popular' && LISTS.best[s.country].ranked ? i + 1 : undefined}>{why && <em>{why}</em>}<Blurb b={book} lines={2} link={false} /></BookRow>)}</ul>
       </div>
     </>
   );
@@ -139,7 +139,7 @@ export function Choose() {
       <h1>Pick for me</h1>
       <div className="mid c" aria-live="polite">
         <button type="button" aria-label={`Open ${b.t}`} onClick={() => nav.open(b)}><Cover b={b} w={116} r={11} className="big" key={b.id} /></button>
-        <h1 className="s" style={{ marginTop: 10 }}>{b.t}</h1><span>{b.a}</span><Score stars={b.r} /><span style={{ fontWeight: 500 }}>{why}</span>
+        <h1 className="s" style={{ marginTop: 10 }}>{b.t}</h1><span>{b.a}</span><Score b={b} /><span style={{ fontWeight: 500 }}>{why}</span>
       </div>
       <Segments label="Length" value={len} onPick={(v) => { setLen(v); setSkip(0); }} items={seg<Length>(['Any', 'Short', 'Medium', 'Long'])} />
       <div style={{ marginTop: -10 }}><Segments label="Mood" value={mood} onPick={(v) => { setMood(v); setSkip(0); }} items={seg<Mood>(['Any', 'Gentle', 'Gripping', 'Thoughtful'])} /></div>

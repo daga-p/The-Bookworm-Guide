@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { ENOUGH, average, count } from '../lib/about';
+import { average, count } from '../lib/about';
 import type { Book, Rating } from '../lib/types';
 import wormBar from '../assets/worm-bar.webp';
 import wormHappy from '../assets/worm-happy.webp';
@@ -44,7 +44,7 @@ export function Cover({ b, w, h, r, className = '', style, alt }: { b: Book; w?:
   const width = w ?? 110;
   return (
     <span className={`cv ${tint(b.id)} ${className}`} style={{ width: w, height: h ?? (w ? w * 1.5 : undefined), borderRadius: r, ...style }} role={alt ? 'img' : undefined} aria-label={alt} aria-hidden={alt ? undefined : true}>
-      {!s && !ok && width >= 90 && <span className="cv-t" style={{ fontSize: Math.max(13, width / 8) }}>{b.t}</span>}
+      {!s && !ok && width >= 50 && <span className={width < 90 ? 'cv-t min' : 'cv-t'} style={{ fontSize: width < 90 ? 10 : Math.max(13, width / 8) }}>{b.t}</span>}
       {s ? <span className="cv-i" style={{ backgroundImage: `url(./covers/${s[0]}.webp)`, backgroundSize: `${sheets!.cols * 100}% ${sheets!.rows * 100}%`, backgroundPosition: `${(s[1] % sheets!.cols) / (sheets!.cols - 1) * 100}% ${Math.floor(s[1] / sheets!.cols) / (sheets!.rows - 1) * 100}%` }} />
         : !!b.c && !bad && <img src={`https://covers.openlibrary.org/b/id/${b.c}-${width > 130 ? 'L' : 'M'}.jpg?default=false`} alt="" loading="lazy" decoding="async" draggable={false} onError={() => setBad(true)} onLoad={() => setOk(true)} style={{ opacity: ok ? 1 : 0 }} />}
     </span>
@@ -53,11 +53,17 @@ export function Cover({ b, w, h, r, className = '', style, alt }: { b: Book; w?:
 
 // ---- star ratings
 export const Stars = ({ of }: { of: number }) => <span className="stars" aria-hidden="true">★★★★★<i style={{ width: `${of * 20}%` }}>★★★★★</i></span>;
-/** One line: stars, score and how many readers. Nothing when too few have rated. Small is for tiles. */
-export function Score({ stars = [], small }: { stars?: number[]; small?: boolean }) {
-  const n = count({ stars }), avg = average({ stars });
-  if (n < ENOUGH) return null;
-  return <span className="score"><span className="sr">Rated {avg.toFixed(1)} out of 5 by {n} readers</span>{small ? <i aria-hidden="true">★</i> : <Stars of={avg} />}<b aria-hidden="true">{avg.toFixed(1)}</b><span aria-hidden="true">({n.toLocaleString('en-GB')})</span></span>;
+export const yearName = (y: number) => (y < 0 ? `${-y} BCE` : String(y));
+/** One line on every book: its rating, how many readers gave one, and the year it came out. Small is for tiles, where there is no room for the count. */
+export function Score({ b, stars = b.r ?? [], small }: { b: Book; stars?: number[]; small?: boolean }) {
+  const n = count({ stars }), avg = average({ stars }), year = b.y ? yearName(b.y) : '';
+  return (
+    <span className={`score ${small ? 'tiny' : ''}`}>
+      <span className="sr">{n ? `Rated ${avg.toFixed(1)} out of 5 by ${n} ${n === 1 ? 'reader' : 'readers'}` : 'No ratings yet'}{year && `, published ${year}`}</span>
+      {n ? <>{small ? <i aria-hidden="true">★</i> : <Stars of={avg} />}<b aria-hidden="true">{avg.toFixed(1)}</b>{!small && <span aria-hidden="true">({n.toLocaleString('en-GB')})</span>}</> : <span aria-hidden="true">{small ? 'Unrated' : 'No ratings yet'}</span>}
+      {year && <span className="yr" aria-hidden="true">{year}</span>}
+    </span>
+  );
 }
 
 // ---- worm
@@ -113,7 +119,7 @@ export function Sheet({ title, onClose, children }: { title: string; onClose: ()
     </>
   );
 }
-export const BookLine = ({ b, children }: { b: Book; children?: ReactNode }) => <div className="line"><Cover b={b} w={52} r={7} /><div className="who"><b>{b.t}</b><span>{b.a}</span>{children}</div></div>;
+export const BookLine = ({ b, children }: { b: Book; children?: ReactNode }) => <div className="line"><Cover b={b} w={52} r={7} /><div className="who"><b>{b.t}</b><span>{b.a}</span><Score b={b} />{children}</div></div>;
 export const RateRow = ({ value, onPick }: { value?: Rating; onPick: (r: Rating) => void }) => (
   <div className="rates">{RATINGS.map((x) => <button type="button" key={x.name} className="gl pickable" aria-pressed={value === x.r} onClick={() => onPick(x.r)}><Icon d={x.d} size={24} />{x.name}</button>)}</div>
 );
