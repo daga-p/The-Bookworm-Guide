@@ -1,6 +1,7 @@
 """Pack downloaded covers into picture sheets, for preview builds that can't load pictures from Open Library.
 
-Usage: python3 scripts/build_cover_sheets.py COVER_FOLDER OUT_FOLDER
+Usage: python3 scripts/build_cover_sheets.py COVER_FOLDER OUT_FOLDER [--more]
+--more keeps the sheets already in OUT_FOLDER and adds, in a smaller size, the covers of books from src/data/more.json.
 Packs every cover the folder has for the built-in books, then for the most read books in search.
 """
 import json, os, sys
@@ -9,6 +10,8 @@ from PIL import Image, ImageOps
 
 COLS, ROWS, W, H = 5, 4, 300, 450
 src, out = sys.argv[1:3]
+MORE = '--more' in sys.argv
+if MORE: W, H = 180, 270
 
 
 def sheet(job):
@@ -26,8 +29,13 @@ if __name__ == '__main__':
         try: im = Image.open(f'{src}/{c}.jpg'); im.load(); return im.width > 60 and im.height > 80
         except Exception: return False
     found = [int(l.split('\t')[4] or 0) for l in open('src/data/shelves.txt').read().split('\n')[:3000] if l.count('\t') > 3]
-    ids = [c for c in dict.fromkeys([books[i]['c'] for i in order] + found) if c and good(c)]
-    n = COLS * ROWS; jobs = [(k // n, ids[k:k + n]) for k in range(0, len(ids), n)]
+    wanted = [books[i]['c'] for i in order]
+    at = {}
+    if MORE:
+        at = json.load(open(f'{out}/map.json'))['at']; wanted = [b['c'] for b in json.load(open('src/data/more.json'))['books']]
+    first = 1 + max((v[0] for v in at.values()), default=-1)
+    ids = [c for c in dict.fromkeys(wanted) if c and str(c) not in at and good(c)]
+    n = COLS * ROWS; jobs = [(first + k // n, ids[k:k + n]) for k in range(0, len(ids), n)]
     with ProcessPoolExecutor() as p: list(p.map(sheet, jobs))
-    json.dump({'cols': COLS, 'rows': ROWS, 'at': {c: [i // n, i % n] for i, c in enumerate(ids)}}, open(f'{out}/map.json', 'w'), separators=(',', ':'))
+    json.dump({'cols': COLS, 'rows': ROWS, 'at': at | {str(c): [first + i // n, i % n] for i, c in enumerate(ids)}}, open(f'{out}/map.json', 'w'), separators=(',', ':'))
     print(len(ids), 'covers in', len(jobs), 'sheets')

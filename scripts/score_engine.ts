@@ -8,7 +8,7 @@
  */
 import { readFileSync } from 'node:fs';
 import { BOOKS, GENRES, catalogueBook } from '../src/lib/catalogue';
-import { ranked, useLinks, varied, type Pick } from '../src/lib/recommend';
+import { mix, ranked, useLinks, varied, type Pick } from '../src/lib/recommend';
 import { fresh } from '../src/lib/store';
 import type { Rating, State } from '../src/lib/types';
 
@@ -17,7 +17,8 @@ const readersOf = (b: { r?: number[] }) => (b.r ?? []).reduce((n, x) => n + x, 0
 const popular = [...BOOKS].sort((a, b) => readersOf(b) - readersOf(a));
 export const ENGINES: Engine[] = [
   { name: 'Most read, same for everyone', rank: (s) => popular.filter((b) => !s.read[b.id]).map((book) => ({ book, why: '', score: 0 })), five: (_, l) => l.slice(0, 5) },
-  { name: 'This engine', rank: ranked, five: (s, l) => varied(l, 5, s) },
+  { name: 'This engine', rank: ranked, five: (s) => mix(s) },
+  { name: 'Taste alone, without the mix', rank: ranked, five: (s, l) => varied(l, 5, s) },
 ];
 
 /** The reader as the app would know them: their genres, and the books that are not hidden */

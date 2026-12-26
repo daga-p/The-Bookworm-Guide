@@ -1,9 +1,12 @@
 import raw from '../data/catalogue.json';
+import rawMore from '../data/more.json';
 import rawLists from '../data/lists.json';
 import { savedFeed, type Lists } from './feed';
 import type { Book, GenreId } from './types';
 
 const data = raw as unknown as { books: Book[]; ranks: Record<GenreId, string[]>; wall: string[][]; authors: { name: string; g: GenreId[]; b: string }[] };
+/** Books beyond the Top 100s and the weekly lists, there to be suggested, and where catalogue books stand in their series */
+const more = rawMore as unknown as { books: Book[]; earlier: Record<string, [string, number]> };
 
 export const GENRES: { id: GenreId; name: string }[] = [
   { id: 'selfhelp', name: 'Self-help & personal growth' },
@@ -15,11 +18,14 @@ export const GENRES: { id: GenreId; name: string }[] = [
 ];
 export const genreName = (id: GenreId) => GENRES.find((g) => g.id === id)!.name;
 
-const builtIn = new Set(data.books.map((b) => b.id));
+const inApp = new Set(data.books.map((b) => b.id)), all = [...data.books, ...more.books.filter((b) => !inApp.has(b.id))];
+const builtIn = new Set(all.map((b) => b.id));
 export const isBuiltIn = (id: string) => builtIn.has(id);
 const bundled = rawLists as Lists, feed = savedFeed(bundled.week, isBuiltIn);
 export const LISTS: Lists = feed ?? bundled;
-export const BOOKS: Book[] = feed ? [...data.books, ...feed.books.filter((b) => !isBuiltIn(b.id))] : data.books;
+export const BOOKS: Book[] = feed ? [...all, ...feed.books.filter((b) => !isBuiltIn(b.id))] : all;
+/** The series a book belongs to and its number, if the app knows */
+export const seriesOf = (b: Book) => b.s ?? more.earlier[b.id];
 export const TOP = data.ranks;
 export const WALL = data.wall;
 

@@ -26,7 +26,8 @@ On a Mac: `npm run build && npx cap sync ios && npx cap open ios`. Without a Mac
 - `src/lib` holds the logic: store, suggestions, reminders, shop links, backup, import from Goodreads, StoryGraph and Babelio, and barcode scanning.
 - `src/ui` holds the screens.
 - `src/data/catalogue.json` is the built-in catalogue: 17 genres of 100 books, plus the weekly lists.
-- `src/data/lists.json` holds the buzzing books and each country's bestsellers, with a date in it. To refresh them, edit `data/lists.json` and run `python3 scripts/build_catalogue.py data/top-100.json data/alt_covers.json`. That also writes `feed/week.json`, which installed apps fetch from `main` when they start, so new lists don't need an app update. Rules for a refresh:
+- `src/data/more.json` holds about 3,450 more books the app can suggest: others by the same authors, later books in a series, and books that readers often list beside those in the catalogue. `data/more.json` is the source, with series names and numbers, and `data/more_about.txt` holds our descriptions. Run `python3 scripts/build_more.py` after every change to these or to the catalogue.
+- `src/data/lists.json` holds the buzzing books and each country's bestsellers, with a date in it. To refresh them, edit `data/lists.json` and run `python3 scripts/build_catalogue.py data/top-100.json data/alt_covers.json`, then `python3 scripts/build_more.py`. The first also writes `feed/week.json`, which installed apps fetch from `main` when they start, so new lists don't need an app update. Rules for a refresh:
   - Every country needs at least 15 bestsellers, and more is better. A test checks this.
   - `top` says how many rows, from the first, are this week's sales chart. Those rows are "Popular this week".
   - `ranked` is true only when the source gives the books in sales order. The app then shows their numbers.
@@ -36,6 +37,8 @@ On a Mac: `npm run build && npx cap sync ios && npx cap open ios`. Without a Mac
 ## How suggestions work
 
 `src/lib/recommend.ts`, all on the reader's device. Every book that is loved, liked, ticked as read, disliked, saved, being read or turned down counts as evidence. It adds up to a taste (genres, themes, authors), and unread books are scored on how closely they are linked to those books and how well they fit that taste. The first five are picked as a set, so a second favourite genre isn't crowded out.
+
+The five matches come from three sources: three from the reader's taste, across every book in the app, one from what is selling or talked about now in their country, and one from a Top 100. The last two also have to suit the reader, and each match says why it is there. A series is offered in order, one book at a time.
 
 - `src/data/links.json` says which books belong together, from public Open Library reading lists and library subjects. Only book-to-book strengths are stored. **Rebuild it whenever the catalogue changes:** `python3 scripts/build_links.py CACHE_FOLDER` (downloads about 200 MB the first time). Books without links still work, on genre and themes.
 - `src/data/editions.json` holds the ISBNs and translated titles of every catalogue book, so imported and scanned books are recognised in any edition. Rebuild it with `scripts/build_editions.py` when books are added; it needs Open Library's editions dump (about 13 GB). Books missing from it still match on their own title and author.

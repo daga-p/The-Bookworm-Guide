@@ -10,6 +10,8 @@ export interface Book {
   /** Hand-written notes, present for a small set of books */
   m?: string; tone?: string; skip?: string; about?: string; like?: string[];
   dark?: 1;
+  /** Series and place in it. Only on books outside the Top 100s: ask seriesOf for any book. */
+  s?: [string, number];
   /** How many Open Library readers gave 1, 2, 3, 4 and 5 stars */
   r?: number[];
 }

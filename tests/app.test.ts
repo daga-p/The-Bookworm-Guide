@@ -2,12 +2,12 @@ import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { fromBackup, toBackup } from '../src/lib/backup';
 import { bookByIsbn, bookByTitle, isbn13, isbnCore, loadEditions } from '../src/lib/editions';
 import { bring, decode, lookUp, onShelf, parseCsv, plain, readFile, unknown } from '../src/lib/import';
-import { average, count, known } from '../src/lib/about';
+import { average, count, known, outline } from '../src/lib/about';
 import thisWeek from '../feed/week.json';
 import { authorsNamed, booksBy, fill, join, readLine, searchShelves } from '../src/lib/shelves';
-import { BOOKS, GENRES, LISTS, TOP, catalogueBook, findSame, isBuiltIn, searchCatalogue } from '../src/lib/catalogue';
+import { BOOKS, GENRES, LISTS, TOP, catalogueBook, findSame, isBuiltIn, searchCatalogue, seriesOf } from '../src/lib/catalogue';
 import { readFeed, refreshFeed } from '../src/lib/feed';
-import { choose, follow, judge, likeness, ranked, tasteOf, unreadTop, varied } from '../src/lib/recommend';
+import { choose, follow, judge, likeness, mix, ranked, tasteOf, unreadTop, varied } from '../src/lib/recommend';
 import { messages, plan, reminderBook } from '../src/lib/reminders';
 import { COUNTRIES, shopLink } from '../src/lib/shops';
 import { allow, finishCurrent, fresh, isOff, putBack, refuse, logDay, rateBook, revive, setPage, setTotal, startBook, turnDown, wantBook, week } from '../src/lib/store';
@@ -111,6 +111,40 @@ describe('learning', () => {
     let s = reader(); BOOKS.slice(0, 500).forEach((b) => { s = rateBook(s, b, 'liked'); });
     ranked(s); const t = performance.now(); ranked({ ...s }); expect(performance.now() - t).toBeLessThan(500);
   });
+});
+
+describe('the five matches', () => {
+  const hail = book('Project Hail Mary', 'Andy Weir'), gone = book('Gone Girl', 'Gillian Flynn');
+  const inTop = new Set(Object.values(TOP).flat()), next = (s: State, five = mix(s)) => five.map((p) => p.book.id);
+  it('draw on taste, what is current and the Top 100s, and say which', () => {
+    for (const country of Object.keys(COUNTRIES) as State['country'][]) for (const genres of [['crime', 'romance'], ['fantasy', 'sf'], ['literary', 'historical']] as State['genres'][]) {
+      const five = mix(reader({ genres, country })), from = five.map((p) => p.from), now = five.find((p) => p.from === 'now'), top = five.find((p) => p.from === 'top')!;
+      expect(five).toHaveLength(5); expect(new Set(five.map((p) => p.book.a)).size).toBe(5);
+      expect(from.filter((f) => f === 'taste').length).toBeGreaterThanOrEqual(3); expect(top.why).toMatch(/^Number \d+ in the .+ Top 100$/);
+      if (now) { expect(now.why).toMatch(/bestseller in|Buzzing/); expect([...LISTS.buzz, ...LISTS.best[country].rows].some((r) => r.id === now.book.id)).toBe(true); }
+      expect(five.every((p) => p.from === 'taste' || p.book.g.some((g) => genres.includes(g)))).toBe(true);
+    }
+  });
+  it('do not fall back on Top 100 ranks for someone who has read nothing yet', () => {
+    for (const g of GENRES) expect(mix(reader({ genres: [g.id] })).filter((p) => p.why.startsWith('Number ')).length, g.id).toBeLessThanOrEqual(3);
+  });
+  it('reach beyond the Top 100s', () => {
+    expect(BOOKS.length).toBeGreaterThan(5000);
+    let s = reader(); for (const b of [hail, circe, gone]) s = rateBook(s, b, 'loved');
+    expect(ranked(s).slice(0, 50).filter((p) => !inTop.has(p.book.id)).length).toBeGreaterThan(10);
+  });
+  it('stay in place while they fit, and only the one acted on is replaced', () => {
+    const s = reader(), first = mix(s), s2 = refuse(s, first[2].book), then = mix(s2, first);
+    expect(next(s2, then)).not.toContain(first[2].book.id); expect(then.filter((p, i) => p.book.id === first[i].book.id).length).toBeGreaterThanOrEqual(3);
+  });
+  it('offer a series from its first book, then the next one, and stop when it is not liked', () => {
+    const vols = BOOKS.filter((b) => seriesOf(b)?.[0] === 'The Expanse').sort((a, b) => seriesOf(a)![1] - seriesOf(b)![1]), offered = (s: State) => ranked(s).map((p) => p.book.id).filter((id) => vols.some((v) => v.id === id));
+    expect(vols.length).toBeGreaterThan(3); expect(offered(reader())).toEqual([vols[0].id]);
+    const s = rateBook(reader(), vols[0], 'loved'); expect(offered(s)).toEqual([vols[1].id]);
+    expect(mix(s)[0]).toMatchObject({ book: { id: vols[1].id }, why: `Next in the series after ${vols[0].t}` });
+    expect(offered(rateBook(reader(), vols[0], 'no'))).toEqual([]);
+  });
+  it('say something about nearly every book', () => { expect(BOOKS.filter((b) => !b.about && !inTop.has(b.id) && !outline(b)).length).toBeLessThan(300); });
 });
 
 describe('undo', () => {

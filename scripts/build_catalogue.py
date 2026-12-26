@@ -119,4 +119,4 @@ def main():
     print(len(books), 'books;', sum(1 for b in books.values() if b['p']), 'with pages;', sum(1 for b in books.values() if b['th']), 'with themes')
 
 
-main()
+if __name__ == '__main__': main()
