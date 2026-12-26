@@ -38,7 +38,7 @@ On a Mac: `npm run build && npx cap sync ios && npx cap open ios`. Without a Mac
 
 ## Good to know
 
-- Reminders need the installed phone app. A web page can't send them.
+- Reminders need the installed phone app. Tapping one opens its book. A web page can't send them.
 - Shop links carry no partner ids yet. Add them in `src/lib/shops.ts`.
 - Book details and ratings come from [Open Library](https://openlibrary.org). All descriptions are our own, in `data/about_own.txt`. Books found by live search have none. Open Library asks not to be used as the live backend of a busy commercial app, so switch to its data dumps before launch.
 - Covers load from Open Library while the app runs and are not stored in this repository. Check cover rights before a public launch.

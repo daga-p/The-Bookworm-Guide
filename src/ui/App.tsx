@@ -1,21 +1,23 @@
 import { App as Phone } from '@capacitor/app';
+import { LocalNotifications } from '@capacitor/local-notifications';
 import { StatusBar, Style } from '@capacitor/status-bar';
 import { useCallback, useEffect, useMemo, useRef, useState, type TouchEvent } from 'react';
 import { canRemind, syncReminders } from '../lib/reminders';
-import { flush, getState, savedOk, useStore } from '../lib/store';
+import { bookOf, flush, getState, savedOk, useStore } from '../lib/store';
 import { ICON, Icon } from './kit';
 import { MessageBar } from './message';
 import { NavContext, SETUP, type Message, type Nav, type Route, type SheetState } from './nav';
 import { BookPage, Finish, Library, Reading, TopList, Tops } from './screens/Books';
-import { Charts, Choose, Home } from './screens/Discover';
+import { Charts, Choose, NextRead } from './screens/Discover';
+import { Home } from './screens/Home';
 import { Add, Manual, Settings, Shop } from './screens/More';
 import { BringIn } from './screens/Import';
 import { AuthorsStep, GenresStep, HundredStep, LovedStep, Match, RhythmStep, Tastes, Times, Welcome } from './screens/Onboarding';
 
-const TABS = [{ name: 'home', label: 'Next read', d: ICON.spark }, { name: 'tops', label: 'Top 100', d: ICON.cup }, { name: 'reading', label: 'Reading', d: ICON.book }, { name: 'library', label: 'Library', d: ICON.shelf }] as const;
+const TABS = [{ name: 'home', label: 'Home', d: ICON.home }, { name: 'next', label: 'Next read', d: ICON.spark }, { name: 'tops', label: 'Top 100', d: ICON.cup }, { name: 'reading', label: 'Reading', d: ICON.book }, { name: 'library', label: 'Library', d: ICON.shelf }] as const;
 /** These cover the tabs. Each has its way out at the top right. */
 const COVERS: Route['name'][] = ['welcome', ...SETUP, 'add', 'manual', 'finish'];
-const AMBIENT: Partial<Record<Route['name'], number>> = { genres: 1, authors: 2, hundred: 3, loved: 4, rhythm: 1, match: 0, import: 3, times: 1, tops: 2, charts: 4, book: 3, choose: 1, finish: 2, library: 4, add: 1, manual: 1, settings: 2, tastes: 1 };
+const AMBIENT: Partial<Record<Route['name'], number>> = { home: 1, genres: 1, authors: 2, hundred: 3, loved: 4, rhythm: 1, match: 0, import: 3, times: 1, tops: 2, charts: 4, book: 3, choose: 1, finish: 2, library: 4, add: 1, manual: 1, settings: 2, tastes: 1 };
 
 export function App() {
   const s = useStore();
@@ -30,7 +32,7 @@ export function App() {
   const go = useCallback((r: Route) => { const y = leave(); setStack((x) => { scroll.current.set(x[x.length - 1], y); return [...x, r]; }); }, [leave]);
   const reset = useCallback((r: Route) => { leave(); setCard(0); setStack([r]); }, [leave]);
   const setup = stack.some((r) => SETUP.includes(r.name));
-  const nav = useMemo<Nav>(() => ({ route, from: stack[stack.length - 2], setup, go, reset, back, tell, say, sheet: setSheet, open: (b) => go({ name: 'book', id: b.id, book: b }), list: () => { setShelf('want'); reset({ name: 'library' }); } }), [route, stack, setup, go, reset, back, tell, say]);
+  const nav = useMemo<Nav>(() => ({ route, from: stack[stack.length - 2], setup, go, reset, back, tell, say, sheet: setSheet, open: (b) => go({ name: 'book', id: b.id, book: b }), list: (x) => { setShelf(x); reset({ name: 'library' }); } }), [route, stack, setup, go, reset, back, tell, say]);
 
   // Coming back to a screen puts it where it was
   useEffect(() => { const y = scroll.current.get(route), el = box.current?.querySelector('.sc'); if (y && el) el.scrollTop = y; }, [route]);
@@ -42,6 +44,15 @@ export function App() {
     const h = Phone.addListener('appStateChange', ({ isActive }) => { if (isActive) void syncReminders(getState()); else flush(); });
     return () => void h.then((x) => x.remove());
   }, []);
+  // A tapped reminder opens the book it was about, with Home behind it
+  useEffect(() => {
+    if (!canRemind()) return;
+    const h = LocalNotifications.addListener('localNotificationActionPerformed', ({ notification }) => {
+      const id = notification.extra?.book, b = id && getState().onboarded ? bookOf(getState(), id) : undefined;
+      if (b) { reset({ name: 'home' }); go({ name: 'book', id: b.id, book: b }); }
+    });
+    return () => void h.then((x) => x.remove());
+  }, [reset, go]);
   const latest = useRef({ sheet, depth: stack.length }); latest.current = { sheet, depth: stack.length };
   useEffect(() => {
     if (!canRemind()) return;
@@ -65,7 +76,8 @@ export function App() {
       case 'import': return <BringIn />;
       case 'times': return <Times />;
       case 'tastes': return <Tastes />;
-      case 'home': return <Home at={card} setAt={setCard} first={route.first} />;
+      case 'home': return <Home />;
+      case 'next': return <NextRead at={card} setAt={setCard} first={route.first} />;
       case 'charts': return <Charts list={route.list} onList={(list) => setStack((x) => [...x.slice(0, -1), { name: 'charts', list }])} />;
       case 'choose': return <Choose />;
       case 'tops': return <Tops />;
@@ -80,7 +92,7 @@ export function App() {
     }
   })();
   // The tab the reader set out from stays lit, however deep they go
-  const tab = stack[0].name, showTabs = !COVERS.includes(route.name) && !setup, wash = route.name === 'home' ? card % 5 : AMBIENT[route.name] ?? 0;
+  const tab = stack[0].name, showTabs = !COVERS.includes(route.name) && !setup, wash = route.name === 'next' ? card % 5 : AMBIENT[route.name] ?? 0;
   // A swipe from the left edge goes back, as everywhere else on an iPhone
   const edge = useRef<{ x: number; y: number } | null>(null);
   const down = (e: TouchEvent) => { const t = e.touches[0]; edge.current = t.clientX < 24 && e.touches.length === 1 && !sheet && stack.length > 1 ? { x: t.clientX, y: t.clientY } : null; };

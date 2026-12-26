@@ -30,10 +30,10 @@ export function messages(s: State): string[] {
  */
 export function plan(s: State, now = new Date()) {
   if (!s.reminders.on) return [];
-  const [h, m] = s.reminders.time.split(':').map(Number), text = messages(s), out: { id: number; title: string; body: string; at: Date }[] = [];
+  const [h, m] = s.reminders.time.split(':').map(Number), text = messages(s), book = reminderBook(s)?.id, out: { id: number; title: string; body: string; at: Date; extra: { book?: string } }[] = [];
   for (let i = 0; i < 14; i++) {
     const at = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i, h, m);
-    if (at > now && s.reminders.days.includes((at.getDay() + 6) % 7)) out.push({ id: 100 + i, title: 'The Bookworm Guide', body: text[out.length % text.length], at });
+    if (at > now && s.reminders.days.includes((at.getDay() + 6) % 7)) out.push({ id: 100 + i, title: 'The Bookworm Guide', body: text[out.length % text.length], at, extra: { book } });
   }
   return out;
 }

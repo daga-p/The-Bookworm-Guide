@@ -22,7 +22,7 @@ export function useShelf(b: Book) {
       const before = getState();
       if (want) { update((st) => unwant(st, b.id)); nav.tell(null); return; }
       update((st) => wantBook(read ? unread(st, b.id) : current ? stopReading(st) : st, b));
-      nav.tell(quiet && !read && !current ? null : { text: 'Saved to Want to read', act: link('See list', nav.list), undo: read || current ? () => update((st) => putBack(st, before)) : undefined });
+      nav.tell(quiet && !read && !current ? null : { text: 'Saved to Want to read', act: link('See list', () => nav.list('want')), undo: read || current ? () => update((st) => putBack(st, before)) : undefined });
     },
     start(then?: 'open') {
       const before = getState(), old = before.current && before.current !== b.id ? bookOf(before, before.current) : undefined;
@@ -81,10 +81,10 @@ export function HowWas({ b, onPick }: { b: Book; onPick?: (name: string) => void
 }
 
 // ---- the top row
-const NAMES: Partial<Record<Route['name'], string>> = { home: 'Next read', tops: 'Top 100', reading: 'Reading', library: 'Library', choose: 'Pick for me', settings: 'Settings', charts: 'Trending', add: 'Search', finish: 'Finished', hundred: 'Your books', loved: 'Your books' };
+const NAMES: Partial<Record<Route['name'], string>> = { home: 'Home', next: 'Next read', tops: 'Top 100', reading: 'Reading', library: 'Library', choose: 'Pick for me', settings: 'Settings', charts: 'Trending', add: 'Search', finish: 'Finished', hundred: 'Your books', loved: 'Your books' };
 const nameOf = (r?: Route) => (!r ? 'Back' : r.name === 'toplist' ? genreName(r.genre) : NAMES[r.name] ?? 'Back');
 
-/** On the four tabs: search, and the way to Settings */
+/** On the five tabs: search, and the way to Settings */
 export function TabTop() {
   const nav = useNav();
   return <div className="searchtop"><SearchBar /><Round d={ICON.tune} size={56} label="Settings" onClick={() => nav.go({ name: 'settings' })} /></div>;

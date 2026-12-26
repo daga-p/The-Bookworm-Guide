@@ -5,7 +5,7 @@ import { BOOKS, bestRank, findSame, searchCatalogue } from '../../lib/catalogue'
 import { backupName, fromBackup, reset, toBackup } from '../../lib/backup';
 import { altTitles, bookByIsbn, isbn13, isbnCore, loadEditions } from '../../lib/editions';
 import { searchOpenLibrary } from '../../lib/online';
-import { DAYS, askPermission, canRemind, clock, syncReminders } from '../../lib/reminders';
+import { canRemind, syncReminders } from '../../lib/reminders';
 import { canScan, scan } from '../../lib/scan';
 import { COUNTRIES, isCountry, shopFor, shopLink } from '../../lib/shops';
 import { getState, patch, today, update, useStore } from '../../lib/store';
@@ -13,6 +13,7 @@ import type { Book } from '../../lib/types';
 import { BookLine, Button, ICON, Icon, Segments, Sheet, Worm, plural } from '../kit';
 import { useNav } from '../nav';
 import { BackTop, BookRow, useShelf } from '../shelf';
+import { RemindMe } from './Onboarding';
 
 /** The last wider search, so that coming back from a book shows the same results at once */
 interface Web { q: string; books: Book[]; state: 'busy' | 'ok' | 'off' }
@@ -79,14 +80,9 @@ async function shareFile(path: string, data: string) {
 }
 
 export function Settings() {
-  const nav = useNav(), s = useStore(), r = s.reminders, c = COUNTRIES[s.country], shop = shopFor(s.country, s.shop);
+  const nav = useNav(), s = useStore(), c = COUNTRIES[s.country], shop = shopFor(s.country, s.shop);
   const [copy, setCopy] = useState(''), [wipe, setWipe] = useState(false), [found, setFound] = useState<ReturnType<typeof fromBackup>>(null);
   const bad = () => nav.say('That file couldn’t be read');
-  const toggle = async () => {
-    const on = !r.on && (await askPermission());
-    if (!r.on && !on) nav.say('Your phone is blocking notifications. You can allow them in its settings.');
-    patch({ reminders: { ...r, on } }); void syncReminders(getState());
-  };
   const save = async () => {
     const data = toBackup(getState()), filename = backupName(today());
     try {
@@ -104,7 +100,7 @@ export function Settings() {
         <Segments label="Look" value={s.theme} onPick={(theme) => patch({ theme })} items={[{ id: 'dark', name: 'Dark' }, { id: 'light', name: 'Light' }]} />
         <div className="stack"><h2>Your tastes</h2><div className="set gl"><div><div><b>Genres and authors</b><span>{plural(s.genres.length, 'genre')}, {plural(s.authors.length, 'author')}</span></div><button type="button" className="do" onClick={() => nav.go({ name: 'tastes' })}>Change</button></div></div></div>
         <div className="stack"><h2>Reminders</h2><div className="set gl">
-          <div><div><b>Reading reminders</b><span>{r.days.length ? [...r.days].sort((a, b) => a - b).map((d) => DAYS[d].slice(0, 3)).join(', ') + ' at ' + clock(r.time) : 'No days chosen'}{!canRemind() && '. They arrive once the app is installed from an app store.'}</span></div><button type="button" className="switch" role="switch" aria-checked={r.on} aria-label="Reading reminders" onClick={() => void toggle()} /></div>
+          <RemindMe />
           <div><div><b>Days and time</b><span>Three a week, unless you pick more</span></div><button type="button" className="do" onClick={() => nav.go({ name: 'times' })}>Change</button></div>
         </div></div>
         <div className="stack"><h2>Bookshop</h2><div className="set gl">

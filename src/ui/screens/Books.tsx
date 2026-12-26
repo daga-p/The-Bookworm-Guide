@@ -149,14 +149,14 @@ export function Finish({ id, before }: { id: string; before: State }) {
   };
   return (
     <>
-      <div className="searchtop between"><button type="button" className="cancel" onClick={() => { update((st) => ({ ...putBack(st, before), days: before.days })); nav.back(); }}>Not finished yet</button><button type="button" className="cancel" onClick={nav.back}>Done</button></div>
+      <div className="searchtop between"><button type="button" className="cancel" onClick={() => { update((st) => ({ ...putBack(st, before), days: before.days })); nav.back(); }}>Not finished yet</button><button type="button" className="cancel" onClick={() => nav.reset({ name: 'home' })}>Done</button></div>
       <div className="sc under" style={{ paddingBottom: 130, gap: 24 }}>
         <div className="stack c" style={{ gap: 20, textAlign: 'center' }}><Cover b={b} w={150} r={14} className="big" style={{ animation: 'up .6s cubic-bezier(.2,.8,.2,1)' }} /><div className="sway" style={{ margin: '-112px 0 0 180px', position: 'relative' }}><Worm pose="happy" w={116} /></div><h1>You finished {b.t}</h1></div>
         <HowWas b={b} />
         {!!next.length && <div className="stack" style={{ gap: 14 }}><h2>Three to follow it</h2><div className="three">{next.map((p) => <button type="button" key={p.book.id} aria-label={`${p.book.t}. ${p.why}`} onClick={() => nav.open(p.book)}><Cover b={p.book} style={{ width: '100%' }} /></button>)}</div></div>}
         <Button className="plain" onClick={() => void share()}><Icon d={ICON.share} size={20} />Share</Button>
       </div>
-      <Foot><Button onClick={() => nav.reset({ name: 'home' })}>Find my next book</Button></Foot>
+      <Foot><Button onClick={() => nav.reset({ name: 'next' })}>Find my next book</Button></Foot>
     </>
   );
 }
@@ -174,7 +174,7 @@ export function Library({ tab, onTab }: { tab: Tab; onTab: (t: Tab) => void }) {
         <button type="button" className="gl" onClick={() => nav.go({ name: 'choose' })} style={{ minHeight: 60, padding: '0 20px', borderRadius: 30, display: 'flex', alignItems: 'center', gap: 14, fontWeight: 600, fontSize: 17, textAlign: 'left' }}><Icon d={ICON.shuffle} />Can’t decide? Pick for me</button>
         <div className="three">{s.want.map((id) => { const b = bookOf(s, id)!; return <button type="button" key={id} className="stack" style={{ textAlign: 'left' }} aria-label={`${b.t} by ${b.a}`} onClick={() => nav.open(b)}><Cover b={b} style={{ width: '100%' }} /><span className="small">{b.p ? plural(b.p, 'page') : b.a}</span></button>; })}</div></>}
       {tab === 'done' && !!done.length && <div className="three">{done.map(({ b, e }) => <button type="button" key={b.id} className="stack" style={{ textAlign: 'left' }} aria-label={`${b.t} by ${b.a}, ${rateName(e.r)}`} onClick={() => nav.open(b)}><Cover b={b} style={{ width: '100%' }} /><span className="small" style={{ display: 'flex', alignItems: 'center', gap: 6 }}><Icon size={16} w={2} d={RATINGS.find((x) => x.r === e.r)?.d ?? ICON.check} />{rateName(e.r)}</span></button>)}</div>}
-      {(tab === 'want' ? !s.want.length : !done.length) && <div className="mid"><div style={{ marginBottom: 10 }}><Worm pose="sleep" w={190} /></div><h1 className="s">{tab === 'want' ? 'Your list is empty' : 'No books here yet'}</h1><p className="lead" style={{ marginBottom: 10 }}>{tab === 'want' ? 'Save a match and it waits for you here.' : 'Add the ones you’ve read and your matches get better.'}</p><Button onClick={() => (tab === 'want' ? nav.reset({ name: 'home' }) : nav.go({ name: 'add' }))}>{tab === 'want' ? 'See my matches' : 'Find books I’ve read'}</Button></div>}
+      {(tab === 'want' ? !s.want.length : !done.length) && <div className="mid"><div style={{ marginBottom: 10 }}><Worm pose="sleep" w={190} /></div><h1 className="s">{tab === 'want' ? 'Your list is empty' : 'No books here yet'}</h1><p className="lead" style={{ marginBottom: 10 }}>{tab === 'want' ? 'Save a match and it waits for you here.' : 'Add the ones you’ve read and your matches get better.'}</p><Button onClick={() => (tab === 'want' ? nav.reset({ name: 'next' }) : nav.go({ name: 'add' }))}>{tab === 'want' ? 'See my matches' : 'Find books I’ve read'}</Button></div>}
     </div></>
   );
 }
