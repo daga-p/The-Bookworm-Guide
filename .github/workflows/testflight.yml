@@ -25,11 +25,11 @@ jobs:
       - run: npm test
       - run: npm run build
       - run: npx cap sync ios
+      # Signed only when uploading. Signing here would make a new development certificate on each run, and Apple allows one per machine name.
       - name: Archive
         run: |
           xcodebuild archive -project ios/App/App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/App.xcarchive" \
-            -allowProvisioningUpdates -authenticationKeyPath "$RUNNER_TEMP/key.p8" -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER" \
-            DEVELOPMENT_TEAM="$TEAM" CODE_SIGN_IDENTITY="Apple Development" CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER" -quiet
+            DEVELOPMENT_TEAM="$TEAM" CODE_SIGNING_ALLOWED=NO CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER" -quiet
       - name: Upload
         run: |
           cat > "$RUNNER_TEMP/export.plist" <<P
