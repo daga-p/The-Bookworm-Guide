@@ -22,18 +22,20 @@ final class Tests: XCTestCase {
     /// A new reader gets from the welcome screen to their first suggestions
     func testOnboarding() {
         app.launch()
-        shot("1 welcome"); tap("Get started"); shot("2 goal"); tap("Find my next")
-        tap("Fantasy"); tap("Romantasy"); tap("Romance"); shot("3 genres"); tap("Continue")
-        tap("Skip"); sleep(2); shot("4 top 100"); tap("I haven")
-        text("Your first match"); sleep(4); shot("5 first match"); tap("Continue without")
-        text("nudge you then", wait: 10); shot("6 reminders")
+        shot("1 welcome"); tap("Get started")
+        tap("Fantasy"); tap("Romantasy"); tap("Romance"); shot("2 genres"); tap("Continue")
+        tap("Skip"); sleep(2); shot("3 top 100"); tap("I haven")
+        text("nudge you then"); shot("4 reminders"); tap("Skip")
+        text("Your first match"); sleep(4); shot("5 first match")
+        tap("Search any book"); sleep(3); shot("6 search"); tap("Already read"); tap("Done")
+        text("Your first match")
     }
 
     /// Runs on an app whose saved copy was put in place beforehand, with a reminder due in a few minutes
     func testReminderArrives() {
         app.launch()
         text("Next read"); sleep(4); shot("1 home from saved copy")
-        tap("Library"); tap("Settings"); shot("2 settings"); tap("Reading reminders")
+        tap("Settings"); shot("2 settings"); tap("Reading reminders")
         let allow = phone.alerts.buttons["Allow"]
         XCTAssertTrue(allow.waitForExistence(timeout: 20), "iPhone never asked about notifications"); shot("3 permission"); allow.tap()
         sleep(3); shot("4 reminders on")

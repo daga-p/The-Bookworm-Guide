@@ -113,6 +113,21 @@ export const turnDown = (s: State, b: Book, why: OffReason, day = today()): Stat
   },
 });
 
+/** Not for me, with no reason given yet */
+export const refuse = (s: State, b: Book): State => ({ ...s, off: [...without(s.off, b.id), b.id], want: without(s.want, b.id) });
+/** Suggest it again: drops the no and whatever was ruled out because of it */
+export const allow = (s: State, b: Book): State => {
+  const why = s.turned[b.id]?.why, turned = { ...s.turned }; delete turned[b.id];
+  return { ...s, off: without(s.off, b.id), turned, avoid: {
+    authors: why === 'author' ? without(s.avoid.authors, b.a) : s.avoid.authors, genres: why === 'genre' ? s.avoid.genres.filter((g) => g !== b.g[0]) : s.avoid.genres,
+    maxPages: why === 'long' && s.avoid.maxPages === b.p ? 0 : s.avoid.maxPages,
+  } };
+};
+/** Put the book down without finishing it. Its page is kept. */
+export const stopReading = (s: State): State => ({ ...s, current: '' });
+/** Undo: every shelf as it was. Pages read since then stay. */
+export const putBack = (s: State, b: State): State => ({ ...s, read: b.read, want: b.want, off: b.off, turned: b.turned, avoid: b.avoid, current: b.current, progress: { ...b.progress, ...s.progress } });
+
 /** "Just not now" lasts two months. Every other no is for good. */
 export const isOff = (s: State, id: string, now = Date.now()) => s.off.includes(id) && !(s.turned[id]?.why === 'later' && now - Date.parse(s.turned[id].on) > 60 * 864e5);
 

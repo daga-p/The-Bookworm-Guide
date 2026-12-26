@@ -1,23 +1,34 @@
 import { createContext, useContext } from 'react';
-import type { Book } from '../lib/types';
+import type { Book, GenreId, State } from '../lib/types';
 import type { ListName } from './screens/Discover';
-import type { GenreId } from '../lib/types';
 
 export type Route =
-  | { name: 'welcome' | 'goal' | 'genres' | 'authors' | 'hundred' | 'loved' | 'match' | 'first' | 'home' | 'tops' | 'reading' | 'library' | 'choose' | 'settings' }
-  | { name: 'rhythm' | 'tastes'; editing?: boolean } | { name: 'toplist'; genre: GenreId } | { name: 'charts'; list: ListName } | { name: 'finish'; id: string } | { name: 'book'; id: string; /** A search result that isn't on any shelf yet */ book?: Book } | { name: 'add'; q?: string; /** Looking for the book in hand, so results offer to start it */ now?: boolean };
-export type SheetState = { kind: 'shop' | 'off' | 'add'; book: Book } | { kind: 'rate'; book: Book; /** Set when the book is already marked as read */ undo?: () => void } | { kind: 'manual' } | { kind: 'pages' } | null;
+  | { name: 'welcome' | 'genres' | 'authors' | 'hundred' | 'loved' | 'rhythm' }
+  | { name: 'home'; /** Straight after setup */ first?: boolean } | { name: 'tops' | 'reading' | 'library' }
+  | { name: 'choose' | 'settings' | 'tastes' | 'times' } | { name: 'toplist'; genre: GenreId } | { name: 'charts'; list: ListName }
+  | { name: 'book'; id: string; /** A search result that isn't on any shelf yet */ book?: Book } | { name: 'finish'; id: string; /** How things were, for "Not finished yet" */ before: State }
+  | { name: 'add'; q?: string; /** Looking for the book in hand, so results offer to start it */ now?: boolean } | { name: 'manual'; t?: string; now?: boolean };
+export const SETUP: Route['name'][] = ['genres', 'authors', 'hundred', 'loved', 'rhythm'];
+
+export type SheetState = { kind: 'shop'; book: Book } | null;
+/** The one message bar. It says what just happened and offers the way back. */
+export interface Message { text: string; ask?: 'rate' | 'why'; book?: Book; act?: { name: string; run: () => void }; undo?: () => void }
 
 export interface Nav {
   route: Route;
   /** The screen that Back returns to */
   from?: Route;
+  /** Whether the reader is still setting the app up */
+  setup: boolean;
   go: (r: Route) => void;
   /** Start again from this screen, with nothing behind it */
   reset: (r: Route) => void;
   back: () => void;
   open: (b: Book) => void;
+  /** The Want to read shelf in the library */
+  list: () => void;
   sheet: (s: SheetState) => void;
+  tell: (m: Message | null) => void;
   say: (text: string) => void;
 }
 export const NavContext = createContext<Nav | null>(null);

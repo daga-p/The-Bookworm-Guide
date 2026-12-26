@@ -7,7 +7,7 @@ import { readFeed, refreshFeed } from '../src/lib/feed';
 import { choose, follow, judge, likeness, ranked, tasteOf, unreadTop, varied } from '../src/lib/recommend';
 import { messages, plan, reminderBook } from '../src/lib/reminders';
 import { COUNTRIES, shopLink } from '../src/lib/shops';
-import { finishCurrent, fresh, isOff, logDay, rateBook, revive, setPage, setTotal, startBook, turnDown, wantBook, week } from '../src/lib/store';
+import { allow, finishCurrent, fresh, isOff, putBack, refuse, logDay, rateBook, revive, setPage, setTotal, startBook, turnDown, wantBook, week } from '../src/lib/store';
 import type { State } from '../src/lib/types';
 
 const book = (t: string, a: string) => findSame(t, a)!;
@@ -107,6 +107,19 @@ describe('learning', () => {
   it('stays quick with a long shelf', () => {
     let s = reader(); BOOKS.slice(0, 500).forEach((b) => { s = rateBook(s, b, 'liked'); });
     ranked(s); const t = performance.now(); ranked({ ...s }); expect(performance.now() - t).toBeLessThan(500);
+  });
+});
+
+describe('undo', () => {
+  it('puts every shelf back, with pages read since then kept', () => {
+    const was = setPage(startBook(wantBook(reader(), piranesi), circe), 40), then = setPage(rateBook(startBook(was, piranesi), circe, 'loved'), 12), s = putBack(then, was);
+    expect(s).toMatchObject({ current: circe.id, want: was.want, read: {} }); expect(s.progress[circe.id].page).toBe(40);
+  });
+  it('"Suggest it again" also drops what was ruled out with the book', () => {
+    for (const why of ['author', 'genre', 'long', 'later'] as const) {
+      const off = turnDown(refuse(reader(), circe), circe, why), s = allow(off, circe);
+      expect(isOff(off, circe.id)).toBe(true); expect(isOff(s, circe.id)).toBe(false); expect(s.avoid).toEqual(reader().avoid); expect(s.turned).toEqual({});
+    }
   });
 });
 

@@ -6,30 +6,11 @@ import { backupName, fromBackup, fromGoodreads, reset, toBackup } from '../../li
 import { searchOpenLibrary } from '../../lib/online';
 import { DAYS, askPermission, canRemind, clock, syncReminders } from '../../lib/reminders';
 import { COUNTRIES, isCountry, shopFor, shopLink } from '../../lib/shops';
-import { bookOf, getState, patch, rateBook, setTotal, startBook, today, turnDown, unread, unwant, update, useStore, wantBook } from '../../lib/store';
-import type { Book, OffReason } from '../../lib/types';
-import { BookLine, Button, Cover, ICON, Icon, RATINGS, RateRow, Round, Score, Segments, Sheet, Worm, plural } from '../kit';
-import { useNav, type SheetState } from '../nav';
-import { SearchIcon } from './Discover';
-
-/** One search result: the book itself, and one tap to put it on a shelf or take it off again */
-function Result({ b, now, leave }: { b: Book; now?: boolean; leave: () => void }) {
-  const nav = useNav(), s = useStore(), read = !!s.read[b.id], want = s.want.includes(b.id), current = s.current === b.id;
-  const open = () => { leave(); nav.open(b); };
-  const markRead = () => update((st) => (read ? unread(st, b.id) : rateBook(st, b, '')));
-  return (
-    <li className="hit">
-      <button type="button" className="line" aria-label={`${b.t} by ${b.a}`} onClick={open}><Cover b={b} w={62} r={8} /><span className="who"><b>{b.t}</b><span>{b.a}</span><Score stars={b.r} /></span><Icon d={ICON.next} size={18} /></button>
-      <div className="two">
-        <button type="button" className="pill gl pickable" aria-pressed={read} aria-label={`Already read ${b.t}`} onClick={markRead}><Icon d={ICON.check} size={18} w={2.2} />Already read</button>
-        {current ? <span className="pill now"><Icon d={ICON.book} size={18} />Reading now</span>
-          : now ? <button type="button" className="pill gl" aria-label={`Start reading ${b.t}`} onClick={() => { update((st) => startBook(st, b)); nav.reset({ name: 'reading' }); }}><Icon d={ICON.book} size={18} />Reading it now</button>
-          : <button type="button" className="pill gl pickable" aria-pressed={want} aria-label={`Want to read ${b.t}`} onClick={() => update((st) => (want ? unwant(st, b.id) : wantBook(st, b)))}><Icon d={want ? ICON.check : ICON.plus} size={18} w={2.2} />{want ? 'On your list' : 'Want to read'}</button>}
-      </div>
-      {read && <div className="how" role="group" aria-label={`How was ${b.t}?`}>{RATINGS.map((x) => { const on = s.read[b.id].r === x.r; return <button type="button" key={x.name} aria-pressed={on} onClick={() => update((st) => rateBook(st, b, on ? '' : x.r))}><Icon d={x.d} size={18} fill={on} />{x.name}</button>; })}</div>}
-    </li>
-  );
-}
+import { getState, patch, today, update, useStore } from '../../lib/store';
+import type { Book } from '../../lib/types';
+import { BookLine, Button, ICON, Icon, Segments, Sheet, Worm, plural } from '../kit';
+import { useNav } from '../nav';
+import { BackTop, BookRow, useShelf } from '../shelf';
 
 /** The last wider search, so that coming back from a book shows the same results at once */
 interface Web { q: string; books: Book[]; state: 'busy' | 'ok' | 'off' }
@@ -63,11 +44,12 @@ export function Add({ q: start, now, onQ }: { q?: string; now?: boolean; onQ: (q
       </div>
       <div className="sc grow under" style={{ paddingBottom: 'calc(40px + var(--bot))' }}>
         <h1 className="s">{term ? (all.length ? 'Results' : busy ? 'Searching' : `No match for “${term}”`) : now ? 'What are you reading?' : 'Find a book'}</h1>
-        {!term && <p className="lead">{now ? 'Search for it, or pick one below.' : 'Mark it as read, or save it for later. These are books many readers know.'}</p>}
-        {!!all.length && <ul className="hits">{all.map((b) => <Result key={b.id} b={b} now={now} leave={() => onQ(q)} />)}</ul>}
+        {!term && <p className="lead">{now ? 'Search for it, or pick one below.' : 'Mark it as read, or save it for later.'}</p>}
+        {!term && <h2>Popular right now</h2>}
+        {!!all.length && <ul className="hits">{all.map((b) => <BookRow key={b.id} b={b} now={now} leave={() => onQ(q)} />)}</ul>}
         <p className="small" role="status">{busy ? 'Looking further afield…' : term && online?.state === 'off' && all.length ? 'These are from our own shelves. Wider search needs a connection.' : ''}</p>
         {!all.length && !busy && <div className="mid c"><Worm pose="sleep" w={190} /><p className="lead">{online?.state === 'off' ? 'Wider search isn’t reachable right now, but you can still add it yourself.' : 'Check the spelling, or add it yourself.'}</p></div>}
-        {term && !busy && <Button className={all.length ? 'gl' : ''} onClick={() => nav.sheet({ kind: 'manual' })}>{all.length ? 'Not here? Add it by hand' : 'Add it by hand'}</Button>}
+        {term && !busy && <Button className={all.length ? 'gl' : ''} onClick={() => { onQ(q); nav.go({ name: 'manual', t: q.trim(), now }); }}>{all.length ? 'Not here? Add it by hand' : 'Add it by hand'}</Button>}
       </div>
     </>
   );
@@ -76,6 +58,12 @@ export function Add({ q: start, now, onQ }: { q?: string; now?: boolean; onQ: (q
 function pickFile(e: ChangeEvent<HTMLInputElement>, done: (text: string) => void, fail: () => void) {
   const f = e.target.files?.[0]; e.target.value = '';
   if (f) f.text().then(done, fail);
+}
+
+/** Reads the file Goodreads gives its members. Sits inside a label. */
+export function Goodreads() {
+  const nav = useNav(), bad = () => nav.say('That file couldn’t be read');
+  return <input className="sr" type="file" accept=".csv,text/csv" onChange={(e) => pickFile(e, (t) => { const x = fromGoodreads(getState(), t); if (!x) return bad(); update(() => x.state); nav.say(`Added ${plural(x.read, 'finished book')} and ${x.want} to read`); }, bad)} />;
 }
 
 async function shareFile(path: string, data: string) {
@@ -103,13 +91,14 @@ export function Settings() {
   };
   return (
     <>
-      <div className="sc" style={{ paddingBottom: 40 }}>
-        <div className="head"><Round d={ICON.back} label="Back" onClick={nav.back} /><h1>Settings</h1><SearchIcon /></div>
+      <BackTop />
+      <div className="sc under">
+        <h1>Settings</h1>
         <Segments label="Look" value={s.theme} onPick={(theme) => patch({ theme })} items={[{ id: 'dark', name: 'Dark' }, { id: 'light', name: 'Light' }]} />
         <div className="stack"><h2>Your tastes</h2><div className="set gl"><div><div><b>Genres and authors</b><span>{plural(s.genres.length, 'genre')}, {plural(s.authors.length, 'author')}</span></div><button type="button" className="do" onClick={() => nav.go({ name: 'tastes' })}>Change</button></div></div></div>
         <div className="stack"><h2>Reminders</h2><div className="set gl">
           <div><div><b>Reading reminders</b><span>{r.days.length ? [...r.days].sort((a, b) => a - b).map((d) => DAYS[d].slice(0, 3)).join(', ') + ' at ' + clock(r.time) : 'No days chosen'}{!canRemind() && '. They arrive once the app is installed from an app store.'}</span></div><button type="button" className="switch" role="switch" aria-checked={r.on} aria-label="Reading reminders" onClick={() => void toggle()} /></div>
-          <div><div><b>Days and time</b><span>Three a week, unless you pick more</span></div><button type="button" className="do" onClick={() => nav.go({ name: 'rhythm', editing: true })}>Change</button></div>
+          <div><div><b>Days and time</b><span>Three a week, unless you pick more</span></div><button type="button" className="do" onClick={() => nav.go({ name: 'times' })}>Change</button></div>
         </div></div>
         <div className="stack"><h2>Bookshop</h2><div className="set gl">
           <label><div><b>Country</b><span>Sets your shops and lists</span></div><select value={s.country} onChange={(e) => isCountry(e.target.value) && patch({ country: e.target.value, shop: '' })}>{Object.entries(COUNTRIES).map(([k, x]) => <option key={k} value={k}>{x.name}</option>)}</select></label>
@@ -119,7 +108,7 @@ export function Settings() {
           <div><div><b>Kept on this phone</b><span>There’s no account to sign in to</span></div></div>
           <div><div><b>Save a copy</b><span>For moving to a new phone</span></div><button type="button" className="do" onClick={() => void save()}>Save</button></div>
           <div><div><b>Open a saved copy</b><span>Replaces what’s here now</span></div><label className="do">Choose<input className="sr" type="file" accept=".json,application/json" onChange={(e) => pickFile(e, (t) => { const x = fromBackup(t); x ? setFound(x) : bad(); }, bad)} /></label></div>
-          <div><div><b>Bring in Goodreads</b><span>Use the file they give you under My Books, Import and export</span></div><label className="do">Choose<input className="sr" type="file" accept=".csv,text/csv" onChange={(e) => pickFile(e, (t) => { const x = fromGoodreads(getState(), t); if (!x) return bad(); update(() => x.state); nav.say(`Added ${plural(x.read, 'finished book')} and ${x.want} to read`); }, bad)} /></label></div>
+          <div><div><b>Bring in Goodreads</b><span>Use the file they give you under My Books, Import and export</span></div><label className="do">Choose<Goodreads /></label></div>
           <div><div><b>Start again</b><span>Clears everything in the app</span></div><button type="button" className="do" onClick={() => setWipe(true)}>Clear</button></div>
         </div></div>
         <div className="stack c" style={{ padding: '14px 0', textAlign: 'center' }}><img src="./icon-192.png" width={64} height={64} alt="" style={{ borderRadius: 15 }} /><b>The Bookworm Guide</b><p className="small">Book details and covers from Open Library. Links to shops may earn us a commission.</p></div>
@@ -131,31 +120,7 @@ export function Settings() {
   );
 }
 
-const OFFS: { why: OffReason; name: string; say: string }[] = [{ why: 'long', name: 'Too long', say: 'Got it. Shorter ones first' }, { why: 'genre', name: 'Not my genre', say: 'Got it. Fewer like that' }, { why: 'author', name: 'Not this author', say: 'Got it. No more from them' }, { why: 'later', name: 'Just not now', say: 'We’ll hold that one back' }];
-
-export function Sheets({ sheet, close }: { sheet: NonNullable<SheetState>; close: () => void }) {
-  const nav = useNav(), s = useStore();
-  if (sheet.kind === 'manual') return <Manual close={close} />;
-  if (sheet.kind === 'pages') return <Pages close={close} />;
-  const b = sheet.book;
-  const onBook = nav.route.name === 'book';
-  if (sheet.kind === 'shop') return <Shop b={b} close={close} />;
-  if (sheet.kind === 'off') return (
-    <Sheet title="What put you off?" onClose={close}><p className="lead">Your answer changes what we suggest.</p><div className="stack">
-      {OFFS.filter((o) => (o.why !== 'long' || b.p > 0)).map((o) => <button type="button" className="opt" key={o.why} onClick={() => { update((st) => turnDown(st, b, o.why)); close(); if (onBook) nav.back(); nav.say(o.say); }}>{o.name}</button>)}
-      <button type="button" className="opt" onClick={() => nav.sheet({ kind: 'rate', book: b })}>I’ve already read it</button></div></Sheet>
-  );
-  if (sheet.kind === 'rate') return <Sheet title={sheet.undo ? 'Marked as read. How was it?' : 'How was it?'} onClose={close}><BookLine b={b} /><RateRow value={s.read[b.id]?.r || undefined} onPick={(r) => { update((st) => rateBook(st, b, r)); close(); nav.say('Saved to Finished'); }} />{sheet.undo ? <div className="two"><Button className="plain" onClick={() => { sheet.undo!(); close(); }}>Undo</Button><Button className="gl" onClick={close}>Skip rating</Button></div> : <Button className="plain" onClick={() => { update((st) => rateBook(st, b, '')); close(); nav.say('Saved to Finished'); }}>Save without a rating</Button>}</Sheet>;
-  const setup = !s.onboarded;
-  return (
-    <Sheet title="Where does it go?" onClose={close}><BookLine b={b} /><div className="stack">
-      <button type="button" className="opt" onClick={() => { update((st) => wantBook(st, b)); close(); nav.say('Saved to your list'); }}><Icon d={ICON.plus} />Want to read</button>
-      <button type="button" className="opt" onClick={() => { update((st) => startBook(st, b)); close(); setup ? nav.say('Marked as reading now') : nav.reset({ name: 'reading' }); }}><Icon d={ICON.book} />Reading it now</button>
-      <button type="button" className="opt" onClick={() => nav.sheet({ kind: 'rate', book: b })}><Icon d={ICON.check} />Finished it</button></div></Sheet>
-  );
-}
-
-function Shop({ b, close }: { b: Book; close: () => void }) {
+export function Shop({ b, close }: { b: Book; close: () => void }) {
   const s = useStore(), shops = COUNTRIES[s.country].shops, [name, setName] = useState(shopFor(s.country, s.shop).name), shop = shopFor(s.country, name);
   return (
     <Sheet title="Get the book" onClose={close}><BookLine b={b} />
@@ -166,22 +131,23 @@ function Shop({ b, close }: { b: Book; close: () => void }) {
   );
 }
 
-function Manual({ close }: { close: () => void }) {
-  const nav = useNav(), [t, setT] = useState(''), [a, setA] = useState(''), [p, setP] = useState('');
-  const ok = t.trim() && a.trim();
-  const add = () => { if (!ok) return; nav.sheet({ kind: 'add', book: findSame(t.trim(), a.trim()) ?? { id: 'own-' + Date.now().toString(36), t: t.trim(), a: a.trim(), y: 0, c: 0, p: Math.max(0, Math.min(20000, Math.round(+p) || 0)), g: [], th: [] } }); };
+/** A book that search can't find. Either button saves it and goes back to the results. */
+export function Manual({ t: start = '', now }: { t?: string; now?: boolean }) {
+  const nav = useNav(), [t, setT] = useState(start), [a, setA] = useState(''), [p, setP] = useState(''), ok = !!t.trim() && !!a.trim();
+  const id = useMemo(() => 'own-' + Date.now().toString(36), []);
+  const b: Book = findSame(t.trim(), a.trim()) ?? { id, t: t.trim(), a: a.trim(), y: 0, c: 0, p: Math.max(0, Math.min(20000, Math.round(+p) || 0)), g: [], th: [] };
+  const shelf = useShelf(b);
   return (
-    <Sheet title="Add it by hand" onClose={close}><form className="stack" style={{ gap: 14 }} onSubmit={(e) => { e.preventDefault(); add(); }}>
-      <label className="field">Title<input value={t} onChange={(e) => setT(e.target.value)} /></label><label className="field">Author<input value={a} onChange={(e) => setA(e.target.value)} /></label><label className="field">Pages, if you know<input inputMode="numeric" value={p} onChange={(e) => setP(e.target.value.replace(/\D/g, ''))} /></label>
-      <button type="submit" className="btn" disabled={!ok}>Next</button></form></Sheet>
-  );
-}
-
-function Pages({ close }: { close: () => void }) {
-  const s = useStore(), b = bookOf(s, s.current), now = s.progress[s.current], [n, setN] = useState(String(now?.total ?? '')), box = useRef<HTMLInputElement>(null);
-  if (!b) return null;
-  return (
-    <Sheet title="How long is your copy?" onClose={close}><p className="lead">Editions differ. Set the last page of yours and the worm keeps time with it.</p>
-      <form className="stack" style={{ gap: 14 }} onSubmit={(e) => { e.preventDefault(); if (+n >= 1) { update((st) => setTotal(st, +n)); close(); } }}><label className="field">Pages<input ref={box} inputMode="numeric" value={n} onChange={(e) => setN(e.target.value.replace(/\D/g, '').slice(0, 5))} /></label><button type="submit" className="btn" disabled={!(+n >= 1)}>Save</button></form></Sheet>
+    <>
+      <BackTop />
+      <div className="sc under"><h1 className="s">Add it by hand</h1>
+        <label className="field">Title<input value={t} onChange={(e) => setT(e.target.value)} /></label><label className="field">Author<input value={a} onChange={(e) => setA(e.target.value)} /></label><label className="field">Pages, if you know<input inputMode="numeric" value={p} onChange={(e) => setP(e.target.value.replace(/\D/g, ''))} /></label>
+        {!ok && <p className="small">Add a title and an author to save it.</p>}
+        <div className="two">
+          <Button className="gl" disabled={!ok} onClick={() => { nav.back(); if (!shelf.read) shelf.toRead(); }}><Icon d={ICON.check} size={20} w={2.2} />Already read</Button>
+          {now ? <Button disabled={!ok} onClick={() => shelf.start('open')}><Icon d={ICON.book} size={20} />Reading now</Button> : <Button disabled={!ok} onClick={() => { nav.back(); if (!shelf.want) shelf.toWant(); }}><Icon d={ICON.plus} size={20} w={2.2} />Want to read</Button>}
+        </div>
+      </div>
+    </>
   );
 }
