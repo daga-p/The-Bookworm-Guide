@@ -41,7 +41,7 @@ final class Tests: XCTestCase {
         XCTExpectFailure("The home screen was slow to answer", options: slow) { _ = phone.buttons["Allow"].exists }
         continueAfterFailure = false
         app.launch()
-        text("Next read", wait: 120); sleep(4); shot("1 home from saved copy")
+        text("The Bookworm Guide", wait: 120); sleep(4); shot("1 home from saved copy")
         tap("Settings"); shot("2 settings"); tap("Reading reminders")
         sleep(3); shot("3 permission")
         let allow = phone.buttons["Allow"]
@@ -52,6 +52,6 @@ final class Tests: XCTestCase {
         let came = note.waitForExistence(timeout: 600); shot("5 reminder")
         XCTAssertTrue(came, "The reminder did not arrive")
         note.tap()
-        XCTAssertTrue(app.wait(for: .runningForeground, timeout: 20)); sleep(2); shot("6 opened from reminder")
+        XCTAssertTrue(app.wait(for: .runningForeground, timeout: 20)); text("Circe"); shot("6 book opened from reminder")
     }
 }
