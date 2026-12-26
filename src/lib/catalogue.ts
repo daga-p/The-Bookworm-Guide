@@ -6,10 +6,11 @@ import type { Book, GenreId } from './types';
 const data = raw as unknown as { books: Book[]; ranks: Record<GenreId, string[]>; wall: string[][]; authors: { name: string; g: GenreId[]; b: string }[] };
 
 export const GENRES: { id: GenreId; name: string }[] = [
+  { id: 'selfhelp', name: 'Self-help & personal growth' },
   { id: 'fantasy', name: 'Fantasy' }, { id: 'romantasy', name: 'Romantasy' }, { id: 'romance', name: 'Romance' }, { id: 'smut', name: 'Smut' },
   { id: 'crime', name: 'Crime and thrillers' }, { id: 'ya', name: 'Young adult' }, { id: 'literary', name: 'Literary fiction' }, { id: 'sf', name: 'Science fiction' },
   { id: 'historical', name: 'Historical fiction' }, { id: 'horror', name: 'Horror' }, { id: 'funny', name: 'Humour & satire' }, { id: 'manga', name: 'Manga & graphic novels' },
-  { id: 'classics', name: 'Classics' }, { id: 'memoir', name: 'Memoir & biography' }, { id: 'selfhelp', name: 'Self-help & personal growth' }, { id: 'history', name: 'History' },
+  { id: 'classics', name: 'Classics' }, { id: 'memoir', name: 'Memoir & biography' }, { id: 'history', name: 'History' },
   { id: 'nature', name: 'Nature and science' },
 ];
 export const genreName = (id: GenreId) => GENRES.find((g) => g.id === id)!.name;

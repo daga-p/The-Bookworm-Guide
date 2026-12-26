@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { GENRES, TOP, catalogueBook, genreName } from '../../lib/catalogue';
-import { ENOUGH, average, count, useAbout } from '../../lib/about';
+import { average, count, useAbout } from '../../lib/about';
 import { follow, judge, moodOf } from '../../lib/recommend';
 import { bookOf, finishCurrent, getState, logDay, putBack, setPage, setTotal, update, useStore, week } from '../../lib/store';
 import type { Book, GenreId, Rating as Rate, State } from '../../lib/types';
@@ -53,12 +53,12 @@ function Rating({ stars, busy }: { stars: number[]; busy: boolean }) {
   return (
     <section className="stack">
       <h2>Rating</h2>
-      {n >= ENOUGH ? (
-        <div className="card gl rated" role="img" aria-label={`Rated ${avg.toFixed(1)} out of 5 by ${n} readers`}>
-          <div><strong>{avg.toFixed(1)}</strong><Stars of={avg} /><span>{n.toLocaleString('en-GB')} readers<br />on Open Library</span></div>
+      {n ? (
+        <div className="card gl rated" role="img" aria-label={`Rated ${avg.toFixed(1)} out of 5 by ${n} ${n === 1 ? 'reader' : 'readers'}`}>
+          <div><strong>{avg.toFixed(1)}</strong><Stars of={avg} /><span>{n.toLocaleString('en-GB')} {n === 1 ? 'reader' : 'readers'}<br />on Open Library</span></div>
           <div className="spread">{[5, 4, 3, 2, 1].map((k) => <span key={k}>{k}<i><i style={{ width: `${stars[k - 1] / top * 100}%` }} /></i></span>)}</div>
         </div>
-      ) : !busy && <p className="small">Not enough readers have rated this one yet.</p>}
+      ) : !busy && <p className="small">Nobody has rated this one on Open Library yet.</p>}
     </section>
   );
 }
@@ -71,14 +71,14 @@ export function BookPage({ id, found }: { id: string; found?: Book }) {
 }
 
 function BookView({ id, b, p }: { id: string; b: Book; p: Pick }) {
-  const nav = useNav(), about = useAbout(b), x = useShelf(b), isOwn = id.startsWith('own-'), online = !isOwn && !b.g.length;
-  const facts = [b.p ? [String(b.p), 'pages'] : null, b.p ? [hours(b.p).replace(/^about/, 'About').replace(/^under/, 'Under'), 'to read'] : null, b.tone ? [moodOf(b), 'mood'] : b.y ? [b.y < 0 ? `${-b.y} BCE` : String(b.y), 'published'] : null].filter(Boolean) as string[][];
+  const nav = useNav(), about = useAbout(b), x = useShelf(b), isOwn = id.startsWith('own-'), online = !isOwn && !catalogueBook(id);
+  const facts = [b.p ? [String(b.p), 'pages'] : null, b.p ? [hours(b.p).replace(/^about/, 'About').replace(/^under/, 'Under'), 'to read'] : null, b.tone ? [moodOf(b), 'mood'] : null].filter(Boolean) as string[][];
   const shelves = [{ name: 'Want to read', on: x.want, tap: () => x.toWant() }, { name: 'Reading now', on: x.current, tap: () => x.start() }, { name: 'Already read', on: x.read, tap: () => x.toRead(true) }];
   return (
     <>
       <BackTop />
       <div className="sc under">
-        <div className="stack c pick" style={{ gap: 6 }}><Cover b={b} w={188} r={14} className="big" style={{ marginBottom: 14 }} /><h1 className="s">{b.t}</h1><span>{b.a}</span><Score stars={about.stars} /></div>
+        <div className="stack c pick" style={{ gap: 6 }}><Cover b={b} w={188} r={14} className="big" style={{ marginBottom: 14 }} /><h1 className="s">{b.t}</h1>{isOwn ? <span>{b.a}</span> : <button type="button" className="link" style={{ margin: '-8px 0' }} aria-label={`All books by ${b.a}`} onClick={() => nav.go({ name: 'author', author: b.a })}>{b.a}</button>}<Score b={b} stars={about.stars} /></div>
         <div className="stack" style={{ gap: 12 }}>
           <div className="seg gl" role="group" aria-label="Your shelf">{shelves.map((k) => <button type="button" key={k.name} aria-pressed={k.on} onClick={k.tap}>{k.name}</button>)}</div>
           {x.read && <HowWas b={b} />}
@@ -116,7 +116,7 @@ export function Reading() {
     <><TabTop />
     <div className="sc under">
       <h1>Reading</h1>
-      <button type="button" onClick={() => nav.open(b)} style={{ display: 'flex', gap: 18, alignItems: 'flex-end', textAlign: 'left' }}><Cover b={b} w={124} r={12} className="big" /><span className="stack" style={{ flex: 1, minWidth: 0, gap: 5, paddingBottom: 6 }}><span style={{ fontSize: 26, fontWeight: 600, letterSpacing: '-.03em', lineHeight: 1.06 }}>{b.t}</span><span style={{ color: 'var(--t2)' }}>{b.a}</span></span></button>
+      <button type="button" onClick={() => nav.open(b)} style={{ display: 'flex', gap: 18, alignItems: 'flex-end', textAlign: 'left' }}><Cover b={b} w={124} r={12} className="big" /><span className="stack" style={{ flex: 1, minWidth: 0, gap: 5, paddingBottom: 6 }}><span style={{ fontSize: 26, fontWeight: 600, letterSpacing: '-.03em', lineHeight: 1.06 }}>{b.t}</span><span style={{ color: 'var(--t2)' }}>{b.a}</span><Score b={b} /></span></button>
       <div className="stack" style={{ gap: 12 }}>
         <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between' }}>
           <span className="page" style={page > 999 ? { fontSize: 80 } : undefined}>{page}</span>
@@ -153,7 +153,7 @@ export function Finish({ id, before }: { id: string; before: State }) {
       <div className="sc under" style={{ paddingBottom: 130, gap: 24 }}>
         <div className="stack c" style={{ gap: 20, textAlign: 'center' }}><Cover b={b} w={150} r={14} className="big" style={{ animation: 'up .6s cubic-bezier(.2,.8,.2,1)' }} /><div className="sway" style={{ margin: '-112px 0 0 180px', position: 'relative' }}><Worm pose="happy" w={116} /></div><h1>You finished {b.t}</h1></div>
         <HowWas b={b} />
-        {!!next.length && <div className="stack" style={{ gap: 14 }}><h2>Three to follow it</h2><div className="three">{next.map((p) => <button type="button" key={p.book.id} aria-label={`${p.book.t}. ${p.why}`} onClick={() => nav.open(p.book)}><Cover b={p.book} style={{ width: '100%' }} /></button>)}</div></div>}
+        {!!next.length && <div className="stack" style={{ gap: 14 }}><h2>Three to follow it</h2><div className="three">{next.map((p) => <button type="button" key={p.book.id} aria-label={`${p.book.t}. ${p.why}`} onClick={() => nav.open(p.book)}><Cover b={p.book} style={{ width: '100%' }} /><Score b={p.book} small /></button>)}</div></div>}
         <Button className="plain" onClick={() => void share()}><Icon d={ICON.share} size={20} />Share</Button>
       </div>
       <Foot><Button onClick={() => nav.reset({ name: 'next' })}>Find my next book</Button></Foot>
@@ -172,8 +172,8 @@ export function Library({ tab, onTab }: { tab: Tab; onTab: (t: Tab) => void }) {
       <Segments<Tab> label="Shelf" value={tab} onPick={onTab} items={[{ id: 'want', name: `Want to read  ${s.want.length}` }, { id: 'done', name: `Already read  ${done.length}` }]} />
       {tab === 'want' && !!s.want.length && <>
         <button type="button" className="gl" onClick={() => nav.go({ name: 'choose' })} style={{ minHeight: 60, padding: '0 20px', borderRadius: 30, display: 'flex', alignItems: 'center', gap: 14, fontWeight: 600, fontSize: 17, textAlign: 'left' }}><Icon d={ICON.shuffle} />Can’t decide? Pick for me</button>
-        <div className="three">{s.want.map((id) => { const b = bookOf(s, id)!; return <button type="button" key={id} className="stack" style={{ textAlign: 'left' }} aria-label={`${b.t} by ${b.a}`} onClick={() => nav.open(b)}><Cover b={b} style={{ width: '100%' }} /><span className="small">{b.p ? plural(b.p, 'page') : b.a}</span></button>; })}</div></>}
-      {tab === 'done' && !!done.length && <div className="three">{done.map(({ b, e }) => <button type="button" key={b.id} className="stack" style={{ textAlign: 'left' }} aria-label={`${b.t} by ${b.a}, ${rateName(e.r)}`} onClick={() => nav.open(b)}><Cover b={b} style={{ width: '100%' }} /><span className="small" style={{ display: 'flex', alignItems: 'center', gap: 6 }}><Icon size={16} w={2} d={RATINGS.find((x) => x.r === e.r)?.d ?? ICON.check} />{rateName(e.r)}</span></button>)}</div>}
+        <div className="three">{s.want.map((id) => { const b = bookOf(s, id)!; return <button type="button" key={id} className="stack" style={{ textAlign: 'left' }} aria-label={`${b.t} by ${b.a}`} onClick={() => nav.open(b)}><Cover b={b} style={{ width: '100%' }} /><Score b={b} small /><span className="small">{b.p ? plural(b.p, 'page') : b.a}</span></button>; })}</div></>}
+      {tab === 'done' && !!done.length && <div className="three">{done.map(({ b, e }) => <button type="button" key={b.id} className="stack" style={{ textAlign: 'left' }} aria-label={`${b.t} by ${b.a}, ${rateName(e.r)}`} onClick={() => nav.open(b)}><Cover b={b} style={{ width: '100%' }} /><Score b={b} small /><span className="small" style={{ display: 'flex', alignItems: 'center', gap: 6 }}><Icon size={16} w={2} d={RATINGS.find((x) => x.r === e.r)?.d ?? ICON.check} />{rateName(e.r)}</span></button>)}</div>}
       {(tab === 'want' ? !s.want.length : !done.length) && <div className="mid"><div style={{ marginBottom: 10 }}><Worm pose="sleep" w={190} /></div><h1 className="s">{tab === 'want' ? 'Your list is empty' : 'No books here yet'}</h1><p className="lead" style={{ marginBottom: 10 }}>{tab === 'want' ? 'Save a match and it waits for you here.' : 'Add the ones you’ve read and your matches get better.'}</p><Button onClick={() => (tab === 'want' ? nav.reset({ name: 'next' }) : nav.go({ name: 'add' }))}>{tab === 'want' ? 'See my matches' : 'Find books I’ve read'}</Button></div>}
     </div></>
   );

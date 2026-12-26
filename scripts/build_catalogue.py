@@ -84,7 +84,7 @@ def main():
 
     def outside(title, author, genres):
         if key(title, author) in by_key: return books[by_key[key(title, author)]]
-        d = extra.get(title) or {}
+        d = extra.get(title + '|' + author) or extra.get(title) or {}
         return put(d.get('key', '').split('/')[-1] or slug(title, author), title, author, d.get('first_publish_year') or 0, d.get('cover_i') or 0, d.get('number_of_pages_median'), genres, d.get('subject'))
 
     ids = {}
@@ -97,8 +97,11 @@ def main():
 
     row = lambda r: {'id': outside(r[0], r[1], r[2].split())['id'], 'why': r[3]}
     out = {'week': lists['week'], 'buzz': [row(r) for r in lists['buzz']],
-           'popular': [{'id': i, 'why': ''} for i in lists['popular'] if i in books],
-           'best': {k: {'source': v['source'], 'rows': [row(r) for r in v['rows']]} for k, v in lists['best'].items()}}
+           'best': {k: {'source': v['source'], 'top': v['top'], 'ranked': v['ranked'], 'rows': [row(r) for r in v['rows']]} for k, v in lists['best'].items()}}
+    # App versions up to build 3 show one "popular" list for every country, so they get the UK and US charts in turn
+    charts = [lists['best'][c]['rows'][:lists['best'][c]['top']] for c in ('uk', 'us')]
+    both = [row(r[:3] + [''])['id'] for pair in zip(*charts) for r in pair]
+    out['popular'] = [{'id': i, 'why': ''} for i in dict.fromkeys(both)][:20]
     for i, stars in json.load(open('data/ratings.json')).items():
         if i in books: books[i]['r'] = stars
     by_title = {b['t']: b for b in reversed(books.values())}; by_title.update({b['t'] + ' by ' + b['a']: b for b in books.values()})

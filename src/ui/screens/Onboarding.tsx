@@ -37,7 +37,6 @@ export function Welcome() {
         <h1>Your next read:<br />found!</h1>
         <p style={{ fontSize: 18, lineHeight: 1.4, marginBottom: 8, textWrap: 'balance' }}>Tell us a few books you loved. The Bookworm Guide finds the one after.</p>
         <Button onClick={() => nav.go({ name: 'genres' })}>Get started</Button>
-        <Button className="plain" onClick={() => { patch({ onboarded: true }); nav.reset({ name: 'home' }); }}>Look around first</Button>
         <p style={{ textAlign: 'center', fontSize: 15 }}>No account. Your books stay on this phone.</p>
       </div>
     </div>

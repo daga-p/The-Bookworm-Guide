@@ -1,33 +1,31 @@
 import { Directory, Encoding, Filesystem } from '@capacitor/filesystem';
 import { Share } from '@capacitor/share';
-import { useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react';
-import { BOOKS, bestRank, findSame, searchCatalogue } from '../../lib/catalogue';
+import { useDeferredValue, useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react';
+import { findSame } from '../../lib/catalogue';
 import { backupName, fromBackup, reset, toBackup } from '../../lib/backup';
 import { altTitles, bookByIsbn, isbn13, isbnCore, loadEditions } from '../../lib/editions';
-import { searchOpenLibrary } from '../../lib/online';
+import { openLibraryBy, searchOpenLibrary } from '../../lib/online';
 import { canRemind, syncReminders } from '../../lib/reminders';
 import { canScan, scan } from '../../lib/scan';
+import { authorsNamed, booksBy, join, loadShelves, searchShelves, shelvesReady } from '../../lib/shelves';
 import { COUNTRIES, isCountry, shopFor, shopLink } from '../../lib/shops';
 import { getState, patch, today, update, useStore } from '../../lib/store';
 import type { Book } from '../../lib/types';
 import { BookLine, Button, ICON, Icon, Segments, Sheet, Worm, plural } from '../kit';
+import { useStretch, useWeb } from '../long';
 import { useNav } from '../nav';
 import { BackTop, BookRow, useShelf } from '../shelf';
+import { rowsOf } from './Discover';
 import { RemindMe } from './Onboarding';
 
-/** The last wider search, so that coming back from a book shows the same results at once */
-interface Web { q: string; books: Book[]; state: 'busy' | 'ok' | 'off' }
-let lastWeb: Web = { q: '', books: [], state: 'ok' };
-
 export function Add({ q: start, now, onQ }: { q?: string; now?: boolean; onQ: (q: string) => void }) {
-  const nav = useNav(), s = useStore(), [q, type] = useState(start ?? ''), box = useRef<HTMLInputElement>(null);
+  const nav = useNav(), [q, type] = useState(start ?? ''), box = useRef<HTMLInputElement>(null);
   const setQ = (x: string) => { type(x); onQ(x); };
   // Ready to type, unless the reader is coming back to results
   useEffect(() => { if (start === undefined) box.current?.focus({ preventScroll: true }); }, []); // eslint-disable-line
-  const [web, setWeb] = useState(lastWeb);
-  // Titles in other languages arrive a moment after the screen does
-  const [known, setKnown] = useState(altTitles.size);
-  useEffect(() => { void loadEditions().then(() => setKnown(altTitles.size), () => {}); }, []);
+  // The long list and titles in other languages arrive a moment after the screen does
+  const [known, setKnown] = useState(altTitles.size), [ready, setReady] = useState(shelvesReady() ? 'yes' : '');
+  useEffect(() => { void loadEditions().then(() => setKnown(altTitles.size), () => {}); void loadShelves().then(() => setReady('yes'), () => setReady('no')); }, []);
   const term = q.trim(), core = isbnCore(term), isbn = core === undefined ? '' : isbn13(core);
   const camera = async () => {
     const r = await scan(); if (!r) return;
@@ -35,18 +33,17 @@ export function Add({ q: start, now, onQ }: { q?: string; now?: boolean; onQ: (q
     else if (isbnCore(r.code) === undefined) nav.say('That’s not a book’s number. Look for the barcode starting with 978.');
     else setQ(r.code);
   };
-  const here = useMemo(() => (isbn ? [bookByIsbn(isbn)].filter((b) => !!b) : term ? searchCatalogue(term, Object.values(s.own), 12, altTitles) : [...BOOKS].filter((b) => !b.g.includes('smut') && bestRank.has(b.id)).sort((a, b) => bestRank.get(a.id)!.rank - bestRank.get(b.id)!.rank).slice(0, 12)), [term, s.own, known]);
-  useEffect(() => {
-    if (term.length < 3 || (lastWeb.q === term && lastWeb.state === 'ok')) { if (term.length > 2) setWeb(lastWeb); return; }
-    const stop = new AbortController(), t = setTimeout(() => {
-      setWeb({ q: term, books: [], state: 'busy' });
-      searchOpenLibrary(term, stop.signal).then((books) => setWeb(lastWeb = { q: term, books, state: 'ok' }), () => { if (!stop.signal.aborted) setWeb({ q: term, books: [], state: 'off' }); });
-    }, 450);
-    return () => { clearTimeout(t); stop.abort(); };
-  }, [term]);
-  const online = web.q === term ? web : null;
-  const all = [...here, ...(term && online ? online.books : [])].filter((b, i, a) => a.findIndex((x) => x.id === b.id) === i);
-  const busy = term.length > 2 && (!online || online.state === 'busy');
+  // Looking through a long list takes a moment, so typing goes first
+  const asked = useDeferredValue(term);
+  const { books: here, as } = useMemo(() => {
+    if (isbn) return { books: [bookByIsbn(isbn)].filter((b) => !!b), as: undefined };
+    if (asked) return searchShelves(asked, Object.values(getState().own), altTitles);
+    return { books: rowsOf(getState(), 'popular').map((r) => r.book), as: undefined };
+  }, [asked, isbn, known, ready]);
+  const web = useWeb(term.length > 2 ? term : '', (page, signal) => searchOpenLibrary(term, page, signal), 450);
+  const all = useMemo(() => (term ? join(here, web.books) : here), [here, web.books, term]);
+  const people = useMemo(() => (asked && !isbn && !now ? authorsNamed(as ?? asked, here) : []), [asked, as, isbn, now, here]);
+  const list = useStretch(all.length, term, web.onEnd), busy = asked !== term || (!!term && !ready) || (term.length > 2 && web.state === 'busy');
   return (
     <>
       <div className="searchtop">
@@ -58,12 +55,41 @@ export function Add({ q: start, now, onQ }: { q?: string; now?: boolean; onQ: (q
         <h1 className="s">{term ? (all.length ? 'Results' : busy ? 'Searching' : isbn ? 'We don’t know this one' : `No match for “${term}”`) : now ? 'What are you reading?' : 'Find a book'}</h1>
         {!term && <p className="lead">{now ? 'Search for it, or pick one below.' : 'Mark it as read, or save it for later.'}</p>}
         {!term && !now && <button type="button" className="link" style={{ margin: '-8px 0' }} onClick={() => nav.go({ name: 'import' })}>Bring in books from another app</button>}
-        {!term && <h2>Popular right now</h2>}
-        {!!all.length && <ul className="hits">{all.map((b) => <BookRow key={b.id} b={b} now={now} leave={() => onQ(q)} />)}</ul>}
-        <p className="small" role="status">{busy ? 'Looking further afield…' : term && online?.state === 'off' && all.length ? 'These are from our own shelves. Wider search needs a connection.' : ''}</p>
-        {!all.length && !busy && <div className="mid c"><Worm pose="sleep" w={190} /><p className="lead">{online?.state === 'off' ? 'Wider search isn’t reachable right now, but you can still add it yourself.' : isbn ? 'Try its title, or add it yourself.' : 'Check the spelling, or add it yourself.'}</p></div>}
+        {!!term && !!all.length && <p className="small" role="status">{as ? `Showing matches for “${as}”.` : web.more && web.state !== 'off' ? `${all.length.toLocaleString('en-GB')} so far. Keep scrolling for more.` : plural(all.length, 'book')}</p>}
+        {people.map((x) => <button type="button" key={x.name} className="gl invite" onClick={() => { onQ(q); nav.go({ name: 'author', author: x.name }); }}><span><b>{x.name}</b>See all their books</span><Icon d={ICON.next} size={20} /></button>)}
+        {!term && <h2>Popular this week</h2>}
+        {!!all.length && <ul className="hits">{all.slice(0, list.n).map((b) => <BookRow key={b.id} b={b} now={now} leave={() => onQ(q)} />)}</ul>}
+        {list.end}
+        <p className="small" role="status">{!term ? '' : busy ? 'Looking further afield…' : web.state === 'off' && term.length > 2 && all.length ? 'These are the books stored in the app. Looking further needs a connection.' : ''}</p>
+        {!all.length && !busy && <div className="mid c"><Worm pose="sleep" w={190} /><p className="lead">{web.state === 'off' && term.length > 2 ? 'Wider search isn’t reachable right now, but you can still add it yourself.' : isbn ? 'Try its title, or add it yourself.' : 'Check the spelling, or add it yourself.'}</p></div>}
         {isbn && canScan() && <Button onClick={() => void camera()}><Icon d={ICON.scan} />Scan another</Button>}
         {term && !busy && <Button className={all.length ? 'gl' : ''} onClick={() => { onQ(q); nav.go({ name: 'manual', t: isbn ? '' : term, now }); }}>{all.length ? 'Not here? Add it by hand' : 'Add it by hand'}</Button>}
+      </div>
+    </>
+  );
+}
+
+type Order = 'read' | 'new' | 'az';
+/** Everything by one author */
+export function Author({ name }: { name: string }) {
+  const s = useStore(), [ready, setReady] = useState(shelvesReady()), [order, setOrder] = useState<Order>('read');
+  useEffect(() => { void loadShelves().then(() => setReady(true), () => setReady(true)); }, []);
+  const web = useWeb('by ' + name, (page, signal) => openLibraryBy(name, page, signal));
+  const all = useMemo(() => {
+    const books = join(booksBy(name, Object.values(getState().own)), web.books);
+    return order === 'new' ? books.sort((a, b) => b.y - a.y) : order === 'az' ? books.sort((a, b) => a.t.localeCompare(b.t)) : books;
+  }, [name, web.books, order, ready]);
+  const list = useStretch(all.length, order, web.onEnd), done = all.filter((b) => s.read[b.id]).length, busy = !ready || web.state === 'busy';
+  return (
+    <>
+      <BackTop />
+      <div className="sc under">
+        <h1 className="s">{name}</h1>
+        <p className="lead">{plural(all.length, 'book')}{web.more && web.state !== 'off' ? ' so far' : ''}{done ? `, ${done} read` : ''}</p>
+        <Segments<Order> label="Order" value={order} onPick={setOrder} items={[{ id: 'read', name: 'Most read' }, { id: 'new', name: 'Newest' }, { id: 'az', name: 'A to Z' }]} />
+        <ul className="hits">{all.slice(0, list.n).map((b) => <BookRow key={b.id} b={b} />)}</ul>
+        {list.end}
+        <p className="small" role="status">{busy ? 'Looking for more…' : web.state === 'off' ? 'These are the books stored in the app. Looking further needs a connection.' : ''}</p>
       </div>
     </>
   );

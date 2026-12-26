@@ -26,7 +26,12 @@ On a Mac: `npm run build && npx cap sync ios && npx cap open ios`. Without a Mac
 - `src/lib` holds the logic: store, suggestions, reminders, shop links, backup, import from Goodreads, StoryGraph and Babelio, and barcode scanning.
 - `src/ui` holds the screens.
 - `src/data/catalogue.json` is the built-in catalogue: 17 genres of 100 books, plus the weekly lists.
-- `src/data/lists.json` holds buzz, bestsellers per country and popular books, with a date in it. To refresh them, edit `data/lists.json` and run `python3 scripts/build_catalogue.py data/top-100.json data/alt_covers.json`. That also writes `feed/week.json`, which installed apps fetch from `main` when they start, so new lists don't need an app update.
+- `src/data/lists.json` holds the buzzing books and each country's bestsellers, with a date in it. To refresh them, edit `data/lists.json` and run `python3 scripts/build_catalogue.py data/top-100.json data/alt_covers.json`. That also writes `feed/week.json`, which installed apps fetch from `main` when they start, so new lists don't need an app update. Rules for a refresh:
+  - Every country needs at least 15 bestsellers, and more is better. A test checks this.
+  - `top` says how many rows, from the first, are this week's sales chart. Those rows are "Popular this week".
+  - `ranked` is true only when the source gives the books in sales order. The app then shows their numbers.
+  - Annuals and cookbooks are left out.
+- `src/data/shelves.txt` is the long list behind search: about 144,000 books that Open Library readers have shelved, with year, cover number and star counts. The app reads it the first time someone searches, and it works offline. `src/lib/shelves.ts` searches it. Rebuild it with `scripts/build_shelves.py` from Open Library's monthly data dumps. When online, search also asks Open Library, page by page, for anything that isn't in the list.
 
 ## How suggestions work
 
