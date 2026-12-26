@@ -6,7 +6,7 @@ permissions: { contents: read }
 concurrency: { group: "ios-${{ github.ref }}", cancel-in-progress: true }
 jobs:
   simulator:
-    runs-on: macos-26-intel # the arm64 Macs often have no free capacity
+    runs-on: xcode-27 # Apple requires the iOS 27 SDK from April 2027
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v6
