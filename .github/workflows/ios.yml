@@ -37,7 +37,7 @@ jobs:
           xcrun simctl install "$SIM" /tmp/app/Build/Products/Debug-iphonesimulator/App.app
           # The first web page on a fresh simulator is slow, so it's opened once before the tests start their clocks
           xcrun simctl launch --console-pty "$SIM" app.bookwormguide > /tmp/launch.txt 2>&1 &
-          for t in 20 40 60 60; do sleep $t; xcrun simctl io "$SIM" screenshot /tmp/launch.png; ios/UITests/show.sh /tmp/launch.png; done
+          for t in 30 45; do sleep $t; xcrun simctl io "$SIM" screenshot /tmp/launch.png; ios/UITests/show.sh /tmp/launch.png; done
           cat /tmp/launch.txt
           xcrun simctl uninstall "$SIM" app.bookwormguide
       - name: New reader

@@ -10,7 +10,9 @@ final class Tests: XCTestCase {
         let a = XCTAttachment(screenshot: XCUIScreen.main.screenshot()); a.name = name; a.lifetime = .keepAlways; add(a)
     }
     func tap(_ start: String, wait: TimeInterval = 20) {
-        let b = app.webViews.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", start)).firstMatch
+        // A button that stays pressed counts as a switch here
+        let kinds = NSPredicate(format: "label BEGINSWITH %@ AND (elementType == %d OR elementType == %d)", start, XCUIElement.ElementType.button.rawValue, XCUIElement.ElementType.switch.rawValue)
+        let b = app.webViews.descendants(matching: .any).matching(kinds).firstMatch
         guard b.waitForExistence(timeout: wait) else { shot("missing " + start); return XCTFail("No button: \(start)\n\(app.debugDescription)") }
         b.tap()
     }
