@@ -1,17 +1,24 @@
 import raw from '../data/catalogue.json';
 import rawLists from '../data/lists.json';
-import type { Book, Country, GenreId } from './types';
+import { savedFeed, type Lists } from './feed';
+import type { Book, GenreId } from './types';
 
 const data = raw as unknown as { books: Book[]; ranks: Record<GenreId, string[]>; wall: string[][]; authors: { name: string; g: GenreId[]; b: string }[] };
 
 export const GENRES: { id: GenreId; name: string }[] = [
-  { id: 'fantasy', name: 'Fantasy' }, { id: 'crime', name: 'Crime and thrillers' }, { id: 'romance', name: 'Romance' }, { id: 'smut', name: 'Smut' },
-  { id: 'literary', name: 'Literary fiction' }, { id: 'sf', name: 'Science fiction' }, { id: 'historical', name: 'Historical fiction' }, { id: 'horror', name: 'Horror' },
-  { id: 'memoir', name: 'Memoir & biography' }, { id: 'classics', name: 'Classics' }, { id: 'history', name: 'History' }, { id: 'nature', name: 'Nature and science' }, { id: 'funny', name: 'Humour & satire' },
+  { id: 'fantasy', name: 'Fantasy' }, { id: 'romantasy', name: 'Romantasy' }, { id: 'romance', name: 'Romance' }, { id: 'smut', name: 'Smut' },
+  { id: 'crime', name: 'Crime and thrillers' }, { id: 'ya', name: 'Young adult' }, { id: 'literary', name: 'Literary fiction' }, { id: 'sf', name: 'Science fiction' },
+  { id: 'historical', name: 'Historical fiction' }, { id: 'horror', name: 'Horror' }, { id: 'funny', name: 'Humour & satire' }, { id: 'manga', name: 'Manga & graphic novels' },
+  { id: 'classics', name: 'Classics' }, { id: 'memoir', name: 'Memoir & biography' }, { id: 'selfhelp', name: 'Self-help & personal growth' }, { id: 'history', name: 'History' },
+  { id: 'nature', name: 'Nature and science' },
 ];
 export const genreName = (id: GenreId) => GENRES.find((g) => g.id === id)!.name;
 
-export const BOOKS: Book[] = data.books;
+const builtIn = new Set(data.books.map((b) => b.id));
+export const isBuiltIn = (id: string) => builtIn.has(id);
+const bundled = rawLists as Lists, feed = savedFeed(bundled.week, isBuiltIn);
+export const LISTS: Lists = feed ?? bundled;
+export const BOOKS: Book[] = feed ? [...data.books, ...feed.books.filter((b) => !isBuiltIn(b.id))] : data.books;
 export const TOP = data.ranks;
 export const WALL = data.wall;
 
@@ -37,22 +44,20 @@ export const AUTHORS: { name: string; g: GenreId[]; b: string }[] = (() => {
   return [...data.authors, ...[...m.values()].filter((a) => !picked.has(a.name)).sort((a, b) => b.n - a.n)];
 })();
 
-export interface ListRow { id: string; why: string }
-export const LISTS = rawLists as { week: string; buzz: ListRow[]; popular: ListRow[]; best: Record<Country, { source: string; rows: ListRow[] }> };
-
 export const fold = (s: string) => s.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/ł/g, 'l').replace(/Ł/g, 'L').toLowerCase().replace(/[’']/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+export const titleKey = (title: string) => fold(title.replace(/\s*[(:].*$/, '')).replace(/^(the|a|an) /, '');
+export const surnameOf = (author: string) => fold(author.split(/,| and | & /)[0]).split(' ').pop() ?? '';
 /** Same book across lists, searches and imports */
-export const matchKey = (title: string, author: string) =>
-  fold(title.replace(/\s*[(:].*$/, '')).replace(/^(the|a|an) /, '') + '|' + (fold(author.split(/,| and | & /)[0]).split(' ').pop() ?? '');
+export const matchKey = (title: string, author: string) => titleKey(title) + '|' + surnameOf(author);
 const byKey = new Map(BOOKS.map((b) => [matchKey(b.t, b.a), b]));
 export const findSame = (title: string, author: string) => byKey.get(matchKey(title, author));
 
-export function searchCatalogue(q: string, extra: Book[] = [], limit = 12): Book[] {
+export function searchCatalogue(q: string, extra: Book[] = [], limit = 12, alt?: Map<string, string>): Book[] {
   const words = fold(q).split(' ').filter(Boolean);
   if (!words.length) return [];
   const scored: [number, Book][] = [];
   for (const b of [...extra, ...BOOKS]) {
-    const t = fold(b.t), a = fold(b.a), all = ` ${t} ${a}`;
+    const t = fold(b.t), a = fold(b.a), all = ` ${t} ${a}${alt?.get(b.id) ?? ''}`;
     if (!words.every((w) => all.includes(' ' + w) || (w.length > 3 && all.includes(w)))) continue;
     const joined = words.join(' ');
     scored.push([(t === joined ? 5 : 0) + (t.startsWith(joined) ? 3 : 0) + (a.includes(joined) ? 2 : 0) + (101 - (bestRank.get(b.id)?.rank ?? 100)) / 100, b]);

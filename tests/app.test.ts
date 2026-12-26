@@ -1,11 +1,15 @@
-import { describe, expect, it } from 'vitest';
-import { fromBackup, fromGoodreads, parseCsv, toBackup } from '../src/lib/backup';
+import { describe, expect, it, vi } from 'vitest';
+import { fromBackup, toBackup } from '../src/lib/backup';
+import { bookByIsbn, bookByTitle, isbn13, isbnCore, loadEditions } from '../src/lib/editions';
+import { bring, decode, lookUp, onShelf, parseCsv, plain, readFile, unknown } from '../src/lib/import';
 import { ENOUGH, average, count, known, tidy } from '../src/lib/about';
-import { BOOKS, GENRES, LISTS, TOP, catalogueBook, findSame, searchCatalogue } from '../src/lib/catalogue';
+import thisWeek from '../feed/week.json';
+import { BOOKS, GENRES, LISTS, TOP, catalogueBook, findSame, isBuiltIn, searchCatalogue } from '../src/lib/catalogue';
+import { readFeed, refreshFeed } from '../src/lib/feed';
 import { choose, follow, judge, likeness, ranked, tasteOf, unreadTop, varied } from '../src/lib/recommend';
 import { messages, plan, reminderBook } from '../src/lib/reminders';
 import { COUNTRIES, shopLink } from '../src/lib/shops';
-import { finishCurrent, fresh, isOff, logDay, rateBook, revive, setPage, setTotal, startBook, turnDown, wantBook, week } from '../src/lib/store';
+import { allow, finishCurrent, fresh, isOff, putBack, refuse, logDay, rateBook, revive, setPage, setTotal, startBook, turnDown, wantBook, week } from '../src/lib/store';
 import type { State } from '../src/lib/types';
 
 const book = (t: string, a: string) => findSame(t, a)!;
@@ -14,8 +18,8 @@ const reader = (x: Partial<State> = {}): State => ({ ...fresh(), genres: ['fanta
 const smut = catalogueBook(TOP.smut[0])!;
 
 describe('catalogue', () => {
-  it('has 100 known, different books in all 13 lists', () => {
-    expect(GENRES).toHaveLength(13);
+  it('has 100 known, different books in all 17 lists', () => {
+    expect(GENRES).toHaveLength(17);
     for (const g of GENRES) { expect(new Set(TOP[g.id]).size).toBe(100); expect(TOP[g.id].every(catalogueBook)).toBe(true); }
   });
   it('has every book named in the weekly lists', () => {
@@ -108,6 +112,19 @@ describe('learning', () => {
   });
 });
 
+describe('undo', () => {
+  it('puts every shelf back, with pages read since then kept', () => {
+    const was = setPage(startBook(wantBook(reader(), piranesi), circe), 40), then = setPage(rateBook(startBook(was, piranesi), circe, 'loved'), 12), s = putBack(then, was);
+    expect(s).toMatchObject({ current: circe.id, want: was.want, read: {} }); expect(s.progress[circe.id].page).toBe(40);
+  });
+  it('"Suggest it again" also drops what was ruled out with the book', () => {
+    for (const why of ['author', 'genre', 'long', 'later'] as const) {
+      const off = turnDown(refuse(reader(), circe), circe, why), s = allow(off, circe);
+      expect(isOff(off, circe.id)).toBe(true); expect(isOff(s, circe.id)).toBe(false); expect(s.avoid).toEqual(reader().avoid); expect(s.turned).toEqual({});
+    }
+  });
+});
+
 describe('reading', () => {
   it('keeps the page of a book that is put down', () => {
     let s = setPage(startBook(reader(), circe), 120); s = startBook(s, piranesi);
@@ -151,13 +168,55 @@ describe('moving books in and out', () => {
     expect(revive({ v: 1, want: ['gone'], read: 'x' })).toMatchObject({ want: [], read: {} });
   });
   it('reads quoted CSV', () => { expect(parseCsv('a,"b ""c"", d"\r\n"e\nf",g')).toEqual([['a', 'b "c", d'], ['e\nf', 'g']]); });
-  it('brings in a Goodreads export without overwriting', () => {
-    const csv = 'Book Id,Title,Author,ISBN,My Rating,Number of Pages,Original Publication Year,Date Read,Exclusive Shelf\n1,Circe,Madeline Miller,"=""1""",5,393,2018,2024/03/01,read\n2,"Small Thing (Saga, #1)",A  Writer,,0,120,2001,,to-read\n3,Piranesi,Susanna Clarke,,1,245,2020,,read\n4,Odd,One,,0,,,,abandoned';
-    const r = fromGoodreads(rateBook(reader(), piranesi, 'loved'), csv)!;
-    expect(r).toMatchObject({ read: 1, want: 1, skipped: 2 });
-    expect(r.state.read[circe.id]).toEqual({ r: 'loved', on: '2024-03-01' }); expect(r.state.read[piranesi.id].r).toBe('loved');
-    expect(r.state.own['gr-2']).toMatchObject({ t: 'Small Thing', a: 'A Writer', p: 120 });
-    expect(fromGoodreads(fresh(), 'x,y\n1,2')).toBeNull();
+});
+
+describe('bringing in a reading history', async () => {
+  await loadEditions();
+  const goodreads = (...rows: string[]) => ['Book Id,Title,Author,ISBN,ISBN13,My Rating,Number of Pages,Original Publication Year,Date Read,Exclusive Shelf', ...rows].join('\n');
+  it('checks and converts ISBNs', () => {
+    expect(isbnCore('0-306-40615-2')).toBe(30640615); expect(isbnCore('="9780306406157"')).toBe(30640615); expect(isbnCore('9780306406158')).toBeUndefined(); expect(isbnCore('')).toBeUndefined();
+    expect(isbn13(30640615)).toBe('9780306406157'); expect(isbnCore(isbn13(1e9 + 123456789))).toBe(1e9 + 123456789);
+  });
+  it('reads Goodreads files without overwriting', () => {
+    const s = rateBook(reader(), piranesi, 'loved');
+    const p = readFile(s, goodreads('1,Circe,Madeline Miller,"=""1""","=""""",5,393,2018,2024/03/01,read', '2,"Small Thing (Saga, #1)",A  Writer,,,0,120,2001,,to-read', '3,Piranesi,Susanna Clarke,,,1,245,2020,,read', '4,Odd,One,,,0,,,,on-loan', '5,Emma,Jane Austen,,,0,400,1815,,did-not-finish', '6,Dune,Frank Herbert,,,0,600,1965,,currently-reading', '7,The Hobbit,J.R.R. Tolkien,,,0,300,1937,,currently-reading', '8,Circe,Madeline Miller,,,1,,,,read'))!;
+    expect(p).toMatchObject({ from: 'Goodreads', already: 1, skipped: 1 }); expect(p.rows).toHaveLength(5); expect(onShelf(p, 'now')).toHaveLength(2); expect(unknown(p)).toHaveLength(1);
+    const dune = book('Dune', 'Frank Herbert'), hobbit = book('The Hobbit', 'J. R. R. Tolkien'), emma = book('Emma', 'Jane Austen'), r = bring(s, p, dune.id);
+    expect(r.read[circe.id]).toEqual({ r: 'loved', on: '2024-03-01' }); expect(r.read[piranesi.id].r).toBe('loved');
+    expect(r.own['gr-2']).toMatchObject({ t: 'Small Thing', a: 'A Writer', p: 120 });
+    expect(r.current).toBe(dune.id); expect(r.want).toEqual(['gr-2', hobbit.id]); expect(isOff(r, emma.id)).toBe(true); expect(r.read[emma.id]).toBeUndefined();
+    expect(revive(JSON.parse(toBackup(r)))).toEqual(r);
+    // The same file again adds nothing
+    expect(readFile(r, goodreads('2,"Small Thing (Saga, #1)",A  Writer,,,0,120,2001,,to-read', '9,Small Thing,A Writer,,,0,120,2001,,read'))).toMatchObject({ rows: [], already: 1 });
+  });
+  it('keeps the book in hand unless the reader swaps it', () => {
+    const s = startBook(reader(), circe), p = readFile(s, goodreads('6,Dune,Frank Herbert,,,0,600,1965,,currently-reading'))!, dune = book('Dune', 'Frank Herbert');
+    expect(bring(s, p)).toMatchObject({ current: circe.id, want: [dune.id] }); expect(bring(s, p, dune.id)).toMatchObject({ current: dune.id, want: [circe.id] });
+  });
+  it('reads StoryGraph files', () => {
+    const p = readFile(reader(), 'Title,Authors,Contributors,ISBN/UID,Format,Read Status,Date Added,Last Date Read,Dates Read,Read Count,Star Rating,Review\nCirce,Madeline Miller,,,digital,read,2024/01/01,2024/02/03,2024/01/05-2024/02/03,1,4.75,"Good, very"\nMade Up,"First Person, Second Person",,,paperback,to-read,2024/01/01,,,0,,\nDune,Frank Herbert,,,paperback,did-not-finish,,,,0,2.25,')!;
+    expect(p.from).toBe('StoryGraph'); expect(p.rows.map((r) => [r.shelf, r.r, r.on])).toEqual([['read', 'loved', '2024-02-03'], ['want', '', ''], ['off', '', '']]); expect(p.rows[1].b.a).toBe('First Person');
+  });
+  it('reads Babelio files, with French headings and coded accents', () => {
+    const p = readFile(reader(), '"ISBN";"Titre";"Auteur";"Editeur";"Date de publication";"Date d\'entr&eacute;e";"Statut";"Note"\n"";"L\'&eacute;tranger";"Camus Albert";"Gallimard";"";"";"Lu";"5"\n"";"Un livre inconnu";"&Eacute;lodie Personne";"";"";"";"Pense-b&ecirc;te";""\n"";"Dune";"Frank Herbert";"";"";"";"En cours";""\n"";"Emma";"Jane Austen";"";"";"";"Abandonné";""')!;
+    expect(p.from).toBe('Babelio'); expect(p.rows.map((r) => r.shelf)).toEqual(['read', 'want', 'now', 'off']);
+    expect(p.rows[0].b.a).toBe('Albert Camus'); expect(p.rows[0].r).toBe('loved'); expect(p.rows[1].b.a).toBe('Élodie Personne');
+    expect(plain('Le C&oelig;ur &amp; l&#039;&acirc;me')).toBe("Le Cœur & l'âme"); expect(decode(new Uint8Array([0xe9, 0x74, 0xe9]).buffer)).toBe('été');
+  });
+  it('refuses other files', () => { expect(readFile(fresh(), 'x,y\n1,2')).toBeNull(); expect(readFile(fresh(), '')).toBeNull(); expect(readFile(fresh(), '{"v":1}')).toBeNull(); });
+  it('knows translations and other titles', () => {
+    for (const [t, a, is] of [['Orgullo y prejuicio', 'Jane Austen', 'Pride and Prejudice'], ['Le Petit Prince', 'Antoine de Saint-Exupéry', 'The Little Prince'], ['1984', 'George Orwell', 'Nineteen Eighty-Four'], ["Harry Potter and the Sorcerer's Stone (Harry Potter, #1)", 'J.K. Rowling', "Harry Potter and the Philosopher's Stone"], ['Das Lied des Achill', 'Madeline Miller', 'The Song of Achilles'], ['Duma i uprzedzenie', 'Austen, Jane', 'Pride and Prejudice']])
+      expect(bookByTitle(t, a)?.t, t).toBe(is);
+    expect(bookByIsbn('9782070612758')?.t).toBe('The Little Prince'); expect(bookByIsbn('0141439513')?.t).toBe('Pride and Prejudice');
+    expect(bookByTitle('Circe', 'Someone Else')).toBeUndefined();
+  });
+  it('finds the book itself in every catalogue entry', () => { expect(BOOKS.filter((b) => bookByTitle(b.t, b.a)?.id !== b.id && findSame(b.t, b.a)?.id === b.id).map((b) => b.t)).toEqual([]); });
+  it('looks up only the ISBNs it doesn’t know, and survives a dropped connection', async () => {
+    const p = readFile(reader(), goodreads('1,Small Thing,A Writer,,="9780306406157",4,0,,,read', '2,Circe,Madeline Miller,,,5,393,2018,,read'))!, asked: string[] = []; let first = true;
+    vi.stubGlobal('fetch', async (u: string) => { if (first) { first = false; throw new TypeError('dropped'); } asked.push(u); return { ok: true, json: async () => ({ docs: [{ key: '/works/OL999999999W', title: 'Small Thing', author_name: ['A Writer'], cover_i: 7, number_of_pages_median: 210, isbn: ['0306406152'] }] }) }; });
+    const r = await lookUp(reader(), p, new AbortController().signal, () => {}, 0); vi.unstubAllGlobals();
+    expect(asked).toHaveLength(1); expect(new URL(asked[0]).searchParams.get('q')).toBe('isbn:(9780306406157)');
+    expect(r.rows[0].b).toMatchObject({ id: 'OL999999999W', t: 'Small Thing', c: 7, p: 210 }); expect(r.rows[0].r).toBe('liked'); expect(unknown(r)).toEqual([]);
   });
 });
 
@@ -175,4 +234,30 @@ describe('descriptions and ratings', () => {
   it('averages star counts', () => { const a = { stars: [1, 0, 0, 0, 3] }; expect(count(a)).toBe(4); expect(average(a)).toBe(4); expect(average({ stars: [] })).toBe(0); });
   it('never asks for books that are not on Open Library', () => { expect(known({ id: 'own-1', t: 'x', a: 'y', y: 0, c: 0, p: 0, g: [], th: [] })).toMatchObject({ text: '' }); });
   it('has real ratings for most books', () => { expect(BOOKS.filter((b) => count({ stars: b.r ?? [] }) >= ENOUGH).length).toBeGreaterThan(900); });
+});
+
+describe('weekly lists', () => {
+  const later = { ...thisWeek, week: '2099-01-02', books: [...thisWeek.books, { id: 'x-new', t: 'New', a: 'Someone', y: 2099, c: 0, p: 0, g: ['crime'], th: [] }], buzz: [{ id: 'x-new', why: 'New' }] };
+  it('are readable by an app that only knows the Top 100s', () => {
+    const top = new Set(Object.values(TOP).flat());
+    expect(readFeed(thisWeek, (id) => top.has(id))).toBeTruthy();
+  });
+  it('are refused when a book is unknown or a country is missing', () => {
+    expect(readFeed(later, isBuiltIn)).toBeTruthy();
+    expect(readFeed({ ...later, buzz: [{ id: 'x-nobody', why: '' }] }, isBuiltIn)).toBeNull();
+    expect(readFeed({ ...later, best: { uk: thisWeek.best.uk } }, isBuiltIn)).toBeNull();
+    expect(readFeed('<html>', isBuiltIn)).toBeNull();
+  });
+  it('are kept when newer, ignored when not, and never throw offline', async () => {
+    const box = new Map<string, string>(); vi.stubGlobal('localStorage', { setItem: (k: string, v: string) => box.set(k, v), getItem: (k: string) => box.get(k) ?? null });
+    const reply = (x: unknown) => (async () => new Response(JSON.stringify(x))) as typeof fetch;
+    await refreshFeed('2099-01-02', isBuiltIn, reply(later)); expect(box.size).toBe(0);
+    await refreshFeed(thisWeek.week, isBuiltIn, reply(later)); expect(box.size).toBe(1);
+    await refreshFeed(thisWeek.week, isBuiltIn, async () => { throw new Error('offline'); });
+    vi.unstubAllGlobals();
+  });
+  it('leave a copy of a listed book with the reader who saves it', () => {
+    const b = later.books.at(-1) as unknown as Parameters<typeof wantBook>[1];
+    expect(wantBook(fresh(), b).own['x-new']).toEqual(b);
+  });
 });

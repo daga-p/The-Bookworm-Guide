@@ -34,7 +34,9 @@ useLinks(links);
 
 const themeShare = new Map<string, number>();
 for (const b of BOOKS) for (const t of b.th) themeShare.set(t, (themeShare.get(t) ?? 0) + 1 / BOOKS.length);
-const writer = (b: Book) => fold(b.a).replace(/ /g, '');
+/** An author's name without accents, capitals and spaces. Kept per book, because likeness asks for it for every pair. */
+const names = new WeakMap<Book, string>();
+const writer = (b: Book) => { let n = names.get(b); if (n === undefined) names.set(b, n = fold(b.a).replace(/ /g, '')); return n; };
 const byWriter = new Map<string, Book[]>();
 for (const b of BOOKS) byWriter.set(writer(b), [...(byWriter.get(writer(b)) ?? []), b]);
 
