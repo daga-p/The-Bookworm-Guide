@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { fromBackup, toBackup } from '../src/lib/backup';
 import { bookByIsbn, bookByTitle, isbn13, isbnCore, loadEditions } from '../src/lib/editions';
 import { bring, decode, lookUp, onShelf, parseCsv, plain, readFile, unknown } from '../src/lib/import';
-import { ENOUGH, average, count, known, tidy } from '../src/lib/about';
+import { ENOUGH, average, count, known } from '../src/lib/about';
 import thisWeek from '../feed/week.json';
 import { BOOKS, GENRES, LISTS, TOP, catalogueBook, findSame, isBuiltIn, searchCatalogue } from '../src/lib/catalogue';
 import { readFeed, refreshFeed } from '../src/lib/feed';
@@ -226,11 +226,7 @@ it('shop links carry the book and stay on https', () => {
 it('every book has a title and an author', () => { expect(BOOKS.filter((b) => !b.t || !b.a)).toEqual([]); });
 
 describe('descriptions and ratings', () => {
-  it('cleans up volunteer text', () => {
-    expect(tidy('**Bold** start.\r\n\r\nSee [this](http://x.y).\r\n----------\r\nAlso contained in:\r\n - Other')).toBe('Bold start. See this.');
-    expect(tidy('From the back cover: A girl vanishes. ([source][1])\n\n[1]: https://a.b')).toBe('A girl vanishes.');
-    const long = tidy('This is a sentence of words. '.repeat(60)); expect(long.length).toBeLessThanOrEqual(700); expect(long.endsWith('.')).toBe(true);
-  });
+  it('has our own description for nearly every book', () => { expect(BOOKS.filter((b) => !b.about).length).toBeLessThan(10); });
   it('averages star counts', () => { const a = { stars: [1, 0, 0, 0, 3] }; expect(count(a)).toBe(4); expect(average(a)).toBe(4); expect(average({ stars: [] })).toBe(0); });
   it('never asks for books that are not on Open Library', () => { expect(known({ id: 'own-1', t: 'x', a: 'y', y: 0, c: 0, p: 0, g: [], th: [] })).toMatchObject({ text: '' }); });
   it('has real ratings for most books', () => { expect(BOOKS.filter((b) => count({ stars: b.r ?? [] }) >= ENOUGH).length).toBeGreaterThan(900); });

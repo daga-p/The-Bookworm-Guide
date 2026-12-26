@@ -15,8 +15,7 @@ export const Why = ({ p }: { p: Pick }) => <span className="why">{p.src && <Cove
 
 /** A few lines on what a book is about. Tapping them opens the book. */
 export function Blurb({ b, lines = 3, link = true }: { b: Book; lines?: number; link?: boolean }) {
-  const nav = useNav(), { text, busy } = useAbout(b), style = { WebkitLineClamp: lines };
-  if (busy && !text) return <span className="blurb wait" aria-hidden="true" style={{ height: `${lines * 1.4}em` }} />;
+  const nav = useNav(), { text } = useAbout(b), style = { WebkitLineClamp: lines };
   if (!text) return null;
   return link ? <button type="button" className="blurb" aria-label={`About ${b.t}: ${text}`} onClick={() => nav.open(b)}><span style={style}>{text}</span><b>Read more</b></button> : <span className="blurb"><span style={style}>{text}</span></span>;
 }
