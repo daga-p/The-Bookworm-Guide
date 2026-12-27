@@ -140,20 +140,46 @@ const BECAUSE: Partial<Record<Seed['kind'], (t: string) => string>> = {
   want: (t) => `Goes well with ${t}, on your list`, current: (t) => `Goes well with ${t}, which you’re reading`,
 };
 
+/** What the reader's books say about one book: the total, and the book that speaks for it most */
+interface Evidence { sum: number; close: number; from?: Seed }
+const pulls = new WeakMap<State, { sum: Float64Array; close: Float64Array; from: Int32Array }>();
+/** The same for the whole catalogue, worked out once per state: one pass per book on the shelf, over plain arrays */
+function pullOf(s: State) {
+  const had = pulls.get(s); if (had) return had;
+  const n = BOOKS.length, sum = new Float64Array(n), best = new Float64Array(n), close = new Float64Array(n), from = new Int32Array(n).fill(-1), like = new Float64Array(n);
+  tasteOf(s).seeds.forEach((x, k) => {
+    const own = x.via[0] === x.b, self = place.get(x.b.id) ?? -1, w = x.w;
+    let row: Float32Array | Float64Array = like;
+    if (own) row = rowOf(x.b);
+    else { like.fill(0); for (const v of x.via) { const r = rowOf(v); for (let i = 0; i < n; i++) if (r[i] > like[i]) like[i] = r[i]; } for (let i = 0; i < n; i++) like[i] *= 0.6; }
+    for (let i = 0; i < n; i++) {
+      if (i === self) continue;
+      const v = row[i] * w;
+      sum[i] += v;
+      if (v > best[i]) { best[i] = v; close[i] = row[i]; from[i] = k; }
+    }
+  });
+  const all = { sum, close, from };
+  pulls.set(s, all);
+  return all;
+}
+function evidence(s: State, b: Book): Evidence {
+  const { seeds } = tasteOf(s), i = place.get(b.id);
+  if (i !== undefined) { const p = pullOf(s); return { sum: p.sum[i], close: p.close[i], from: seeds[p.from[i]] }; }
+  // A book from outside the catalogue has no row, so it is compared pair by pair
+  let sum = 0, best = 0, close = 0, from: Seed | undefined;
+  for (const x of seeds) {
+    if (x.b.id === b.id) continue;
+    const like = Math.max(0, ...x.via.map((v) => likeness(v, b))) * (x.via[0] === x.b ? 1 : 0.6), v = like * x.w;
+    sum += v;
+    if (v > best) { best = v; from = x; close = like; }
+  }
+  return { sum, close, from };
+}
+
 export function judge(s: State, b: Book): Pick {
   const taste = tasteOf(s), W = WEIGHTS;
-  const i = place.get(b.id);
-  let sum = 0, best = 0, close = 0, from: Seed | undefined;
-  for (const x of taste.seeds) {
-    if (x.b.id === b.id) continue;
-    const own = x.via[0] === x.b;
-    let like = 0;
-    for (const v of x.via) { const l = i !== undefined && place.has(v.id) ? rowOf(v)[i] : likeness(v, b); if (l > like) like = l; }
-    if (!own) like *= 0.6;
-    const n = like * x.w;
-    sum += n;
-    if (n > best) { best = n; from = x; close = like; }
-  }
+  const { sum, close, from } = evidence(s, b);
   const mine = b.g.filter((g) => (taste.genres.get(g) ?? 0) > 0);
   let score = W.links * sum / Math.sqrt(1 + taste.weight);
   score += W.genre * (b.g.length ? Math.max(...b.g.map((g) => taste.genres.get(g) ?? 0)) : 0);
