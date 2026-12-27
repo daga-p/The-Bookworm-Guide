@@ -8,6 +8,7 @@ import { ICON, Icon } from './kit';
 import { MessageBar } from './message';
 import { NavContext, SETUP, type Message, type Nav, type Route, type SheetState } from './nav';
 import { BookPage, Finish, Library, Reading, TopList, Tops } from './screens/Books';
+import { YearList } from './screens/Years';
 import { Charts, Choose, NextRead } from './screens/Discover';
 import { Home } from './screens/Home';
 import { Add, Author, Manual, Settings, Shop } from './screens/More';
@@ -17,7 +18,7 @@ import { AuthorsStep, GenresStep, HundredStep, LovedStep, Match, RhythmStep, Tas
 const TABS = [{ name: 'home', label: 'Home', d: ICON.home }, { name: 'next', label: 'Next read', d: ICON.spark }, { name: 'tops', label: 'Top 100', d: ICON.cup }, { name: 'reading', label: 'Reading', d: ICON.book }, { name: 'library', label: 'Library', d: ICON.shelf }] as const;
 /** These cover the tabs. Each has its way out at the top right. */
 const COVERS: Route['name'][] = ['welcome', ...SETUP, 'add', 'manual', 'finish'];
-const AMBIENT: Partial<Record<Route['name'], number>> = { home: 1, genres: 1, authors: 2, hundred: 3, loved: 4, rhythm: 1, match: 0, import: 3, times: 1, tops: 2, charts: 4, book: 3, choose: 1, finish: 2, library: 4, add: 1, author: 1, manual: 1, settings: 2, tastes: 1 };
+const AMBIENT: Partial<Record<Route['name'], number>> = { home: 1, genres: 1, authors: 2, hundred: 3, loved: 4, rhythm: 1, match: 0, import: 3, times: 1, tops: 2, year: 4, charts: 4, book: 3, choose: 1, finish: 2, library: 4, add: 1, author: 1, manual: 1, settings: 2, tastes: 1 };
 
 export function App() {
   const s = useStore();
@@ -81,7 +82,8 @@ export function App() {
       case 'charts': return <Charts list={route.list} onList={(list) => setStack((x) => [...x.slice(0, -1), { name: 'charts', list }])} />;
       case 'choose': return <Choose />;
       case 'tops': return <Tops />;
-      case 'toplist': return <TopList genre={route.genre} />;
+      case 'toplist': return <TopList genre={route.genre} yearly={route.yearly} onView={(yearly) => setStack((x) => [...x.slice(0, -1), { name: 'toplist', genre: route.genre, yearly }])} />;
+      case 'year': return <YearList genre={route.genre} year={route.year} onYear={(year) => setStack((x) => [...x.slice(0, -1), { name: 'year', genre: route.genre, year }])} />;
       case 'book': return <BookPage id={route.id} found={route.book} />;
       case 'reading': return <Reading />;
       case 'finish': return <Finish id={route.id} before={route.before} />;

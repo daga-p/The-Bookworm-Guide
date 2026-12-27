@@ -10,6 +10,7 @@ import { readFeed, refreshFeed } from '../src/lib/feed';
 import { choose, follow, judge, likeness, mix, ranked, tasteOf, unreadTop, varied } from '../src/lib/recommend';
 import { messages, plan, reminderBook } from '../src/lib/reminders';
 import { COUNTRIES, shopLink } from '../src/lib/shops';
+import { hasYears, isYearly, loadYearly, yearsOf } from '../src/lib/yearly';
 import { allow, finishCurrent, fresh, isOff, putBack, refuse, logDay, rateBook, revive, setPage, setTotal, startBook, turnDown, wantBook, week } from '../src/lib/store';
 import type { State } from '../src/lib/types';
 
@@ -308,4 +309,22 @@ describe('search', () => {
     expect(join(here, [{ ...here[0], id: 'OL1W' }])).toHaveLength(here.length);
   });
   it('reads year, pages and ratings', () => { expect(readLine(line(7, 'T', 'A'))).toMatchObject({ id: 'OL7W', y: 1999, p: 300, c: 5, r: [0, 0, 1, 2, 3] }); expect(readLine('8\tT\tA')).toMatchObject({ y: 0, p: 0, r: [0, 0, 0, 0, 0] }); });
+});
+
+describe('bestsellers by year', async () => {
+  await loadYearly();
+  const genres = GENRES.filter((g) => hasYears(g.id));
+  it('has 15 different books for each genre and year, latest year first', () => {
+    expect(genres).toHaveLength(16); expect(yearsOf('classics')).toEqual([]);
+    for (const g of genres) {
+      const years = yearsOf(g.id)!;
+      expect(years.map((y) => y.year), g.name).toEqual([2026, 2025, 2024, 2023, 2022]);
+      for (const y of years) { const rows = [...y.sold, ...y.big]; expect(new Set(rows.map((r) => r.book?.id)).size, `${g.name} ${y.year}`).toBe(15); expect(rows.every((r) => r.book && r.why)).toBe(true); }
+    }
+  });
+  it('names each book once, and leaves a copy with the reader who saves one', () => {
+    const all = genres.flatMap((g) => yearsOf(g.id)!.flatMap((y) => [...y.sold, ...y.big].map((r) => r.book))), extra = [...new Map(all.filter((b) => isYearly(b.id)).map((b) => [b.id, b])).values()];
+    expect(extra.filter((b) => findSame(b.t, b.a)).map((b) => b.t)).toEqual([]);
+    const s = wantBook(fresh(), extra[0]); expect(revive(JSON.parse(JSON.stringify(s)))!.want).toEqual([extra[0].id]);
+  });
 });

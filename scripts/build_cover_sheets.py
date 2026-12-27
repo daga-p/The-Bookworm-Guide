@@ -1,7 +1,7 @@
 """Pack downloaded covers into picture sheets, for preview builds that can't load pictures from Open Library.
 
 Usage: python3 scripts/build_cover_sheets.py COVER_FOLDER OUT_FOLDER [--more]
---more keeps the sheets already in OUT_FOLDER and adds, in a smaller size, the covers of books from src/data/more.json.
+--more keeps the sheets already in OUT_FOLDER and adds, in a smaller size, the covers of books from src/data/more.json and yearly.json.
 Packs every cover the folder has for the built-in books, then for the most read books in search.
 """
 import json, os, sys
@@ -32,7 +32,7 @@ if __name__ == '__main__':
     wanted = [books[i]['c'] for i in order]
     at = {}
     if MORE:
-        at = json.load(open(f'{out}/map.json'))['at']; wanted = [b['c'] for b in json.load(open('src/data/more.json'))['books']]
+        at = json.load(open(f'{out}/map.json'))['at']; wanted = [b['c'] for f in ('more', 'yearly') for b in json.load(open(f'src/data/{f}.json'))['books']]
     first = 1 + max((v[0] for v in at.values()), default=-1)
     ids = [c for c in dict.fromkeys(wanted) if c and str(c) not in at and good(c)]
     n = COLS * ROWS; jobs = [(first + k // n, ids[k:k + n]) for k in range(0, len(ids), n)]
