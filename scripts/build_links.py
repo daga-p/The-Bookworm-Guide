@@ -1,7 +1,7 @@
 """Build src/data/links.json: for each catalogue book, the books that belong with it.
 
 Usage: python3 scripts/build_links.py CACHE_FOLDER [--folds OUT_FOLDER]
-Run it after build_catalogue.py, so that new books get their links.
+Run it after build_catalogue.py and build_more.py, so that new books get their links.
 
 Two sources, blended:
 - Readers: books that turn up together on people's public Open Library lists (monthly public dump).
@@ -96,8 +96,11 @@ def blend(books, read, subj, share=READERS):
 def main():
     cache = sys.argv[1]
     books = [b['id'] for b in json.load(open('src/data/catalogue.json'))['books']]
+    more = {b['id'] for b in json.load(open('src/data/more.json'))['books']}
     ol, extra = json.load(open('data/ol.json')), json.load(open('data/extra_ol.json'))
     subjects = {k: v.get('subject') or [] for k, v in ol.items()} | {d['key'].split('/')[-1]: d['subject'] for d in extra.values() if d and d.get('subject')}
+    subjects |= {b['id']: b['sub'] for b in json.load(open('data/more.json'))['books'] if b['id'] in more}
+    books += sorted(more)
     people, subj = readers(cache, set(books)), alike(books, subjects)
     links = blend(books, together(people), subj)
     # Books by position in this list, so the file stays small
