@@ -9,6 +9,8 @@ import { useNav } from '../nav';
 import type { Pick } from '../../lib/recommend';
 import { Why, topLine } from './Discover';
 import { BackTop, BookRow, HowWas, TabTop, useShelf } from '../shelf';
+import { hasYears, isYearly } from '../../lib/yearly';
+import { Years } from './Years';
 
 export const rateName = (r: Rate) => RATINGS.find((x) => x.r === r)?.name ?? 'Read';
 
@@ -18,7 +20,7 @@ export function Tops() {
   return (
     <><TabTop />
     <div className="sc under">
-      <h1>Top 100</h1><p className="lead">A hundred books for every genre. Mark what you’ve read and we’ll suggest the rest.</p>
+      <h1>Top 100</h1><p className="lead">A hundred books for every genre, and its bestsellers year by year. Mark what you’ve read and we’ll suggest the rest.</p>
       <div className="two">{order.map((g) => {
         const n = TOP[g.id].filter((id) => s.read[id]).length, i = GENRES.indexOf(g);
         return <button type="button" key={g.id} className={`tile tall t${(i * 2 + (i >> 2)) % 5}`} onClick={() => nav.go({ name: 'toplist', genre: g.id })}><b>{g.name}</b><Cover b={catalogueBook(TOP[g.id][0])!} w={80} /><span className="n" style={{ '--w': n + '%' } as React.CSSProperties}>{n} of 100<i /></span></button>;
@@ -28,22 +30,33 @@ export function Tops() {
 }
 
 type Show = 'all' | 'todo' | 'read';
-export function TopList({ genre }: { genre: GenreId }) {
+/** A genre: its Top 100, or what sold in it each year */
+export function TopList({ genre, yearly, onView }: { genre: GenreId; yearly?: boolean; onView: (yearly: boolean) => void }) {
+  const years = hasYears(genre);
+  return (
+    <>
+      <BackTop />
+      <div className="sc under">
+        <h1 className="s">{years ? genreName(genre) : `${genreName(genre)} Top 100`}</h1>
+        {years && <Segments label="List" value={yearly ? 'years' : 'top'} onPick={(v) => onView(v === 'years')} items={[{ id: 'top', name: 'Top 100' }, { id: 'years', name: 'Bestsellers by year' }]} />}
+        {years && yearly ? <Years genre={genre} /> : <Hundred genre={genre} />}
+      </div>
+    </>
+  );
+}
+
+function Hundred({ genre }: { genre: GenreId }) {
   const s = useStore(), [show, setShow] = useState<Show>('all');
   const n = TOP[genre].filter((id) => s.read[id]).length;
   // Chosen when the filter is picked, so a book doesn't vanish from under the reader's thumb when it's marked
   const rows = useMemo(() => TOP[genre].map((id, i) => ({ b: catalogueBook(id)!, i, on: !!getState().read[id] })).filter((x) => show === 'all' || (show === 'read') === x.on), [genre, show]);
   return (
     <>
-      <BackTop />
-      <div className="sc under">
-        <h1 className="s">{genreName(genre)} Top 100</h1>
         <div style={{ display: 'flex', alignItems: 'flex-end', gap: 12, marginTop: 4 }}><span style={{ fontSize: 88, lineHeight: 0.8, fontWeight: 600, letterSpacing: '-.06em', marginLeft: -4 }}>{n}</span><span style={{ fontSize: 17, lineHeight: 1.25, fontWeight: 500 }}>of 100<br />read so far</span></div>
         <div style={{ margin: '8px 0' }}><WormBar frac={n / 100} /></div>
         <Segments<Show> label="Show" value={show} onPick={setShow} items={[{ id: 'all', name: 'All' }, { id: 'todo', name: 'Not read' }, { id: 'read', name: 'Read' }]} />
         <ul className="hits">{rows.map(({ b, i }) => <BookRow key={b.id} b={b} rank={i + 1} />)}</ul>
         {!rows.length && <p className="lead">{show === 'read' ? 'Nothing here yet. Tap Already read on any book you know.' : 'You’ve read all hundred.'}</p>}
-      </div>
     </>
   );
 }
@@ -87,7 +100,7 @@ function BookView({ id, b, p }: { id: string; b: Book; p: Pick }) {
         {!!facts.length && <div className="facts">{facts.map(([v, y]) => <div key={y}><b>{v}</b><span>{y}</span></div>)}</div>}
         {!isOwn && <div className="stack"><h2>What it’s about</h2>{about.text ? <p style={{ fontSize: 17, lineHeight: 1.45 }}>{about.text}</p> : <p className="small">No description yet for this one.</p>}</div>}
         <div className="card gl">
-          <b style={{ fontWeight: 600 }}>{isOwn ? 'Added by you' : online ? 'Found on Open Library' : <Why p={p} />}</b>
+          <b style={{ fontWeight: 600 }}>{isOwn ? 'Added by you' : online ? (isYearly(id) ? 'From the bestsellers by year' : 'Found on Open Library') : <Why p={p} />}</b>
           {b.tone && <span>{b.tone}</span>}
           {b.skip && <span><b>Skip it if</b> {b.skip[0].toLowerCase() + b.skip.slice(1)}</span>}
           {b.dark && <span>Dark themes. Some readers will find parts of this one distressing.</span>}

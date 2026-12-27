@@ -82,7 +82,7 @@ export function HowWas({ b, onPick }: { b: Book; onPick?: (name: string) => void
 
 // ---- the top row
 const NAMES: Partial<Record<Route['name'], string>> = { home: 'Home', next: 'Next read', tops: 'Top 100', reading: 'Reading', library: 'Library', choose: 'Pick for me', settings: 'Settings', charts: 'Trending', add: 'Search', finish: 'Finished', hundred: 'Your books', loved: 'Your books' };
-const nameOf = (r?: Route) => (!r ? 'Back' : r.name === 'toplist' ? genreName(r.genre) : r.name === 'author' ? r.author : NAMES[r.name] ?? 'Back');
+const nameOf = (r?: Route) => (!r ? 'Back' : r.name === 'toplist' ? genreName(r.genre) : r.name === 'year' ? `${r.year} bestsellers` : r.name === 'author' ? r.author : NAMES[r.name] ?? 'Back');
 
 /** On the five tabs: search, and the way to Settings */
 export function TabTop() {

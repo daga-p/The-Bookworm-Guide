@@ -52,7 +52,7 @@ export function rowsOf(s: State, list: ListName): { book: Book; why: string }[] 
 }
 export const topLine = (b: Book) => { const t = bestRank.get(b.id); return t ? `Number ${t.rank} in ${genreName(t.g)}` : b.a; };
 
-function Shelf({ title, onAll, items }: { title: string; onAll: () => void; items: { book: Book; why: string }[] }) {
+export function Shelf({ title, onAll, items }: { title: string; onAll: () => void; items: { book: Book; why: string }[] }) {
   const nav = useNav();
   if (!items.length) return null;
   return (

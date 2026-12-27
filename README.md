@@ -32,6 +32,7 @@ On a Mac: `npm run build && npx cap sync ios && npx cap open ios`. Without a Mac
   - `top` says how many rows, from the first, are this week's sales chart. Those rows are "Popular this week".
   - `ranked` is true only when the source gives the books in sales order. The app then shows their numbers.
   - Annuals and cookbooks are left out.
+- `src/data/yearly.json` holds the bestsellers of each year, back to 2022, for every genre except Classics: 15 books a year, shown under "Bestsellers by year" in a genre. The lists are in `data/yearly.json`, with the reason and source for each book, and details of the books outside the rest of the app are in `data/yearly_books.json`, with our own descriptions of them in `data/yearly_about.txt`. A book we could not confirm anything about has no description. After a change to these, the catalogue or `more.json`, run `python3 scripts/build_yearly.py`. The lists aren't ranked: no country publishes yearly sales by these genres. 2026 is marked as open until its final charts are out (`OPEN` in the script).
 - `src/data/shelves.txt` is the long list behind search: about 144,000 books that Open Library readers have shelved, with year, cover number and star counts. The app reads it the first time someone searches, and it works offline. `src/lib/shelves.ts` searches it. Rebuild it with `scripts/build_shelves.py` from Open Library's monthly data dumps. When online, search also asks Open Library, page by page, for anything that isn't in the list.
 
 ## How suggestions work

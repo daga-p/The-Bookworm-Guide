@@ -5,7 +5,7 @@ import type { ListName } from './screens/Discover';
 export type Route =
   | { name: 'welcome' | 'genres' | 'authors' | 'hundred' | 'loved' | 'rhythm' } | { name: 'match'; blocked?: boolean }
   | { name: 'next'; /** Straight after setup */ first?: boolean } | { name: 'home' | 'tops' | 'reading' | 'library' }
-  | { name: 'choose' | 'settings' | 'tastes' | 'times' | 'import' } | { name: 'toplist'; genre: GenreId } | { name: 'charts'; list: ListName }
+  | { name: 'choose' | 'settings' | 'tastes' | 'times' | 'import' } | { name: 'toplist'; genre: GenreId; /** Bestsellers by year instead of the Top 100 */ yearly?: boolean } | { name: 'year'; genre: GenreId; year: number } | { name: 'charts'; list: ListName }
   | { name: 'book'; id: string; /** A search result that isn't on any shelf yet */ book?: Book } | { name: 'finish'; id: string; /** How things were, for "Not finished yet" */ before: State }
   | { name: 'author'; author: string }
   | { name: 'add'; q?: string; /** Looking for the book in hand, so results offer to start it */ now?: boolean } | { name: 'manual'; t?: string; now?: boolean };
