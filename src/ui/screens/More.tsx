@@ -140,6 +140,10 @@ export function Settings() {
           <div><div><b>Bring in books from another app</b><span>Goodreads, StoryGraph or Babelio</span></div><button type="button" className="do" onClick={() => nav.go({ name: 'import' })}>Start</button></div>
           <div><div><b>Start again</b><span>Clears everything in the app</span></div><button type="button" className="do" onClick={() => setWipe(true)}>Clear</button></div>
         </div></div>
+        <div className="stack"><h2>About</h2><div className="set gl">
+          <div><div><b>Help and contact</b><span>Opens our website</span></div><a className="do" href="https://bookwormguide.netlify.app/support" target="_blank" rel="noopener noreferrer" aria-label="Open help and contact">Open</a></div>
+          <div><div><b>Privacy policy</b><span>Opens our website</span></div><a className="do" href="https://bookwormguide.netlify.app/privacy" target="_blank" rel="noopener noreferrer" aria-label="Open privacy policy">Open</a></div>
+        </div></div>
         <div className="stack c" style={{ padding: '14px 0', textAlign: 'center' }}><img src="./icon-192.png" width={64} height={64} alt="" style={{ borderRadius: 15 }} /><b>The Bookworm Guide</b><p className="small">Book details and covers from Open Library. Links to shops may earn us a commission.</p></div>
       </div>
       {copy && <Sheet title="Save a copy" onClose={() => setCopy('')}><p className="lead">Copy this text and keep it somewhere safe, such as a note to yourself.</p><label className="field">Your books<textarea readOnly value={copy} onFocus={(e) => e.target.select()} /></label><Button onClick={() => navigator.clipboard.writeText(copy).then(() => { setCopy(''); nav.say('Copied'); }, () => nav.say('Select the text and copy it yourself'))}>Copy</Button></Sheet>}
