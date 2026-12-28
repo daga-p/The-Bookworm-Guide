@@ -209,7 +209,7 @@ export function judge(s: State, b: Book): Pick {
   if (!why && shared.length && mine.length) why = 'You often read about ' + shared.map(lower).join(' and ');
   if (!why && top) why = `Number ${top.rank} in the ${genreName(top.g)} Top 100`;
   if (!why && mine[0]) why = 'A match for ' + genreName(mine[0]).toLowerCase();
-  return { book: b, why: why || 'A wild card, outside your usual genres', src, score };
+  return { book: b, why: why || (s.genres.length ? 'A wild card, outside your usual genres' : 'A popular pick to start with'), src, score };
 }
 
 /** What a young adult book loses with a reader who hasn't shown a taste for them */

@@ -42,6 +42,7 @@ final class Tests: XCTestCase {
         continueAfterFailure = false
         app.launch()
         text("The Bookworm Guide", wait: 120); sleep(4); shot("1 home from saved copy")
+        app.swipeUp(); app.swipeUp(); sleep(1); text("Want to read"); shot("1 home scrolled")
         tap("Settings"); shot("2 settings"); tap("Reading reminders")
         sleep(3); shot("3 permission")
         let allow = phone.buttons["Allow"]
