@@ -29,7 +29,7 @@ export function Icon({ d, size = 22, w = 1.8, fill }: { d: string; size?: number
 export const RATINGS: { r: Rating; name: string; d: string }[] = [{ r: 'loved', name: 'Loved it', d: ICON.heart }, { r: 'liked', name: 'Liked it', d: ICON.up }, { r: 'no', name: 'Not for me', d: ICON.down }];
 
 // ---- covers
-/** Preview builds ship covers as picture sheets: small ones of ten for every cover, and larger ones for covers shown large. Other builds load them from Open Library. */
+/** Preview builds ship covers as picture sheets: small ones of ten for the most used covers, and larger ones for the rest and for covers shown large. Other builds load them from Open Library. */
 interface Sheets { cols: number; rows: number; at: Record<string, [number, number]> }
 const BUNDLED = !!import.meta.env.VITE_BUNDLED_COVERS;
 let sheets: Sheets | undefined, small: Map<number, number> | undefined, coming: Promise<void> | undefined;
@@ -56,8 +56,9 @@ export function Cover({ b, w, h, r, className = '', style, alt, soft }: { soft?:
     return () => stops.forEach((f) => f());
   }, [near, c, big]); // eslint-disable-line
   const [, again] = useState(0);
-  useEffect(() => { if (BUNDLED && big && !sheets) void coming?.then(() => again(1)); }, [big]);
-  const s = big && near && c ? sheets?.at[c] : undefined;
+  const whole = big || n === undefined;
+  useEffect(() => { if (BUNDLED && whole && !sheets) void coming?.then(() => again(1)); }, [whole]);
+  const s = whole && near && c ? sheets?.at[c] : undefined;
   return (
     <span ref={box} className={`cv ${tint(b.id)} ${className}`} style={{ width: w, height: h ?? (w ? w * 1.5 : undefined), borderRadius: r, ...style }} role={alt ? 'img' : undefined} aria-label={alt} aria-hidden={alt ? undefined : true}>
       {!src && width >= 50 && <span className={width < 90 ? 'cv-t min' : 'cv-t'} style={{ fontSize: width < 90 ? 10 : Math.max(13, width / 8) }}>{b.t}</span>}
