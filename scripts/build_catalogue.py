@@ -102,6 +102,9 @@ def main():
     charts = [lists['best'][c]['rows'][:lists['best'][c]['top']] for c in ('uk', 'us')]
     both = [row(r[:3] + [''])['id'] for pair in zip(*charts) for r in pair]
     out['popular'] = [{'id': i, 'why': ''} for i in dict.fromkeys(both)][:20]
+    # Covers found by hand, for books whose own record has none or a wrong one
+    for i, c in json.load(open('data/covers.json')).items():
+        if i in books: books[i]['c'] = c
     for i, stars in json.load(open('data/ratings.json')).items():
         if i in books: books[i]['r'] = stars
     by_title = {b['t']: b for b in reversed(books.values())}; by_title.update({b['t'] + ' by ' + b['a']: b for b in books.values()})

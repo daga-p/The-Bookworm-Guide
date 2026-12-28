@@ -47,12 +47,18 @@ async function tidy() {
 }
 
 // ---- loading
+/** Some records hold a shop's tiny "No image available" picture. The book's own coloured cover is better. */
+export const isBlank = (bytes: number, w: number, h: number) => bytes < 3000 && w <= 60 && w > h;
+async function blank(b: Blob) {
+  if (b.size >= 3000) return false;
+  try { const i = await createImageBitmap(b), r = isBlank(b.size, i.width, i.height); i.close(); return r; } catch { return false; }
+}
 async function fetchOne(c: number, z: Size): Promise<Blob | null> {
   for (const url of addresses(c, z)) {
     try {
       const r = await fetch(url, { signal: AbortSignal.timeout(WAIT), credentials: 'omit' });
       if (!r.ok) continue;
-      const b = await r.blob(); if (b.type.startsWith('image/') && b.size > 500) return b;
+      const b = await r.blob(); if (b.type.startsWith('image/') && b.size > 500 && !await blank(b)) return b;
     } catch { /* the next address */ }
   }
   return null;

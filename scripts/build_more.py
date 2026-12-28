@@ -27,13 +27,14 @@ def main():
     about = {f[0]: f[2] for f in (l.rstrip('\n').split('\t') for l in open('data/more_about.txt', encoding='utf-8')) if len(f) == 3}
     ids, books = {b['id'] for b in cat}, []
     here = {key(b['t'], b['a']): b['id'] for b in cat}
+    covers = json.load(open('data/covers.json'))
     for b in src['books']:
         if b['id'] in ids or key(b['t'], b['a']) in here:
             if 's' in b: src['earlier'].setdefault(b['id'] if b['id'] in ids else here[key(b['t'], b['a'])], b['s'])
             continue
         text = b.get('sub') or []
         th = sorted((t for t in THEMES if any(THEMES[t].search(s) for s in text)), key=lambda t: -sum(1 for s in text if THEMES[t].search(s)))[:7]
-        out = {'id': b['id'], 't': b['t'], 'a': b['a'], 'y': b.get('y', 0), 'c': b['c'], 'p': b.get('p', 0), 'g': b['g'], 'th': th, 'r': b['r']}
+        out = {'id': b['id'], 't': b['t'], 'a': b['a'], 'y': b.get('y', 0), 'c': covers.get(b['id'], b['c']), 'p': b.get('p', 0), 'g': b['g'], 'th': th, 'r': b['r']}
         if 's' in b: out['s'] = b['s']
         if b['id'] in about: out['about'] = about[b['id']]
         books.append(out)
