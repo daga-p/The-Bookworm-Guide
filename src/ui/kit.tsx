@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { average, count } from '../lib/about';
+import { at, load, warm, whenNear } from '../lib/covers';
 import type { Book, Rating } from '../lib/types';
 import wormBar from '../assets/worm-bar.webp';
 import wormHappy from '../assets/worm-happy.webp';
@@ -28,25 +29,41 @@ export function Icon({ d, size = 22, w = 1.8, fill }: { d: string; size?: number
 export const RATINGS: { r: Rating; name: string; d: string }[] = [{ r: 'loved', name: 'Loved it', d: ICON.heart }, { r: 'liked', name: 'Liked it', d: ICON.up }, { r: 'no', name: 'Not for me', d: ICON.down }];
 
 // ---- covers
-/** Preview builds ship covers as picture sheets; other builds load them from Open Library. */
+/** Preview builds ship covers as picture sheets: small ones of ten for every cover, and larger ones for covers shown large. Other builds load them from Open Library. */
 interface Sheets { cols: number; rows: number; at: Record<string, [number, number]> }
-let sheets: Sheets | undefined;
+const BUNDLED = !!import.meta.env.VITE_BUNDLED_COVERS;
+let sheets: Sheets | undefined, small: Map<number, number> | undefined, coming: Promise<void> | undefined;
 export async function loadSheets() {
-  if (!import.meta.env.VITE_BUNDLED_COVERS) return;
-  try { sheets = await (await fetch('./covers/map.json')).json(); } catch { /* title covers are shown instead */ }
+  if (!BUNDLED) { warm(); return; }
+  coming = fetch('./covers/map.json').then((r) => r.json()).then((x) => { sheets = x; }).catch(() => { /* the small ones do */ });
+  try { small = new Map((await (await fetch('./c/order.json')).json() as number[]).map((c, i) => [c, i])); } catch { /* title covers are shown instead */ }
 }
+/** One picture out of a sheet */
+const cut = (url: string, cols: number, rows: number, n: number): CSSProperties => ({ backgroundImage: `url(${url})`, backgroundSize: `${cols * 100}% ${rows * 100}%`, backgroundPosition: `${(n % cols) / (cols - 1) * 100}% ${Math.floor(n / cols) / (rows - 1) * 100}%` });
 const tint = (id: string) => 't' + [...id].reduce((n, c) => (n * 31 + c.charCodeAt(0)) >>> 0, 7) % 5;
 
-/** A book's cover over a coloured cover with its title, which shows while the picture loads or if there is none */
-export function Cover({ b, w, h, r, className = '', style, alt }: { b: Book; w?: number; h?: number; r?: number; className?: string; style?: CSSProperties; alt?: string }) {
-  const [bad, setBad] = useState(false), [ok, setOk] = useState(false);
-  const s = b.c ? sheets?.at[b.c] : undefined;
-  const width = w ?? 110;
+/** A book's cover over a coloured cover with its title, which shows while the picture loads or if there is none. A soft one does with the small picture at any size. */
+export function Cover({ b, w, h, r, className = '', style, alt, soft }: { soft?: boolean; b: Book; w?: number; h?: number; r?: number; className?: string; style?: CSSProperties; alt?: string }) {
+  const width = w ?? 110, big = width > 130 && !soft, c = b.c, box = useRef<HTMLSpanElement>(null), n = c ? small?.get(c) : undefined;
+  const [got, setGot] = useState<{ c: number; src: string } | null>(null), [near, setNear] = useState(false);
+  const had = !BUNDLED && c ? (big && at(c, 'L')) || at(c, 'M') : undefined, src = got?.c === c ? got.src : had;
+  useEffect(() => { if (c && box.current) return whenNear(box.current, () => setNear(true)); }, [c]);
+  useEffect(() => {
+    if (BUNDLED || !near || !c) return;
+    const show = (x: string | null) => { if (x) setGot((g) => (big && g?.c === c && g.src === at(c, 'L') ? g : { c, src: x })); };
+    // A large cover starts from the small picture and sharpens
+    const stops = [load(c, 'M', show)]; if (big) stops.push(load(c, 'L', show));
+    return () => stops.forEach((f) => f());
+  }, [near, c, big]); // eslint-disable-line
+  const [, again] = useState(0);
+  useEffect(() => { if (BUNDLED && big && !sheets) void coming?.then(() => again(1)); }, [big]);
+  const s = big && near && c ? sheets?.at[c] : undefined;
   return (
-    <span className={`cv ${tint(b.id)} ${className}`} style={{ width: w, height: h ?? (w ? w * 1.5 : undefined), borderRadius: r, ...style }} role={alt ? 'img' : undefined} aria-label={alt} aria-hidden={alt ? undefined : true}>
-      {!s && !ok && width >= 50 && <span className={width < 90 ? 'cv-t min' : 'cv-t'} style={{ fontSize: width < 90 ? 10 : Math.max(13, width / 8) }}>{b.t}</span>}
-      {s ? <span className="cv-i" style={{ backgroundImage: `url(./covers/${s[0]}.webp)`, backgroundSize: `${sheets!.cols * 100}% ${sheets!.rows * 100}%`, backgroundPosition: `${(s[1] % sheets!.cols) / (sheets!.cols - 1) * 100}% ${Math.floor(s[1] / sheets!.cols) / (sheets!.rows - 1) * 100}%` }} />
-        : !!b.c && !bad && <img src={`https://covers.openlibrary.org/b/id/${b.c}-${width > 130 ? 'L' : 'M'}.jpg?default=false`} alt="" loading="lazy" decoding="async" draggable={false} onError={() => setBad(true)} onLoad={() => setOk(true)} style={{ opacity: ok ? 1 : 0 }} />}
+    <span ref={box} className={`cv ${tint(b.id)} ${className}`} style={{ width: w, height: h ?? (w ? w * 1.5 : undefined), borderRadius: r, ...style }} role={alt ? 'img' : undefined} aria-label={alt} aria-hidden={alt ? undefined : true}>
+      {!src && width >= 50 && <span className={width < 90 ? 'cv-t min' : 'cv-t'} style={{ fontSize: width < 90 ? 10 : Math.max(13, width / 8) }}>{b.t}</span>}
+      {n !== undefined && near && <span className="cv-i" style={cut(`./c/${Math.floor(n / 10)}.avif`, 5, 2, n % 10)} />}
+      {s && <span className="cv-i" style={cut(`./covers/${s[0]}.webp`, sheets!.cols, sheets!.rows, s[1])} />}
+      {src && <img className={src === had ? '' : 'in'} src={src} alt="" decoding="async" draggable={false} />}
     </span>
   );
 }
