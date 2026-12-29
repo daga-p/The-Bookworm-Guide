@@ -20,6 +20,8 @@ On a Mac: `npm run build && npx cap sync ios && npx cap open ios`. Without a Mac
 - **iPhone app** builds it for every pull request, walks through onboarding in a simulator and waits for a real reminder to arrive.
 - **Send to TestFlight** signs and uploads it. Start it by hand. The secrets it needs are listed at the top of `.github/workflows/testflight.yml`.
 
+The text, screenshots and age rating answers for the App Store page are in `store/`. The **App Store page** workflow shows what the draft page has now (`look`) or fills it in from there (`fill`). It never submits the app.
+
 ## How it is put together
 
 - React and TypeScript, built with Vite. Capacitor wraps the same code as an iPhone app, in `ios/`. Android can be added later with `npx cap add android`.
