@@ -38,7 +38,7 @@ export function Add({ q: start, now, onQ }: { q?: string; now?: boolean; onQ: (q
   const { books: here, as } = useMemo(() => {
     if (isbn) return { books: [bookByIsbn(isbn)].filter((b) => !!b), as: undefined };
     if (asked) return searchShelves(asked, Object.values(getState().own), altTitles);
-    return { books: rowsOf(getState(), 'popular').map((r) => r.book), as: undefined };
+    return { books: rowsOf(getState(), 'week').map((r) => r.book), as: undefined };
   }, [asked, isbn, known, ready]);
   const web = useWeb(term.length > 2 ? term : '', (page, signal) => searchOpenLibrary(term, page, signal), 450);
   const all = useMemo(() => (term ? join(here, web.books) : here), [here, web.books, term]);
@@ -57,7 +57,7 @@ export function Add({ q: start, now, onQ }: { q?: string; now?: boolean; onQ: (q
         {!term && !now && <button type="button" className="link" style={{ margin: '-8px 0' }} onClick={() => nav.go({ name: 'import' })}>Bring in books from another app</button>}
         {!!term && !!all.length && <p className="small" role="status">{as ? `Showing matches for “${as}”.` : web.more && web.state !== 'off' ? `${all.length.toLocaleString('en-GB')} so far. Keep scrolling for more.` : plural(all.length, 'book')}</p>}
         {people.map((x) => <button type="button" key={x.name} className="gl invite" onClick={() => { onQ(q); nav.go({ name: 'author', author: x.name }); }}><span><b>{x.name}</b>See all their books</span><Icon d={ICON.next} size={20} /></button>)}
-        {!term && <h2>Popular this week</h2>}
+        {!term && <h2>This week’s bestsellers</h2>}
         {!!all.length && <ul className="hits">{all.slice(0, list.n).map((b) => <BookRow key={b.id} b={b} now={now} leave={() => onQ(q)} />)}</ul>}
         {list.end}
         <p className="small" role="status">{!term ? '' : busy ? 'Looking further afield…' : web.state === 'off' && term.length > 2 && all.length ? 'These are the books stored in the app. Looking further needs a connection.' : ''}</p>

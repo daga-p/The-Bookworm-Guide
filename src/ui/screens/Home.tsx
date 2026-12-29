@@ -27,7 +27,7 @@ export function Home() {
   // The covers behind each tile are fetched now, so the next screen has them
   useEffect(() => {
     const c = (l: Book[]) => l.map((b) => b.c);
-    ahead(c([...five.map((p) => p.book), ...rowsOf(s, 'buzz').slice(0, 12).map((x) => x.book), ...rowsOf(s, 'popular').slice(0, 10).map((x) => x.book), ...s.want.slice(0, 12).flatMap((id) => bookOf(s, id) ?? []), ...list.slice(0, 24).flatMap((id) => catalogueBook(id) ?? [])]));
+    ahead(c([...five.map((p) => p.book), ...rowsOf(s, 'buzz').slice(0, 12).map((x) => x.book), ...rowsOf(s, 'week').slice(0, 10).map((x) => x.book), ...s.want.slice(0, 12).flatMap((id) => bookOf(s, id) ?? []), ...list.slice(0, 24).flatMap((id) => catalogueBook(id) ?? [])]));
     ahead(c(five.slice(0, 3).map((p) => p.book)), 'L');
   }, [five]); // eslint-disable-line
   return (
