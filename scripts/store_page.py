@@ -1,7 +1,8 @@
-"""Shows or fills in the draft App Store page from store/. usage: store_page.py look|fill
+"""Shows or fills in the draft App Store page from store/. usage: store_page.py look|fill|screenshots
 
+screenshots only replaces the screenshots, with the ones store_shots.js has made.
 It never submits anything to Apple and leaves these for a person: content rights, trader status, privacy answers,
-the reviewer's contact details, copyright, price, countries, screenshots and the build. It says if a reviewer contact exists
+the reviewer's contact details, copyright, price, countries and the build. It says if a reviewer contact exists
 but never prints it, because the logs of this repository are public."""
 import hashlib, json, os, pathlib, sys, time, urllib.error, urllib.request
 
@@ -101,7 +102,13 @@ def main(mode):
     show('Screenshots', {s['attributes']['screenshotDisplayType']: len(call('GET', f"/v1/appScreenshotSets/{s['id']}/appScreenshots")['data']) for s in sets})
     r = (review or {}).get('attributes', {})
     show('For the reviewer', {'notes': r.get('notes'), 'contact filled in': all(r.get(k) for k in ('contactFirstName', 'contactLastName', 'contactPhone', 'contactEmail'))})
-    if mode != 'fill': return print('\nNothing was changed.')
+    if mode == 'look': return print('\nNothing was changed.')
+    if mode == 'screenshots':
+        folders = sorted((ROOT / 'screenshots').glob('APP_*'))
+        if not folders: sys.exit('No screenshots in store/screenshots. Run store_shots.js first')
+        print()
+        for folder in folders: upload(sets, words['id'], folder.name, sorted(folder.glob('*.png')))
+        return print('Nothing else was changed, and nothing was submitted.')
 
     print('\nFilling in the draft')
     change('appInfoLocalizations', names['id'], page['info']); print('Name, subtitle and privacy address: done')
@@ -110,11 +117,9 @@ def main(mode):
     change('ageRatingDeclarations', age['id'], page['ageRating']); print('Age rating: done')
     notes = {'notes': page['reviewNotes'], 'demoAccountRequired': False}
     change('appStoreReviewDetails', review['id'], notes) if review else create('appStoreReviewDetails', notes, 'appStoreVersion', ('appStoreVersions', version['id'])); print('Note for the reviewer: done')
-    # Screenshots show book covers, which stay out of this public repository, so the folder is usually missing here
-    for folder in sorted((ROOT / 'screenshots').glob('APP_*')): upload(sets, words['id'], folder.name, sorted(folder.glob('*.jpg')))
     print(f"Apple's rating: {call('GET', f'/v1/apps/{app['id']}/appInfos')['data'][0]['attributes'].get('appStoreAgeRating')}\nNothing was submitted.")
 
 
 if __name__ == '__main__':
-    if sys.argv[1:] not in (['look'], ['fill']): sys.exit(__doc__)
+    if sys.argv[1:] not in (['look'], ['fill'], ['screenshots']): sys.exit(__doc__)
     main(sys.argv[1])
