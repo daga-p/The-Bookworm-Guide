@@ -1,0 +1,28 @@
+{"format": 1, "date": "2026-12-29", "shops": {
+ "uk": [
+  {"name": "Bookshop.org", "note": "Supports independent bookshops", "search": "https://uk.bookshop.org/search?keywords={q}"},
+  {"name": "Amazon", "note": "Opens in your browser", "search": "https://www.amazon.co.uk/s?k={q}&i=stripbooks"}
+ ],
+ "us": [
+  {"name": "Bookshop.org", "note": "Supports independent bookshops", "search": "https://bookshop.org/search?keywords={q}"},
+  {"name": "Amazon", "note": "Opens in your browser", "search": "https://www.amazon.com/s?k={q}&i=stripbooks"}
+ ],
+ "de": [
+  {"name": "genialokal", "note": "Orders through independent bookshops", "search": "https://www.genialokal.de/Suche/?q={q}"},
+  {"name": "Hugendubel", "note": "Bookshop chain", "search": "https://www.hugendubel.de/de/search/advanced?titles={title}"},
+  {"name": "Amazon", "note": "Opens in your browser", "search": "https://www.amazon.de/s?k={q}&i=stripbooks"}
+ ],
+ "es": [
+  {"name": "Casa del Libro", "note": "Bookshop chain", "search": "https://www.casadellibro.com/?query={q}"},
+  {"name": "Amazon", "note": "Opens in your browser", "search": "https://www.amazon.es/s?k={q}&i=stripbooks"}
+ ],
+ "fr": [
+  {"name": "Fnac", "note": "Bookshop chain", "search": "https://www.fnac.com/SearchResult/ResultList.aspx?Search={q}"},
+  {"name": "leslibraires.fr", "note": "Orders through independent bookshops", "search": "https://www.leslibraires.fr/recherche/?q={q}"},
+  {"name": "Amazon", "note": "Opens in your browser", "search": "https://www.amazon.fr/s?k={q}&i=stripbooks"}
+ ],
+ "pl": [
+  {"name": "Amazon.pl", "note": "Opens in your browser", "search": "https://www.amazon.pl/s?k={q}&i=stripbooks"},
+  {"name": "TaniaKsiazka", "note": "Online bookshop", "search": "https://www.taniaksiazka.pl/Szukaj/q-{q}"}
+ ]
+}}
