@@ -1,6 +1,7 @@
 """Pack downloaded covers into picture sheets, for preview builds that can't load pictures from Open Library.
 
-Usage: python3 scripts/build_cover_sheets.py COVER_FOLDER OUT_FOLDER [--more]
+Usage: python3 scripts/build_cover_sheets.py COVER_FOLDER OUT_FOLDER [--add | --more]
+--add keeps the sheets already in OUT_FOLDER and adds the built-in books' covers that they lack.
 --more keeps the sheets already in OUT_FOLDER and adds, in a smaller size, the covers of books from src/data/more.json and yearly.json.
 Packs every cover the folder has for the built-in books, then for the most read books in search.
 """
@@ -10,7 +11,7 @@ from PIL import Image, ImageOps
 
 COLS, ROWS, W, H = 5, 4, 300, 450
 src, out = sys.argv[1:3]
-MORE = '--more' in sys.argv
+MORE, ADD = '--more' in sys.argv, '--add' in sys.argv
 if MORE: W, H = 180, 270
 
 
@@ -31,8 +32,8 @@ if __name__ == '__main__':
     found = [int(l.split('\t')[4] or 0) for l in open('src/data/shelves.txt').read().split('\n')[:3000] if l.count('\t') > 3]
     wanted = [books[i]['c'] for i in order]
     at = {}
-    if MORE:
-        at = json.load(open(f'{out}/map.json'))['at']; wanted = [b['c'] for f in ('more', 'yearly') for b in json.load(open(f'src/data/{f}.json'))['books']]
+    if MORE or ADD: at = json.load(open(f'{out}/map.json'))['at']
+    if MORE: wanted = [b['c'] for f in ('more', 'yearly') for b in json.load(open(f'src/data/{f}.json'))['books']]
     first = 1 + max((v[0] for v in at.values()), default=-1)
     ids = [c for c in dict.fromkeys(wanted) if c and str(c) not in at and good(c)]
     n = COLS * ROWS; jobs = [(first + k // n, ids[k:k + n]) for k in range(0, len(ids), n)]

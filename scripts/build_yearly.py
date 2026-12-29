@@ -22,7 +22,7 @@ def main():
     app = [b for f in ('catalogue', 'more') for b in json.load(open(f'src/data/{f}.json'))['books']]
     by_key, by_id = {}, {b['id']: b for b in app}
     for b in app: by_key.setdefault(key(b['t'], b['a']), b['id'])
-    books, years = {}, {}
+    books, years, covers = {}, {}, json.load(open('data/covers.json'))
     for year, genres in lists.items():
         years[year] = {}
         for name, rows in genres.items():
@@ -33,7 +33,7 @@ def main():
                 if bid not in by_id:
                     text = d.get('sub') or []
                     th = sorted((t for t in THEMES if any(THEMES[t].search(s) for s in text)), key=lambda t: -sum(1 for s in text if THEMES[t].search(s)))[:7]
-                    b = books.setdefault(bid, {'id': bid, 't': r['title'], 'a': r['author'], 'y': d.get('y', 0), 'c': d.get('c', 0), 'p': d.get('p', 0), 'g': [], 'th': th, 'r': d.get('r', [0] * 5)})
+                    b = books.setdefault(bid, {'id': bid, 't': r['title'], 'a': r['author'], 'y': d.get('y', 0), 'c': covers.get(bid, d.get('c', 0)), 'p': d.get('p', 0), 'g': [], 'th': th, 'r': d.get('r', [0] * 5)})
                     if g not in b['g']: b['g'].append(g)
                     if text := about.pop(r['title'] + '|' + r['author'], None): b['about'] = text
                 if bid in (x['id'] for x in out): raise SystemExit(f'{year} {name}: {r["title"]} is listed twice')

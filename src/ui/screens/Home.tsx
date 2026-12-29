@@ -1,5 +1,6 @@
-import type { CSSProperties } from 'react';
+import { useEffect, type CSSProperties } from 'react';
 import { GENRES, TOP, catalogueBook, genreName } from '../../lib/catalogue';
+import { ahead } from '../../lib/covers';
 import { DAYS, clock } from '../../lib/reminders';
 import { bookOf, useStore, week } from '../../lib/store';
 import type { Book } from '../../lib/types';
@@ -23,6 +24,12 @@ export function Home() {
   const want = pictured(s.want.map((id) => bookOf(s, id)).filter(fine)).slice(0, 4), read = Object.keys(s.read).length;
   const buzz = pictured(rowsOf(s, 'buzz').map((x) => x.book).filter(fine)).slice(0, 3);
   const genre = s.genres[0] ?? GENRES[0].id, list = TOP[genre], ticked = list.filter((id) => s.read[id]).length;
+  // The covers behind each tile are fetched now, so the next screen has them
+  useEffect(() => {
+    const c = (l: Book[]) => l.map((b) => b.c);
+    ahead(c([...five.map((p) => p.book), ...rowsOf(s, 'buzz').slice(0, 12).map((x) => x.book), ...rowsOf(s, 'popular').slice(0, 10).map((x) => x.book), ...s.want.slice(0, 12).flatMap((id) => bookOf(s, id) ?? []), ...list.slice(0, 24).flatMap((id) => catalogueBook(id) ?? [])]));
+    ahead(c(five.slice(0, 3).map((p) => p.book)), 'L');
+  }, [five]); // eslint-disable-line
   return (
     <>
       <TabTop />
@@ -31,7 +38,7 @@ export function Home() {
         {!s.genres.length && <button type="button" className="gl invite" onClick={() => nav.go({ name: 'genres' })}><span>These are popular picks. Tell us your taste for better ones.</span><b className="go">Start</b></button>}
         <div className="bento">
           <button type="button" className="bt hero" onClick={() => nav.reset({ name: 'next' })}>
-            <span className="glow" aria-hidden="true"><Cover b={top.book} w={390} /></span>
+            <span className="glow" aria-hidden="true"><Cover b={top.book} w={110} /></span>
             <span className="say"><b>Next read</b><span><strong>{top.book.t}</strong><span className="by">{top.book.a}</span><span>{top.why}</span><Score b={top.book} small /></span></span>
             <Pile books={five.slice(0, 3).map((p) => p.book)} w={114} r={10} />
           </button>
