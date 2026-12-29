@@ -1,9 +1,9 @@
 import { useMemo, useRef, useState } from 'react';
 import { LISTS, bestRank, genreName } from '../../lib/catalogue';
 import { useAbout } from '../../lib/about';
-import { choose, mix, unreadTop, type Length, type Mood, type Pick } from '../../lib/recommend';
+import { choose, mix, shuffle, unreadTop, type Length, type Mood, type Pick } from '../../lib/recommend';
 import { COUNTRIES } from '../../lib/shops';
-import { bookOf, useStore } from '../../lib/store';
+import { bookOf, update, useStore } from '../../lib/store';
 import type { Book, State } from '../../lib/types';
 import { Button, Cover, ICON, Icon, Score, Segments, Worm } from '../kit';
 import { useNav } from '../nav';
@@ -54,13 +54,13 @@ export function rowsOf(s: State, list: Rows): { book: Book; why: string }[] {
 }
 export const topLine = (b: Book) => { const t = bestRank.get(b.id); return t ? `Number ${t.rank} in ${genreName(t.g)}` : b.a; };
 
-export function Shelf({ title, onAll, items }: { title: string; onAll: () => void; items: { book: Book; why: string }[] }) {
+export function Shelf({ title, onAll, items }: { title: string; onAll: () => void; items: { book: Book; why: string; rank?: number }[] }) {
   const nav = useNav();
   if (!items.length) return null;
   return (
     <section className="shelf">
       <button type="button" onClick={onAll}>{title}<Icon d={ICON.next} size={20} w={2.2} /></button>
-      <div className="row">{items.map(({ book, why }) => <button type="button" key={book.id} className="bk" aria-label={`${book.t} by ${book.a}. ${why}`} onClick={() => nav.open(book)}><Cover b={book} w={124} /><span>{why || book.t}<Score b={book} small /></span></button>)}</div>
+      <div className="row">{items.map(({ book, why, rank }) => <button type="button" key={book.id} className="bk" aria-label={`${rank ? `Number ${rank}, ` : ''}${book.t} by ${book.a}. ${why}`} onClick={() => nav.open(book)}><Cover b={book} w={124} /><span>{rank && <i className="pos">{rank}</i>}{why || book.t}<Score b={book} small /></span></button>)}</div>
     </section>
   );
 }
@@ -69,19 +69,20 @@ export function Shelf({ title, onAll, items }: { title: string; onAll: () => voi
 export function useFive(s: State): Pick[] {
   const held = useRef<Pick[]>([]);
   return useMemo(() => (held.current = mix(s, held.current)),
-    [s.read, s.off, s.avoid, s.genres, s.authors, s.current, s.country]); // eslint-disable-line
+    [s.read, s.off, s.avoid, s.genres, s.authors, s.current, s.country, s.shown]); // eslint-disable-line
 }
 
 export function NextRead({ at, setAt, first }: { at: number; setAt: (i: number) => void; first?: boolean }) {
   const nav = useNav(), s = useStore();
   const picks = useFive(s);
+  const again = () => { update((st) => shuffle(st, picks)); setAt(0); };
   const i = Math.min(at, picks.length - 1), p = picks[i], shelf = useShelf(p.book);
   const tops = useMemo(() => unreadTop(s, picks.map((x) => x.book.id)), [s, picks]);
   return (
     <>
     <TabTop />
     <div className="sc under" style={{ gap: 18 }}>
-      <div className="head"><h1 className={first ? 's' : ''}>{first ? 'Your first match' : 'Next read'}</h1><button type="button" className="pill gl with" onClick={() => nav.go({ name: 'choose' })}><Icon d={ICON.shuffle} size={18} />Pick for me</button></div>
+      <div className="head"><h1 className={first ? 's' : ''}>{first ? 'Your first match' : 'Next read'}</h1><button type="button" className="pill gl with" aria-label="Shuffle, for new suggestions" onClick={again}><Icon d={ICON.shuffle} size={18} />Shuffle</button></div>
       {!s.genres.length && <button type="button" className="gl invite" onClick={() => nav.go({ name: 'genres' })}><Worm pose="read" w={72} /><span><b>Make these yours</b>Tell us what you like in five quick steps.</span><Icon d={ICON.next} size={20} /></button>}
       <Deck picks={picks} i={i} onMove={setAt} />
       <div className="stack c pick" style={{ gap: 6 }} aria-live="polite"><h2>{p.book.t}</h2><span>{p.book.a}</span><Score b={p.book} /><Why p={p} /></div>
@@ -94,10 +95,7 @@ export function NextRead({ at, setAt, first }: { at: number; setAt: (i: number) 
       <div className="stack" style={{ gap: 28, paddingTop: 14 }}>
         <Shelf title="Unread from your Top 100s" onAll={() => nav.go({ name: 'tops' })} items={tops.map((book) => ({ book, why: topLine(book) }))} />
         <Shelf title="Buzzing now" onAll={() => nav.go({ name: 'charts', list: 'buzz' })} items={rowsOf(s, 'buzz').slice(0, 15)} />
-        <section className="shelf">
-          <button type="button" onClick={() => nav.go({ name: 'charts', list: 'best' })}>This week’s bestsellers in {COUNTRIES[s.country].the}<Icon d={ICON.next} size={20} w={2.2} /></button>
-          <div className="row" style={{ paddingBottom: 14 }}>{rowsOf(s, 'week').slice(0, 10).map(({ book }, k) => <button type="button" key={book.id} className="rank" aria-label={`${LISTS.best[s.country].ranked ? `Number ${k + 1}, ` : ''}${book.t} by ${book.a}`} onClick={() => nav.open(book)}>{LISTS.best[s.country].ranked && <i>{k + 1}</i>}<Cover b={book} w={112} /><Score b={book} small /></button>)}</div>
-        </section>
+        <Shelf title={`This week’s bestsellers in ${COUNTRIES[s.country].the}`} onAll={() => nav.go({ name: 'charts', list: 'best' })} items={rowsOf(s, 'week').slice(0, 15).map(({ book }, k) => ({ book, why: book.a, rank: LISTS.best[s.country].ranked ? k + 1 : undefined }))} />
       </div>
     </div>
     </>

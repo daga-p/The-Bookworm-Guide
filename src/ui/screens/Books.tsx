@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { GENRES, TOP, catalogueBook, genreName } from '../../lib/catalogue';
+import { GENRES, TOP, catalogueBook, facesOf, genreName, topName } from '../../lib/catalogue';
 import { average, count, useAbout } from '../../lib/about';
 import { follow, judge, moodOf } from '../../lib/recommend';
 import { bookOf, finishCurrent, getState, logDay, putBack, setPage, setTotal, update, useStore, week } from '../../lib/store';
@@ -16,14 +16,13 @@ export const rateName = (r: Rate) => RATINGS.find((x) => x.r === r)?.name ?? 'Re
 
 export function Tops() {
   const nav = useNav(), s = useStore();
-  const order = [...GENRES].sort((a, b) => +s.genres.includes(b.id) - +s.genres.includes(a.id));
   return (
     <><TabTop />
     <div className="sc under">
-      <h1>Top 100</h1><p className="lead">A hundred books for every genre, and its bestsellers year by year. Mark what you’ve read and we’ll suggest the rest.</p>
-      <div className="two">{order.map((g) => {
-        const n = TOP[g.id].filter((id) => s.read[id]).length, i = GENRES.indexOf(g);
-        return <button type="button" key={g.id} className={`tile tall t${(i * 2 + (i >> 2)) % 5}`} onClick={() => nav.go({ name: 'toplist', genre: g.id })}><b>{g.name}</b><Cover b={catalogueBook(TOP[g.id][0])!} w={80} /><span className="n" style={{ '--w': n + '%' } as React.CSSProperties}>{n} of 100<i /></span></button>;
+      <h1>Top 100</h1><p className="lead">A hundred books for every genre, two hundred classics, and bestsellers year by year. Mark what you’ve read and we’ll suggest the rest.</p>
+      <div className="two">{GENRES.map((g, i) => {
+        const list = TOP[g.id], n = list.filter((id) => s.read[id]).length, wide = g.id === 'classics';
+        return <button type="button" key={g.id} className={`tile tall t${(i * 2 + (i >> 2)) % 5} ${wide ? 'wide' : ''}`} onClick={() => nav.go({ name: 'toplist', genre: g.id })}><b>{g.name}</b>{facesOf(g.id).map((b, k) => <Cover key={b.id} b={b} w={80} style={{ '--i': k } as React.CSSProperties} />)}<span className="n" style={{ '--w': n / list.length * 100 + '%' } as React.CSSProperties}>{n} of {list.length}<i /></span></button>;
       })}</div>
     </div></>
   );
@@ -37,7 +36,7 @@ export function TopList({ genre, yearly, onView }: { genre: GenreId; yearly?: bo
     <>
       <BackTop />
       <div className="sc under">
-        <h1 className="s">{years ? genreName(genre) : `${genreName(genre)} Top 100`}</h1>
+        <h1 className="s">{years ? genreName(genre) : topName(genre)}</h1>
         {years && <Segments label="List" value={yearly ? 'years' : 'top'} onPick={(v) => onView(v === 'years')} items={[{ id: 'top', name: 'Top 100' }, { id: 'years', name: 'Bestsellers by year' }]} />}
         {years && yearly ? <Years genre={genre} /> : <Hundred genre={genre} />}
       </div>
@@ -47,16 +46,16 @@ export function TopList({ genre, yearly, onView }: { genre: GenreId; yearly?: bo
 
 function Hundred({ genre }: { genre: GenreId }) {
   const s = useStore(), [show, setShow] = useState<Show>('all');
-  const n = TOP[genre].filter((id) => s.read[id]).length;
+  const n = TOP[genre].filter((id) => s.read[id]).length, of = TOP[genre].length;
   // Chosen when the filter is picked, so a book doesn't vanish from under the reader's thumb when it's marked
   const rows = useMemo(() => TOP[genre].map((id, i) => ({ b: catalogueBook(id)!, i, on: !!getState().read[id] })).filter((x) => show === 'all' || (show === 'read') === x.on), [genre, show]);
   return (
     <>
-        <div style={{ display: 'flex', alignItems: 'flex-end', gap: 12, marginTop: 4 }}><span style={{ fontSize: 88, lineHeight: 0.8, fontWeight: 600, letterSpacing: '-.06em', marginLeft: -4 }}>{n}</span><span style={{ fontSize: 17, lineHeight: 1.25, fontWeight: 500 }}>of 100<br />read so far</span></div>
-        <div style={{ margin: '8px 0' }}><WormBar frac={n / 100} /></div>
+        <div style={{ display: 'flex', alignItems: 'flex-end', gap: 12, marginTop: 4 }}><span style={{ fontSize: 88, lineHeight: 0.8, fontWeight: 600, letterSpacing: '-.06em', marginLeft: -4 }}>{n}</span><span style={{ fontSize: 17, lineHeight: 1.25, fontWeight: 500 }}>of {of}<br />read so far</span></div>
+        <div style={{ margin: '8px 0' }}><WormBar frac={n / of} /></div>
         <Segments<Show> label="Show" value={show} onPick={setShow} items={[{ id: 'all', name: 'All' }, { id: 'todo', name: 'Not read' }, { id: 'read', name: 'Read' }]} />
         <ul className="hits">{rows.map(({ b, i }) => <BookRow key={b.id} b={b} rank={i + 1} />)}</ul>
-        {!rows.length && <p className="lead">{show === 'read' ? 'Nothing here yet. Tap Already read on any book you know.' : 'You’ve read all hundred.'}</p>}
+        {!rows.length && <p className="lead">{show === 'read' ? 'Nothing here yet. Tap Already read on any book you know.' : 'You’ve read them all.'}</p>}
     </>
   );
 }

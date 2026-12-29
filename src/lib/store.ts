@@ -12,7 +12,7 @@ export const guessCountry = (lang = typeof navigator === 'undefined' ? 'en-GB' :
 };
 
 export const fresh = (): State => ({
-  v: 1, onboarded: false, goal: '', genres: [], authors: [], read: {}, want: [], off: [], turned: {}, avoid: { authors: [], genres: [], maxPages: 0 },
+  v: 1, onboarded: false, goal: '', genres: [], authors: [], read: {}, want: [], off: [], turned: {}, avoid: { authors: [], genres: [], maxPages: 0 }, shown: [],
   current: '', progress: {}, days: [], reminders: { on: false, days: [1, 3, 6], time: '21:30' }, country: guessCountry(), shop: '', theme: 'dark', own: {},
 });
 

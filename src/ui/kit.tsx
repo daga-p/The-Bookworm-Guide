@@ -61,7 +61,7 @@ export function Cover({ b, w, h, r, className = '', style, alt, soft }: { soft?:
   const s = whole && near && c ? sheets?.at[c] : undefined;
   return (
     <span ref={box} className={`cv ${tint(b.id)} ${className}`} style={{ width: w, height: h ?? (w ? w * 1.5 : undefined), borderRadius: r, ...style }} role={alt ? 'img' : undefined} aria-label={alt} aria-hidden={alt ? undefined : true}>
-      {!src && width >= 50 && <span className={width < 90 ? 'cv-t min' : 'cv-t'} style={{ fontSize: width < 90 ? 10 : Math.max(13, width / 8) }}>{b.t}</span>}
+      {!src && width >= 50 && <span className={width < 90 ? 'cv-t min' : 'cv-t'} style={{ fontSize: width < 90 ? 10 : Math.max(13, width / 8) }}><span>{b.t}</span>{width >= 90 && <small>{b.a}</small>}</span>}
       {n !== undefined && near && <span className="cv-i" style={cut(`./c/${Math.floor(n / 10)}.avif`, 5, 2, n % 10)} />}
       {s && <span className="cv-i" style={cut(`./covers/${s[0]}.webp`, sheets!.cols, sheets!.rows, s[1])} />}
       {src && <img className={src === had ? '' : 'in'} src={src} alt="" decoding="async" draggable={false} />}

@@ -7,7 +7,7 @@ import thisWeek from '../feed/week.json';
 import { authorsNamed, booksBy, fill, join, readLine, searchShelves } from '../src/lib/shelves';
 import { BOOKS, GENRES, LISTS, TOP, catalogueBook, findSame, isBuiltIn, searchCatalogue, seriesOf } from '../src/lib/catalogue';
 import { readFeed, refreshFeed } from '../src/lib/feed';
-import { choose, follow, judge, likeness, mix, ranked, tasteOf, unreadTop, varied } from '../src/lib/recommend';
+import { choose, follow, judge, likeness, mix, shuffle, ranked, tasteOf, unreadTop, varied } from '../src/lib/recommend';
 import { messages, plan, reminderBook } from '../src/lib/reminders';
 import { COUNTRIES, shopLink } from '../src/lib/shops';
 import { hasYears, isYearly, loadYearly, yearsOf } from '../src/lib/yearly';
@@ -20,9 +20,9 @@ const reader = (x: Partial<State> = {}): State => ({ ...fresh(), genres: ['fanta
 const smut = catalogueBook(TOP.smut[0])!;
 
 describe('catalogue', () => {
-  it('has 100 known, different books in all 17 lists', () => {
+  it('has 100 known, different books in all 17 lists, and 200 in Classics', () => {
     expect(GENRES).toHaveLength(17);
-    for (const g of GENRES) { expect(new Set(TOP[g.id]).size).toBe(100); expect(TOP[g.id].every(catalogueBook)).toBe(true); }
+    for (const g of GENRES) { expect(new Set(TOP[g.id]).size).toBe(g.id === 'classics' ? 200 : 100); expect(TOP[g.id].every(catalogueBook)).toBe(true); }
   });
   it('has every book named in the weekly lists', () => {
     for (const r of [...LISTS.buzz, ...LISTS.popular, ...Object.values(LISTS.best).flatMap((b) => b.rows)]) expect(catalogueBook(r.id), r.id).toBeTruthy();
@@ -121,7 +121,7 @@ describe('the five matches', () => {
     for (const country of Object.keys(COUNTRIES) as State['country'][]) for (const genres of [['crime', 'romance'], ['fantasy', 'sf'], ['literary', 'historical']] as State['genres'][]) {
       const five = mix(reader({ genres, country })), from = five.map((p) => p.from), now = five.find((p) => p.from === 'now'), top = five.find((p) => p.from === 'top')!;
       expect(five).toHaveLength(5); expect(new Set(five.map((p) => p.book.a)).size).toBe(5);
-      expect(from.filter((f) => f === 'taste').length).toBeGreaterThanOrEqual(3); expect(top.why).toMatch(/^Number \d+ in the .+ Top 100$/);
+      expect(from.filter((f) => f === 'taste').length).toBeGreaterThanOrEqual(3); expect(top.why).toMatch(/^Number \d+ in the .+ Top \d+$/);
       if (now) { expect(now.why).toMatch(/bestseller in|Buzzing/); expect([...LISTS.buzz, ...LISTS.best[country].rows].some((r) => r.id === now.book.id)).toBe(true); }
       expect(five.every((p) => p.from === 'taste' || p.book.g.some((g) => genres.includes(g)))).toBe(true);
     }
@@ -137,6 +137,15 @@ describe('the five matches', () => {
   it('stay in place while they fit, and only the one acted on is replaced', () => {
     const s = reader(), first = mix(s), s2 = refuse(s, first[2].book), then = mix(s2, first);
     expect(next(s2, then)).not.toContain(first[2].book.id); expect(then.filter((p, i) => p.book.id === first[i].book.id).length).toBeGreaterThanOrEqual(3);
+  });
+  it('are all new after each shuffle, still suit the reader, and count as nothing said about them', () => {
+    let s = rateBook(reader({ genres: ['fantasy', 'crime'] }), circe, 'loved'), five = mix(s); const seen = new Set(five.map((p) => p.book.id));
+    for (let i = 0; i < 15; i++) {
+      s = shuffle(s, five); five = mix(s, five); expect(five).toHaveLength(5);
+      for (const p of five) { expect(seen.has(p.book.id), p.book.t).toBe(false); seen.add(p.book.id); }
+      expect(five.filter((p) => p.book.g.some((g) => g === 'fantasy' || g === 'crime')).length).toBeGreaterThanOrEqual(3);
+    }
+    expect(s.off).toEqual([]); for (let i = 0; i < 30; i++) s = shuffle(s, five = mix(s, five)); expect(s.shown).toHaveLength(100); expect(five).toHaveLength(5);
   });
   it('offer a series from its first book, then the next one, and stop when it is not liked', () => {
     const vols = BOOKS.filter((b) => seriesOf(b)?.[0] === 'The Expanse').sort((a, b) => seriesOf(a)![1] - seriesOf(b)![1]), offered = (s: State) => ranked(s).map((p) => p.book.id).filter((id) => vols.some((v) => v.id === id));

@@ -102,6 +102,9 @@ def main():
     charts = [lists['best'][c]['rows'][:lists['best'][c]['top']] for c in ('uk', 'us')]
     both = [row(r[:3] + [''])['id'] for pair in zip(*charts) for r in pair]
     out['popular'] = [{'id': i, 'why': ''} for i in dict.fromkeys(both)][:20]
+    # A book that moves here from the wider list keeps the genres it had there
+    for r in json.load(open('data/more.json'))['books']:
+        if r['id'] in books: b = books[r['id']]; b['g'] += [g for g in r['g'] if g not in b['g']]
     # Covers found by hand, for books whose own record has none or a wrong one
     for i, c in json.load(open('data/covers.json')).items():
         if i in books: books[i]['c'] = c
