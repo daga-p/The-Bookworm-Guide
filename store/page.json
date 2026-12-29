@@ -1,0 +1,46 @@
+{
+  "info": {
+    "name": "The Bookworm Guide",
+    "subtitle": "Find and track your next read",
+    "privacyPolicyUrl": "https://bookwormguide.netlify.app/privacy"
+  },
+  "categories": {
+    "primary": "BOOKS",
+    "secondary": "LIFESTYLE"
+  },
+  "version": {
+    "description": "Finished a great book and not sure what’s next? The Bookworm Guide suggests books that fit your taste, and tells you why each one is there.\n\nTELL IT WHAT YOU LOVE\nPick your favourite genres and authors, then tick off the books you’ve read. The more you add, the better it knows you.\n\nGET YOUR NEXT READ\nSee suggestions based on your own reading, on what’s popular in your country, and on the Top 100s. Not for you? Say so, and it learns. Or shuffle for five new ones.\n\nWORK THROUGH THE TOP 100s\nBrowse 17 genres, from crime and romantasy to manga and witty reads. Each has its own Top 100, and Classics has 200. There are bestsellers by year too.\n\nKEEP TRACK\nLog your pages, see your reading days and keep a list of what you want to read. A friendly bookworm shows how far you’ve got.\n\nFIND ANY BOOK\nSearch by title or author, or scan the barcode on the back.\n\nREMINDERS THAT FIT YOU\nChoose the days and time for a gentle nudge to read.\n\nPRIVATE BY DESIGN\nThere’s no account and no advertising. Your books and ratings stay on your phone.\n\nBOOKSHOPS NEAR YOU\nOpen a book at a shop in the UK, USA, Spain, France, Germany or Poland. We may earn a commission if you buy. It never changes what we suggest.\n\nThe app is in English.",
+    "keywords": "reading,tracker,books,log,tbr,library,novels,bestsellers,fantasy,romance,classics,recommendations",
+    "promotionalText": "Tell the app what you love and what you’ve read. It suggests your next book and tells you why. No account, and your reading stays on your phone.",
+    "supportUrl": "https://bookwormguide.netlify.app/support",
+    "marketingUrl": "https://bookwormguide.netlify.app"
+  },
+  "reviewNotes": "The Bookworm Guide helps readers choose and track books. No sign-in is needed. To try it, tap Get started, pick a few genres and continue to the first suggestions. Everything the reader enters is stored on the device. The camera is used only to scan a book’s barcode: tap the search bar, then the scan icon. “Get the book” opens a bookshop in the browser. The app sells nothing itself. Some books in the romance and Smut lists are for adults. The app shows short descriptions of them, with no excerpts or explicit text.",
+  "ageRating": {
+    "matureOrSuggestiveThemes": "FREQUENT",
+    "sexualContentOrNudity": "INFREQUENT",
+    "sexualContentGraphicAndNudity": "NONE",
+    "horrorOrFearThemes": "FREQUENT",
+    "violenceRealistic": "INFREQUENT",
+    "violenceRealisticProlongedGraphicOrSadistic": "NONE",
+    "violenceCartoonOrFantasy": "INFREQUENT",
+    "gunsOrOtherWeapons": "INFREQUENT",
+    "alcoholTobaccoOrDrugUseOrReferences": "INFREQUENT",
+    "profanityOrCrudeHumor": "INFREQUENT",
+    "medicalOrTreatmentInformation": "NONE",
+    "healthOrWellnessTopics": true,
+    "contests": "NONE",
+    "gambling": false,
+    "gamblingSimulated": "NONE",
+    "lootBox": false,
+    "datingAndRelationships": false,
+    "messagingAndChat": false,
+    "userGeneratedContent": false,
+    "socialMedia": false,
+    "sharedLocation": false,
+    "unrestrictedWebAccess": false,
+    "advertising": false,
+    "parentalControls": false,
+    "ageAssurance": false
+  }
+}

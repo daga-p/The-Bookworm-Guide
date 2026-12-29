@@ -1,0 +1,24 @@
+# Shows or fills in the draft App Store page from store/. Started by hand only. It never submits the app to Apple.
+# Uses the same App Store Connect key as testflight.yml. The log is public, so the script prints no contact details.
+name: App Store page
+on:
+  workflow_dispatch:
+    inputs:
+      mode: { description: Look at the page or fill it in, type: choice, options: [look, fill], default: look }
+permissions: { contents: read }
+concurrency: { group: store-page }
+jobs:
+  page:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with: { python-version: '3.13' }
+      - run: pip install 'pyjwt[crypto]==2.*'
+      - run: python3 scripts/store_page.py "$MODE"
+        env:
+          MODE: ${{ inputs.mode }}
+          ISSUER: ${{ secrets.ASC_ISSUER_ID }}
+          KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          P8: ${{ secrets.ASC_KEY_P8 }}
