@@ -1,7 +1,7 @@
 """Shows or fills in the draft App Store page from store/. usage: store_page.py look|fill
 
 It never submits anything to Apple and leaves these for a person: content rights, trader status, privacy answers,
-the reviewer's contact details, copyright, price, countries and the build. It says if a reviewer contact exists
+the reviewer's contact details, copyright, price, countries, screenshots and the build. It says if a reviewer contact exists
 but never prints it, because the logs of this repository are public."""
 import hashlib, json, os, pathlib, sys, time, urllib.error, urllib.request
 
@@ -110,7 +110,8 @@ def main(mode):
     change('ageRatingDeclarations', age['id'], page['ageRating']); print('Age rating: done')
     notes = {'notes': page['reviewNotes'], 'demoAccountRequired': False}
     change('appStoreReviewDetails', review['id'], notes) if review else create('appStoreReviewDetails', notes, 'appStoreVersion', ('appStoreVersions', version['id'])); print('Note for the reviewer: done')
-    for folder in sorted((ROOT / 'screenshots').iterdir()): upload(sets, words['id'], folder.name, sorted(folder.glob('*.jpg')))
+    # Screenshots show book covers, which stay out of this public repository, so the folder is usually missing here
+    for folder in sorted((ROOT / 'screenshots').glob('APP_*')): upload(sets, words['id'], folder.name, sorted(folder.glob('*.jpg')))
     print(f"Apple's rating: {call('GET', f'/v1/apps/{app['id']}/appInfos')['data'][0]['attributes'].get('appStoreAgeRating')}\nNothing was submitted.")
 
 
