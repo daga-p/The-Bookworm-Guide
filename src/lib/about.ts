@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { BOOKS, TOP, genreName, seriesOf } from './catalogue';
+import { BOOKS, TOP, genreKind, seriesOf } from './catalogue';
 import type { Book } from './types';
 
 /** What the book is about, and how readers rated it: number of 1, 2, 3, 4 and 5 star ratings */
@@ -16,7 +16,7 @@ for (const b of BOOKS) if (listed.has(b.id) && count({ stars: b.r ?? [] }) >= co
 export function outline(b: Book): string {
   const at = seriesOf(b), th = b.th.slice(0, 3).map(lower);
   const themes = th.length > 1 ? th.slice(0, -1).join(', ') + ' and ' + th[th.length - 1] : th[0];
-  const other = famous.get(b.a), genre = b.g[0] && genreName(b.g[0]);
+  const other = famous.get(b.a), genre = b.g[0] && genreKind(b.g[0]);
   return [at && `Book ${at[1]} in the series ${at[0]}.`, genre && themes ? `${genre}, with themes of ${themes}.` : genre && other && other.id !== b.id ? `${genre} by the author of ${other.t}.` : ''].filter(Boolean).join(' ');
 }
 

@@ -1,15 +1,17 @@
 import { useMemo, useRef, useState } from 'react';
 import { LISTS, bestRank, genreName } from '../../lib/catalogue';
 import { useAbout } from '../../lib/about';
-import { choose, mix, unreadTop, type Length, type Mood, type Pick } from '../../lib/recommend';
+import { choose, mix, shuffle, unreadTop, type Length, type Mood, type Pick } from '../../lib/recommend';
 import { COUNTRIES } from '../../lib/shops';
-import { bookOf, useStore } from '../../lib/store';
+import { bookOf, update, useStore } from '../../lib/store';
 import type { Book, State } from '../../lib/types';
 import { Button, Cover, ICON, Icon, Score, Segments, Worm } from '../kit';
 import { useNav } from '../nav';
 import { BackTop, BookRow, ShelfButtons, TabTop, useShelf } from '../shelf';
 
-export type ListName = 'buzz' | 'best' | 'popular';
+/** 'week' and 'earlier' are the two halves of the bestsellers: this week's chart, then other recent ones */
+export type ListName = 'buzz' | 'best';
+type Rows = 'buzz' | 'week' | 'earlier';
 
 export const Why = ({ p }: { p: Pick }) => <span className="why">{p.src && <Cover b={p.src} w={22} r={4} />}<span>{p.why}</span></span>;
 
@@ -46,19 +48,19 @@ export function Deck({ picks, i, onMove }: { picks: Pick[]; i: number; onMove: (
 }
 
 /** Lists with their reason, for the reader's country. Smut only shows to readers who chose it. */
-export function rowsOf(s: State, list: ListName): { book: Book; why: string }[] {
-  const best = LISTS.best[s.country], rows = list === 'buzz' ? LISTS.buzz : list === 'best' ? best.rows : best.rows.slice(0, best.top ?? 20);
+export function rowsOf(s: State, list: Rows): { book: Book; why: string }[] {
+  const best = LISTS.best[s.country], top = best.top ?? 20, rows = list === 'buzz' ? LISTS.buzz : list === 'week' ? best.rows.slice(0, top) : best.rows.slice(top);
   return rows.map((r) => ({ book: bookOf(s, r.id)!, why: r.why })).filter((r) => r.book && (list === 'buzz' || s.genres.includes('smut') || !r.book.g.includes('smut')));
 }
 export const topLine = (b: Book) => { const t = bestRank.get(b.id); return t ? `Number ${t.rank} in ${genreName(t.g)}` : b.a; };
 
-export function Shelf({ title, onAll, items }: { title: string; onAll: () => void; items: { book: Book; why: string }[] }) {
+export function Shelf({ title, onAll, items }: { title: string; onAll: () => void; items: { book: Book; why: string; rank?: number }[] }) {
   const nav = useNav();
   if (!items.length) return null;
   return (
     <section className="shelf">
       <button type="button" onClick={onAll}>{title}<Icon d={ICON.next} size={20} w={2.2} /></button>
-      <div className="row">{items.map(({ book, why }) => <button type="button" key={book.id} className="bk" aria-label={`${book.t} by ${book.a}. ${why}`} onClick={() => nav.open(book)}><Cover b={book} w={124} /><span>{why || book.t}<Score b={book} small /></span></button>)}</div>
+      <div className="row">{items.map(({ book, why, rank }) => <button type="button" key={book.id} className="bk" aria-label={`${rank ? `Number ${rank}, ` : ''}${book.t} by ${book.a}. ${why}`} onClick={() => nav.open(book)}><Cover b={book} w={124} /><span>{rank && <i className="pos">{rank}</i>}{why || book.t}<Score b={book} small /></span></button>)}</div>
     </section>
   );
 }
@@ -67,19 +69,20 @@ export function Shelf({ title, onAll, items }: { title: string; onAll: () => voi
 export function useFive(s: State): Pick[] {
   const held = useRef<Pick[]>([]);
   return useMemo(() => (held.current = mix(s, held.current)),
-    [s.read, s.off, s.avoid, s.genres, s.authors, s.current, s.country]); // eslint-disable-line
+    [s.read, s.off, s.avoid, s.genres, s.authors, s.current, s.country, s.shown]); // eslint-disable-line
 }
 
 export function NextRead({ at, setAt, first }: { at: number; setAt: (i: number) => void; first?: boolean }) {
   const nav = useNav(), s = useStore();
   const picks = useFive(s);
+  const again = () => { update((st) => shuffle(st, picks)); setAt(0); };
   const i = Math.min(at, picks.length - 1), p = picks[i], shelf = useShelf(p.book);
   const tops = useMemo(() => unreadTop(s, picks.map((x) => x.book.id)), [s, picks]);
   return (
     <>
     <TabTop />
     <div className="sc under" style={{ gap: 18 }}>
-      <div className="head"><h1 className={first ? 's' : ''}>{first ? 'Your first match' : 'Next read'}</h1><button type="button" className="pill gl with" onClick={() => nav.go({ name: 'choose' })}><Icon d={ICON.shuffle} size={18} />Pick for me</button></div>
+      <div className="head"><h1 className={first ? 's' : ''}>{first ? 'Your first match' : 'Next read'}</h1><button type="button" className="pill gl with" aria-label="Shuffle, for new suggestions" onClick={again}><Icon d={ICON.shuffle} size={18} />Shuffle</button></div>
       {!s.genres.length && <button type="button" className="gl invite" onClick={() => nav.go({ name: 'genres' })}><Worm pose="read" w={72} /><span><b>Make these yours</b>Tell us what you like in five quick steps.</span><Icon d={ICON.next} size={20} /></button>}
       <Deck picks={picks} i={i} onMove={setAt} />
       <div className="stack c pick" style={{ gap: 6 }} aria-live="polite"><h2>{p.book.t}</h2><span>{p.book.a}</span><Score b={p.book} /><Why p={p} /></div>
@@ -92,10 +95,7 @@ export function NextRead({ at, setAt, first }: { at: number; setAt: (i: number) 
       <div className="stack" style={{ gap: 28, paddingTop: 14 }}>
         <Shelf title="Unread from your Top 100s" onAll={() => nav.go({ name: 'tops' })} items={tops.map((book) => ({ book, why: topLine(book) }))} />
         <Shelf title="Buzzing now" onAll={() => nav.go({ name: 'charts', list: 'buzz' })} items={rowsOf(s, 'buzz').slice(0, 15)} />
-        <section className="shelf">
-          <button type="button" onClick={() => nav.go({ name: 'charts', list: 'popular' })}>Popular this week in {COUNTRIES[s.country].the}<Icon d={ICON.next} size={20} w={2.2} /></button>
-          <div className="row" style={{ paddingBottom: 14 }}>{rowsOf(s, 'popular').slice(0, 10).map(({ book }, k) => <button type="button" key={book.id} className="rank" aria-label={`${LISTS.best[s.country].ranked ? `Number ${k + 1}, ` : ''}${book.t} by ${book.a}`} onClick={() => nav.open(book)}>{LISTS.best[s.country].ranked && <i>{k + 1}</i>}<Cover b={book} w={112} /><Score b={book} small /></button>)}</div>
-        </section>
+        <Shelf title={`This week’s bestsellers in ${COUNTRIES[s.country].the}`} onAll={() => nav.go({ name: 'charts', list: 'best' })} items={rowsOf(s, 'week').slice(0, 15).map(({ book }, k) => ({ book, why: book.a, rank: LISTS.best[s.country].ranked ? k + 1 : undefined }))} />
       </div>
     </div>
     </>
@@ -105,16 +105,20 @@ export function NextRead({ at, setAt, first }: { at: number; setAt: (i: number) 
 const day = (d: string) => new Date(d + 'T12:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long' });
 const LEFT_OUT = 'Annuals and cookbooks are left out.';
 export function Charts({ list, onList }: { list: ListName; onList: (l: ListName) => void }) {
-  const s = useStore(), rows = rowsOf(s, list);
-  const note = { buzz: `Named in BookTok and book trend round-ups. Checked ${day(LISTS.week)}.`, best: `${LISTS.best[s.country].source}. ${LEFT_OUT}`, popular: `This week’s bestsellers in ${COUNTRIES[s.country].the}${LISTS.best[s.country].ranked ? ', in chart order' : ''}. ${LEFT_OUT}` }[list];
+  const s = useStore(), ranked = LISTS.best[s.country].ranked;
+  const rows = (of: Rows) => <ul className="hits">{rowsOf(s, of).map(({ book, why }, i) => <BookRow key={book.id} b={book} rank={of === 'week' && ranked ? i + 1 : undefined}>{why && <em>{why}</em>}<Blurb b={book} lines={2} link={false} /></BookRow>)}</ul>;
+  const note = { buzz: `Named in BookTok and book trend round-ups. Checked ${day(LISTS.week)}.`, best: `${LISTS.best[s.country].source}. ${LEFT_OUT}` }[list];
   return (
     <>
       <BackTop />
       <div className="sc under">
         <h1>Trending</h1>
-        <Segments label="List" value={list} onPick={onList} items={[{ id: 'buzz', name: 'Buzzing' }, { id: 'best', name: 'Bestsellers' }, { id: 'popular', name: 'Popular' }]} />
+        <Segments label="List" value={list} onPick={onList} items={[{ id: 'buzz', name: 'Buzzing' }, { id: 'best', name: 'Bestsellers' }]} />
         <p className="small">{note}</p>
-        <ul className="hits">{rows.map(({ book, why }, i) => <BookRow key={book.id} b={book} rank={list === 'popular' && LISTS.best[s.country].ranked ? i + 1 : undefined}>{why && <em>{why}</em>}<Blurb b={book} lines={2} link={false} /></BookRow>)}</ul>
+        {list === 'buzz' ? rows('buzz') : <>
+          <h2>This week in {COUNTRIES[s.country].the}</h2>{rows('week')}
+          {!!rowsOf(s, 'earlier').length && <><h2 style={{ marginTop: 18 }}>Other recent bestsellers</h2>{rows('earlier')}</>}
+        </>}
       </div>
     </>
   );

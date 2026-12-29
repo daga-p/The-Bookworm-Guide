@@ -12,7 +12,7 @@ const full = (b: Book) => plain(b.t) + '|' + (plain(b.a.split(/,| and | & /)[0])
 
 let long: Entry[] = [], loading: Promise<void> | undefined;
 const enter = (b: Book, pop: number): Entry => { const t = plain(b.t), a = plain(b.a); return { b, t, a, all: ` ${t} ${a}`, pop }; };
-const rankPop = (b: Book) => 0.5 + (101 - (bestRank.get(b.id)?.rank ?? 100)) / 400;
+const rankPop = (b: Book) => 0.5 + Math.max(0, 101 - (bestRank.get(b.id)?.rank ?? 100)) / 400;
 let own = BOOKS.map((b) => enter(b, rankPop(b)));
 export const shelvesReady = () => long.length > 0;
 

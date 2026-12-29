@@ -38,7 +38,7 @@ export function Add({ q: start, now, onQ }: { q?: string; now?: boolean; onQ: (q
   const { books: here, as } = useMemo(() => {
     if (isbn) return { books: [bookByIsbn(isbn)].filter((b) => !!b), as: undefined };
     if (asked) return searchShelves(asked, Object.values(getState().own), altTitles);
-    return { books: rowsOf(getState(), 'popular').map((r) => r.book), as: undefined };
+    return { books: rowsOf(getState(), 'week').map((r) => r.book), as: undefined };
   }, [asked, isbn, known, ready]);
   const web = useWeb(term.length > 2 ? term : '', (page, signal) => searchOpenLibrary(term, page, signal), 450);
   const all = useMemo(() => (term ? join(here, web.books) : here), [here, web.books, term]);
@@ -57,7 +57,7 @@ export function Add({ q: start, now, onQ }: { q?: string; now?: boolean; onQ: (q
         {!term && !now && <button type="button" className="link" style={{ margin: '-8px 0' }} onClick={() => nav.go({ name: 'import' })}>Bring in books from another app</button>}
         {!!term && !!all.length && <p className="small" role="status">{as ? `Showing matches for “${as}”.` : web.more && web.state !== 'off' ? `${all.length.toLocaleString('en-GB')} so far. Keep scrolling for more.` : plural(all.length, 'book')}</p>}
         {people.map((x) => <button type="button" key={x.name} className="gl invite" onClick={() => { onQ(q); nav.go({ name: 'author', author: x.name }); }}><span><b>{x.name}</b>See all their books</span><Icon d={ICON.next} size={20} /></button>)}
-        {!term && <h2>Popular this week</h2>}
+        {!term && <h2>This week’s bestsellers</h2>}
         {!!all.length && <ul className="hits">{all.slice(0, list.n).map((b) => <BookRow key={b.id} b={b} now={now} leave={() => onQ(q)} />)}</ul>}
         {list.end}
         <p className="small" role="status">{!term ? '' : busy ? 'Looking further afield…' : web.state === 'off' && term.length > 2 && all.length ? 'These are the books stored in the app. Looking further needs a connection.' : ''}</p>
@@ -139,6 +139,10 @@ export function Settings() {
           <div><div><b>Open a saved copy</b><span>Replaces what’s here now</span></div><label className="do">Choose<input className="sr" type="file" accept=".json,application/json" onChange={(e) => pickFile(e, (t) => { const x = fromBackup(t); x ? setFound(x) : bad(); }, bad)} /></label></div>
           <div><div><b>Bring in books from another app</b><span>Goodreads, StoryGraph or Babelio</span></div><button type="button" className="do" onClick={() => nav.go({ name: 'import' })}>Start</button></div>
           <div><div><b>Start again</b><span>Clears everything in the app</span></div><button type="button" className="do" onClick={() => setWipe(true)}>Clear</button></div>
+        </div></div>
+        <div className="stack"><h2>About</h2><div className="set gl">
+          <div><div><b>Help and contact</b><span>Opens our website</span></div><a className="do" href="https://bookwormguide.netlify.app/support" target="_blank" rel="noopener noreferrer" aria-label="Open help and contact">Open</a></div>
+          <div><div><b>Privacy policy</b><span>Opens our website</span></div><a className="do" href="https://bookwormguide.netlify.app/privacy" target="_blank" rel="noopener noreferrer" aria-label="Open privacy policy">Open</a></div>
         </div></div>
         <div className="stack c" style={{ padding: '14px 0', textAlign: 'center' }}><img src="./icon-192.png" width={64} height={64} alt="" style={{ borderRadius: 15 }} /><b>The Bookworm Guide</b><p className="small">Book details and covers from Open Library. Links to shops may earn us a commission.</p></div>
       </div>

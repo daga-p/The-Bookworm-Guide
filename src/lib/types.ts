@@ -33,6 +33,8 @@ export interface State {
   /** Why and when, for the books in `off` */
   turned: Record<string, { why: OffReason; on: string }>;
   avoid: { authors: string[]; genres: GenreId[]; maxPages: number };
+  /** Matches the reader shuffled past, oldest first. They wait their turn, and say nothing about taste. */
+  shown: string[];
   current: string;
   progress: Record<string, { page: number; total: number }>;
   /** Reading days as local YYYY-MM-DD */

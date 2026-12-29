@@ -8,7 +8,7 @@ from concurrent.futures import ProcessPoolExecutor
 from functools import lru_cache
 from PIL import Image
 
-COLS, ROWS, W, H, MOST = 5, 2, 180, 270, 1600  # an artifact holds 512 files at most
+COLS, ROWS, W, H, MOST = 5, 2, 180, 270, 1500  # an artifact holds 512 files at most
 src, out = sys.argv[1:3]
 where = json.load(open(f'{src}/map.json')); at = where['at']
 

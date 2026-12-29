@@ -8,15 +8,17 @@ const data = raw as unknown as { books: Book[]; ranks: Record<GenreId, string[]>
 /** Books beyond the Top 100s and the weekly lists, there to be suggested, and where catalogue books stand in their series */
 const more = rawMore as unknown as { books: Book[]; earlier: Record<string, [string, number]> };
 
-export const GENRES: { id: GenreId; name: string }[] = [
+/** In the order they are shown. `kind` stands in for a name that doesn't fit into a sentence. */
+export const GENRES: { id: GenreId; name: string; kind?: string }[] = [
   { id: 'selfhelp', name: 'Self-help & personal growth' },
   { id: 'fantasy', name: 'Fantasy' }, { id: 'romantasy', name: 'Romantasy' }, { id: 'romance', name: 'Romance' }, { id: 'smut', name: 'Smut' },
-  { id: 'crime', name: 'Crime and thrillers' }, { id: 'ya', name: 'Young adult' }, { id: 'literary', name: 'Literary fiction' }, { id: 'sf', name: 'Science fiction' },
-  { id: 'historical', name: 'Historical fiction' }, { id: 'horror', name: 'Horror' }, { id: 'funny', name: 'Humour & satire' }, { id: 'manga', name: 'Manga & graphic novels' },
-  { id: 'classics', name: 'Classics' }, { id: 'memoir', name: 'Memoir & biography' }, { id: 'history', name: 'History' },
-  { id: 'nature', name: 'Nature and science' },
+  { id: 'crime', name: 'Crime and thrillers' }, { id: 'classics', name: 'Classics' }, { id: 'literary', name: 'Literary fiction' }, { id: 'sf', name: 'Science fiction' },
+  { id: 'historical', name: 'Historical fiction' }, { id: 'horror', name: 'Horror' }, { id: 'funny', name: 'Witty reads', kind: 'Humour' }, { id: 'manga', name: 'Manga & graphic novels' },
+  { id: 'memoir', name: 'Memoir & biography' }, { id: 'history', name: 'History' },
+  { id: 'nature', name: 'Nature and science' }, { id: 'ya', name: 'Young adult' },
 ];
 export const genreName = (id: GenreId) => GENRES.find((g) => g.id === id)!.name;
+export const genreKind = (id: GenreId) => GENRES.find((g) => g.id === id)?.kind ?? genreName(id);
 
 const inApp = new Set(data.books.map((b) => b.id)), all = [...data.books, ...more.books.filter((b) => !inApp.has(b.id))];
 const builtIn = new Set(all.map((b) => b.id));
@@ -27,10 +29,16 @@ export const BOOKS: Book[] = feed ? [...all, ...feed.books.filter((b) => !isBuil
 /** The series a book belongs to and its number, if the app knows */
 export const seriesOf = (b: Book) => b.s ?? more.earlier[b.id];
 export const TOP = data.ranks;
+/** Such as "Fantasy Top 100". Classics has a longer list than the others. */
+export const topName = (g: GenreId) => `${genreName(g)} Top ${TOP[g].length}`;
 export const WALL = data.wall;
 
 const byId = new Map(BOOKS.map((b) => [b.id, b]));
 export const catalogueBook = (id: string) => byId.get(id);
+
+/** The books whose covers stand for a genre: its number one, unless others were chosen */
+const FACES: Partial<Record<GenreId, string[]>> = { fantasy: ['OL27495W'], classics: ['OL3140822W', 'OL10263W', 'OL61982W', 'OL29983W'] };
+export const facesOf = (g: GenreId) => (FACES[g] ?? [TOP[g][0]]).map((id) => catalogueBook(id)!);
 
 /** Best Top 100 position of each book */
 export const bestRank = new Map<string, { g: GenreId; rank: number }>();
@@ -42,7 +50,7 @@ export const AUTHORS: { name: string; g: GenreId[]; b: string }[] = (() => {
   for (const b of BOOKS) {
     const top = bestRank.get(b.id); if (!top) continue;
     const e = m.get(b.a) ?? { name: b.a, g: [], b: b.id, n: 0 };
-    e.n += 1 + (101 - top.rank) / 60;
+    e.n += 1 + Math.max(0, 101 - top.rank) / 60;
     if (top.rank < (bestRank.get(e.b)?.rank ?? 101)) e.b = b.id;
     for (const g of b.g) if (!e.g.includes(g)) e.g.push(g);
     m.set(b.a, e);
@@ -67,7 +75,7 @@ export function searchCatalogue(q: string, extra: Book[] = [], limit = 12, alt?:
     const t = fold(b.t), a = fold(b.a), all = ` ${t} ${a}${alt?.get(b.id) ?? ''}`;
     if (!words.every((w) => all.includes(' ' + w) || (w.length > 3 && all.includes(w)))) continue;
     const joined = words.join(' ');
-    scored.push([(t === joined ? 5 : 0) + (t.startsWith(joined) ? 3 : 0) + (a.includes(joined) ? 2 : 0) + (101 - (bestRank.get(b.id)?.rank ?? 100)) / 100, b]);
+    scored.push([(t === joined ? 5 : 0) + (t.startsWith(joined) ? 3 : 0) + (a.includes(joined) ? 2 : 0) + Math.max(0, 101 - (bestRank.get(b.id)?.rank ?? 100)) / 100, b]);
   }
   return scored.sort((x, y) => y[0] - x[0]).slice(0, limit).map((x) => x[1]);
 }

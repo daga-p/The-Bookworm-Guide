@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { AUTHORS, GENRES, TOP, WALL, catalogueBook, genreName } from '../../lib/catalogue';
+import { AUTHORS, GENRES, TOP, WALL, catalogueBook, facesOf, genreName } from '../../lib/catalogue';
 import { choose } from '../../lib/recommend';
 import { DAYS, TIMES, askPermission, canRemind, clock, messages, reminderBook, syncReminders } from '../../lib/reminders';
 import { bookOf, getState, patch, unread, update, useStore } from '../../lib/store';
@@ -43,11 +43,10 @@ export function Welcome() {
   );
 }
 
-const pic = (g: GenreId, i = 0) => catalogueBook(TOP[g][i])!;
 const GenreTiles = ({ s }: { s: State }) => (
   <div className="two">{GENRES.map((g, i) => {
     const on = s.genres.includes(g.id);
-    return <button type="button" key={g.id} className={`tile t${(i * 2 + (i >> 2)) % 5}`} aria-pressed={on} onClick={() => patch({ genres: toggle(s.genres, g.id), avoid: { ...s.avoid, genres: s.avoid.genres.filter((x) => x !== g.id) } })}><b>{g.name}</b><Cover b={pic(g.id)} w={72} />{on && <span className="ok"><Icon d={ICON.check} size={16} w={2.4} /></span>}</button>;
+    return <button type="button" key={g.id} className={`tile t${(i * 2 + (i >> 2)) % 5}`} aria-pressed={on} onClick={() => patch({ genres: toggle(s.genres, g.id), avoid: { ...s.avoid, genres: s.avoid.genres.filter((x) => x !== g.id) } })}><b>{g.name}</b><Cover b={facesOf(g.id).at(-1)!} w={72} />{on && <span className="ok"><Icon d={ICON.check} size={16} w={2.4} /></span>}</button>;
   })}</div>
 );
 const more = (n: number) => ['Pick three to continue', 'Pick two more', 'Pick one more'][n];

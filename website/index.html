@@ -47,7 +47,7 @@ footer{background:#0d0319;padding:36px max(5vw,20px)}footer .in{display:flex;fle
 <main>
 <section class="band blush" id="how"><div class="in"><h2>One place for everything you read</h2>
 <div class="three" id="screens"></div></div></section>
-<section class="band"><div class="in lists"><div><h2>17 genres, 100 books each</h2><p>Browse the Top 100 for any genre and mark what you’ve already read. The unread ones become suggestions.</p></div><ul class="g" id="genres"></ul></div></section>
+<section class="band"><div class="in lists"><div><h2>17 genres, 100 books or more in each</h2><p>Browse the Top 100 for any genre, or the 200 classics, and mark what you’ve already read. The unread ones become suggestions.</p></div><ul class="g" id="genres"></ul></div></section>
 <section class="band pinkb" id="shops"><div class="in shop"><div><h2>Buy from a bookshop in your country</h2>
 <p>Choose “Get the book” and pick a shop. It opens in your browser, and you buy from the shop directly.</p>
 <p>We may earn a commission if you buy. It never changes what we suggest.</p>
@@ -61,5 +61,5 @@ footer{background:#0d0319;padding:36px max(5vw,20px)}footer .in{display:flex;fle
 <script>{
 const s=[['library','Keep your list','Search for any book, then add it to Want to read or Already read.','The Library screen with six books to read'],['reading','See how far you’ve got','Log your pages, see your reading days, and choose when you want a reminder.','The Reading screen at page 182 of The Night Circus'],['top100','Work through a Top 100','Pick a genre and watch your count go up.','The Top 100 screen with genres and progress']];
 document.getElementById('screens').innerHTML=s.map(([f,h,p,a])=>`<figure><div class="phone"><img src="${f}.webp" width="780" height="1688" alt="${a}"></div><figcaption><h3>${h}</h3><p>${p}</p></figcaption></figure>`).join('');
-document.getElementById('genres').innerHTML=["Fantasy", "Romantasy", "Romance", "Smut", "Crime and thrillers", "Young adult", "Literary fiction", "Science fiction", "Historical fiction", "Horror", "Humour & satire", "Manga & graphic novels", "Classics", "Memoir & biography", "Self-help & personal growth", "History", "Nature and science"].map(g=>`<li>${g}</li>`).join('');
+document.getElementById('genres').innerHTML=["Self-help &amp; personal growth", "Fantasy", "Romantasy", "Romance", "Smut", "Crime and thrillers", "Classics", "Literary fiction", "Science fiction", "Historical fiction", "Horror", "Witty reads", "Manga &amp; graphic novels", "Memoir &amp; biography", "History", "Nature and science", "Young adult"].map(g=>`<li>${g}</li>`).join('');
 }</script></body></html>

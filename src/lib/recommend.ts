@@ -1,5 +1,5 @@
 import raw from '../data/links.json';
-import { BOOKS, LISTS, TOP, bestRank, catalogueBook, fold, genreName, seriesOf } from './catalogue';
+import { BOOKS, LISTS, TOP, bestRank, catalogueBook, fold, genreName, seriesOf, topName } from './catalogue';
 import { COUNTRIES } from './shops';
 import { bookOf, isOff } from './store';
 import type { Book, GenreId, Rating, State } from './types';
@@ -189,7 +189,7 @@ export function judge(s: State, b: Book): Pick {
   const after = nextAfter(s, b);
   if (after) score += NEXT[after.r];
   const spot = mine.map((g) => ({ g, rank: TOP[g].indexOf(b.id) + 1 })).filter((x) => x.rank).sort((x, y) => x.rank - y.rank)[0], top = spot ?? bestRank.get(b.id);
-  if (spot) score += W.top * (1 - spot.rank / 100);
+  if (spot) score += W.top * Math.max(0, 1 - spot.rank / 100);
 
   // Young adult covers books for children too, so they wait until the reader shows a taste for it
   if (b.g.includes('ya') && b.g[0] !== 'romantasy' && !((taste.genres.get('ya') ?? 0) > 0)) score -= YOUNG;
@@ -207,7 +207,7 @@ export function judge(s: State, b: Book): Pick {
   else if (from && close >= 0.2) { why = BECAUSE[from.kind]!(from.b.t); src = from.b; }
   const shared = b.th.filter((t) => (taste.themes.get(t) ?? 0) >= 0.4).sort((x, y) => taste.themes.get(y)! - taste.themes.get(x)!).slice(0, 2);
   if (!why && shared.length && mine.length) why = 'You often read about ' + shared.map(lower).join(' and ');
-  if (!why && top) why = `Number ${top.rank} in the ${genreName(top.g)} Top 100`;
+  if (!why && top) why = `Number ${top.rank} in the ${topName(top.g)}`;
   if (!why && mine[0]) why = 'A match for ' + genreName(mine[0]).toLowerCase();
   return { book: b, why: why || (s.genres.length ? 'A wild card, outside your usual genres' : 'A popular pick to start with'), src, score };
 }
@@ -305,7 +305,7 @@ function current(s: State): Map<string, string> {
  * Matches already on show stay where they are while they still fit.
  */
 export function mix(s: State, held: Pick[] = []): Pick[] {
-  const taste = tasteOf(s), now = current(s), all = ranked(s).filter((p) => !s.want.includes(p.book.id) || held.some((h) => h.book.id === p.book.id));
+  const taste = tasteOf(s), now = current(s), past = new Set(s.shown), all = ranked(s).filter((p) => !past.has(p.book.id)).filter((p) => !s.want.includes(p.book.id) || held.some((h) => h.book.id === p.book.id));
   const suits = (g: GenreId) => (taste.genres.size ? (taste.genres.get(g) ?? 0) > 0 : true);
   const spot = (b: Book) => b.g.filter(suits).map((g) => ({ g, rank: TOP[g].indexOf(b.id) + 1 })).filter((x) => x.rank).sort((x, y) => x.rank - y.rank)[0];
   // A book whose only case is its rank belongs to the Top 100 place, so for taste it waits behind the others
@@ -313,7 +313,7 @@ export function mix(s: State, held: Pick[] = []): Pick[] {
   const from: Record<Source, Pick[]> = {
     taste: shortlist(own, s),
     now: all.filter((p) => now.has(p.book.id) && p.book.g.some(suits)).map((p) => ({ ...p, why: now.get(p.book.id)!, src: undefined })),
-    top: all.filter((p) => spot(p.book)).slice(0, 60).map((p) => { const t = spot(p.book)!; return { ...p, why: `Number ${t.rank} in the ${genreName(t.g)} Top 100`, src: undefined }; }),
+    top: all.filter((p) => spot(p.book)).slice(0, 60).map((p) => { const t = spot(p.book)!; return { ...p, why: `Number ${t.rank} in the ${topName(t.g)}`, src: undefined }; }),
   };
   const best = chooser(PLACES.length, s), out: (Pick | undefined)[] = PLACES.map((_, i) => {
     const h = held[i], k = h?.from; if (!k) return;
@@ -331,12 +331,17 @@ export function mix(s: State, held: Pick[] = []): Pick[] {
   return out.filter((p): p is Pick => !!p);
 }
 
+/** How many matches are remembered as shown. After that many, the first ones may come round again. */
+const REMEMBER = 100;
+/** Puts these matches at the back of the queue, so that mix finds five new ones */
+export const shuffle = (s: State, five: Pick[]): State => ({ ...s, shown: [...new Set([...s.shown, ...five.map((p) => p.book.id)])].slice(-REMEMBER) });
+
 /** Unread titles from the reader's Top 100s, taking turns between genres */
 export function unreadTop(s: State, skip: string[] = [], n = 10): Book[] {
   const out: string[] = [], genres = s.genres.length ? s.genres : (['classics'] as const);
-  for (let i = 0; i < 100 && out.length < n; i++) for (const g of genres) {
+  for (let i = 0, most = Math.max(...genres.map((g) => TOP[g].length)); i < most && out.length < n; i++) for (const g of genres) {
     const id = TOP[g][i];
-    if (out.length < n && !s.read[id] && !s.want.includes(id) && s.current !== id && !isOff(s, id) && !skip.includes(id) && !out.includes(id)) out.push(id);
+    if (id && out.length < n && !s.read[id] && !s.want.includes(id) && s.current !== id && !isOff(s, id) && !skip.includes(id) && !out.includes(id)) out.push(id);
   }
   return out.map((id) => bookOf(s, id)!);
 }

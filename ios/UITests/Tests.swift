@@ -22,6 +22,18 @@ final class Tests: XCTestCase {
         if !t.waitForExistence(timeout: wait) { shot("missing " + part); XCTFail("No text: \(part)\n\(app.debugDescription)") }
     }
 
+    /// Apple asks for both pages to be reachable from inside the app
+    func opensWebsite(_ name: String) {
+        let link = app.webViews.links.matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch
+        guard link.waitForExistence(timeout: 20) else { shot("missing " + name); XCTFail("No link: \(name)\n\(app.debugDescription)"); return }
+        for _ in 0..<8 where !link.isHittable { app.swipeUp() }
+        shot(name); link.tap()
+        let safari = XCUIApplication(bundleIdentifier: "com.apple.mobilesafari")
+        XCTAssertTrue(safari.wait(for: .runningForeground, timeout: 60), "\(name) did not open the browser")
+        sleep(5); shot(name + ", in the browser"); app.activate()
+        XCTAssertTrue(app.wait(for: .runningForeground, timeout: 20))
+    }
+
     /// A new reader gets from the welcome screen to their first suggestions
     func testOnboarding() {
         app.launch()
@@ -32,6 +44,8 @@ final class Tests: XCTestCase {
         text("Your first match"); sleep(4); shot("5 first match")
         tap("Search any book"); sleep(3); shot("6 search"); tap("Already read"); tap("Done")
         text("Your first match")
+        tap("Settings")
+        for page in ["Open help and contact", "Open privacy policy"] { opensWebsite(page) }
     }
 
     /// Runs on an app whose saved copy was put in place beforehand, with a reminder due in a few minutes
