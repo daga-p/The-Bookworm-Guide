@@ -9,13 +9,14 @@ final class Tests: XCTestCase {
     func shot(_ name: String) {
         let a = XCTAttachment(screenshot: XCUIScreen.main.screenshot()); a.name = name; a.lifetime = .keepAlways; add(a)
     }
-    func tap(_ start: String, wait: TimeInterval = 20) {
+    func button(_ start: String, wait: TimeInterval = 20) -> XCUIElement? {
         // A button that stays pressed counts as a switch here
         let kinds = NSPredicate(format: "label BEGINSWITH %@ AND (elementType == %d OR elementType == %d)", start, XCUIElement.ElementType.button.rawValue, XCUIElement.ElementType.switch.rawValue)
         let b = app.webViews.descendants(matching: .any).matching(kinds).firstMatch
-        guard b.waitForExistence(timeout: wait) else { shot("missing " + start); return XCTFail("No button: \(start)\n\(app.debugDescription)") }
-        b.tap()
+        if b.waitForExistence(timeout: wait) { return b }
+        shot("missing " + start); XCTFail("No button: \(start)\n\(app.debugDescription)"); return nil
     }
+    func tap(_ start: String, wait: TimeInterval = 20) { button(start, wait: wait)?.tap() }
     func text(_ part: String, wait: TimeInterval = 20) {
         let t = app.webViews.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", part)).firstMatch
         if !t.waitForExistence(timeout: wait) { shot("missing " + part); XCTFail("No text: \(part)\n\(app.debugDescription)") }
@@ -42,7 +43,10 @@ final class Tests: XCTestCase {
         continueAfterFailure = false
         app.launch()
         text("The Bookworm Guide", wait: 120); sleep(4); shot("1 home from saved copy")
-        app.swipeUp(); app.swipeUp(); sleep(1); text("Want to read"); shot("1 home scrolled")
+        app.swipeUp(); app.swipeUp(); sleep(1)
+        // The tiles are buttons, so their names are not text of their own. The last row has to be in reach above the tabs.
+        guard let last = button("Want to read 1 book"), let tabs = button("Library") else { return }
+        XCTAssertLessThan(last.frame.maxY, tabs.frame.minY, "The last tiles are behind the tabs"); shot("1 home scrolled")
         tap("Settings"); shot("2 settings"); tap("Reading reminders")
         sleep(3); shot("3 permission")
         let allow = phone.buttons["Allow"]

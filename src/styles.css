@@ -58,7 +58,7 @@ h2{font-size:20px;font-weight:600;letter-spacing:-.02em;line-height:1.2}
 /* covers */
 .cv{display:block;flex:none;position:relative;aspect-ratio:2/3;overflow:hidden;color:#fff;border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,.3);text-align:left}
 .cv.big{box-shadow:0 22px 60px rgba(0,0,0,.42),0 2px 8px rgba(0,0,0,.25)}
-.cv img,.cv-i{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .25s}
+.cv img,.cv-i{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.cv img.in{animation:appear .25s}@keyframes appear{from{opacity:0}}
 .cv-t{position:absolute;inset:0;padding:10px 9px;line-height:1.12;font-weight:600;letter-spacing:-.01em;overflow-wrap:anywhere}
 .line{display:flex;gap:14px;align-items:center;min-width:0}.who{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}.who b{font-size:17px;font-weight:600;line-height:1.18;letter-spacing:-.015em;overflow-wrap:break-word}.who span{font-size:15px;color:var(--t2)}.who em{font-style:normal;font-size:15px;font-weight:500}
 .item{display:flex;align-items:center;gap:12px}.item>.open{flex:1;min-width:0;display:flex;align-items:center;gap:13px;text-align:left}.num{width:36px;flex:none;font-size:26px;font-weight:700;font-stretch:75%;letter-spacing:-.03em;text-align:center}.item .dim{opacity:.55}

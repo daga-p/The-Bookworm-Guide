@@ -35,7 +35,7 @@ export function Deck({ picks, i, onMove }: { picks: Pick[]; i: number; onMove: (
             <button type="button" key={p.book.id} aria-label={d ? `Show ${p.book.t}` : `Open ${p.book.t}`} tabIndex={far > 1 ? -1 : 0} aria-hidden={far > 1 || undefined}
               onClick={() => { if (Date.now() - swiped.current < 350) return; d ? onMove(k) : nav.open(p.book); }}
               style={{ transform: `translateX(${d * 176}px) scale(${far ? 0.8 : 1})`, opacity: far > 1 ? 0 : far ? 0.55 : 1, zIndex: 5 - far, pointerEvents: far > 1 ? 'none' : 'auto' }}>
-              <Cover b={p.book} w={214} r={14} className="big" />
+              <Cover b={p.book} w={214} r={14} className="big" soft={far > 0} />
             </button>
           );
         })}
