@@ -9,10 +9,11 @@ import { BOOKS, GENRES, LISTS, TOP, catalogueBook, findSame, isBuiltIn, searchCa
 import { readFeed, refreshFeed } from '../src/lib/feed';
 import { choose, follow, judge, likeness, mix, shuffle, ranked, tasteOf, unreadTop, varied } from '../src/lib/recommend';
 import { messages, plan, reminderBook } from '../src/lib/reminders';
-import { COUNTRIES, shopLink } from '../src/lib/shops';
+import { COUNTRIES, isCountry, readShops, refreshShops, shopLink, shopsIn } from '../src/lib/shops';
 import { hasYears, isYearly, loadYearly, yearsOf } from '../src/lib/yearly';
 import { allow, finishCurrent, fresh, isOff, putBack, refuse, logDay, rateBook, revive, setPage, setTotal, startBook, turnDown, wantBook, week } from '../src/lib/store';
 import type { State } from '../src/lib/types';
+import shopFile from '../feed/shops.json';
 
 const book = (t: string, a: string) => findSame(t, a)!;
 const circe = book('Circe', 'Madeline Miller'), piranesi = book('Piranesi', 'Susanna Clarke');
@@ -266,7 +267,29 @@ describe('bringing in a reading history', async () => {
 });
 
 it('shop links carry the book and stay on https', () => {
-  for (const c of Object.values(COUNTRIES)) for (const s of c.shops) { const u = new URL(shopLink(s, circe)); expect(u.protocol).toBe('https:'); expect(u.href.toLowerCase()).toContain('circe'); }
+  for (const c of Object.keys(COUNTRIES).filter(isCountry)) for (const s of shopsIn(c)) { const u = new URL(shopLink(s, circe)); expect(u.protocol).toBe('https:'); expect(u.href.toLowerCase()).toContain('circe'); }
+});
+describe('shop links from the feed', () => {
+  const file = readShops(shopFile)!, uk = (x: object) => ({ ...file, date: '2099-01-01', shops: { ...file.shops, uk: [{ ...file.shops.uk[0], ...x }] } });
+  const partner = { track: 'https://www.awin1.com/cread.php?awinmid=1&awinaffid=2&ued={url}', terms: 'We earn a commission.' };
+  it('are valid in the file that installed apps fetch', () => { expect(file).toBeTruthy(); });
+  it('wrap the shop address in the partner link', () => {
+    const u = new URL(shopLink(readShops(uk(partner))!.shops.uk[0], circe)); expect(u.hostname).toBe('www.awin1.com');
+    const to = new URL(u.searchParams.get('ued')!); expect(to.hostname).toBe('uk.bookshop.org'); expect(to.searchParams.get('keywords')).toBe('Circe Madeline Miller');
+  });
+  it('allow an Amazon tag inside the search link', () => { expect(readShops(uk({ search: 'https://www.amazon.co.uk/s?k={q}&tag=x-21', terms: 'As an Amazon Associate I earn from qualifying purchases.' }))).toBeTruthy(); });
+  it('are refused when they lead anywhere unexpected or leave out the terms', () => {
+    for (const x of [{ search: 'https://evil.example/?q={q}' }, { search: 'http://bookshop.org/?q={q}' }, { search: 'https://bookshop.org.evil.example/?q={q}' }, { search: 'https://{q}.example/' }, { ...partner, track: 'https://evil.example/?u={url}' }, { ...partner, track: 'https://www.awin1.com/' }, { track: partner.track }, { search: 'https://www.amazon.co.uk/s?k={q}&tag=x-21' }]) expect(readShops(uk(x)), JSON.stringify(x)).toBeNull();
+    expect(readShops({ ...file, shops: { uk: file.shops.uk } })).toBeNull(); expect(readShops('<html>')).toBeNull();
+  });
+  it('take effect at once, survive being offline, and ignore a broken file', async () => {
+    const box = new Map<string, string>(); vi.stubGlobal('localStorage', { setItem: (k: string, v: string) => box.set(k, v), getItem: (k: string) => box.get(k) ?? null });
+    const reply = (x: unknown) => (async () => new Response(JSON.stringify(x))) as typeof fetch;
+    await refreshShops(reply({ ...uk(partner), shops: {} })); expect(shopsIn('uk')[0].track).toBeUndefined();
+    await refreshShops(reply(uk(partner))); expect(shopsIn('uk')[0].track).toBe(partner.track); expect(box.size).toBe(1);
+    await refreshShops(async () => { throw new Error('offline'); }); expect(shopsIn('uk')[0].track).toBe(partner.track);
+    vi.unstubAllGlobals();
+  });
 });
 it('every book has a title and an author', () => { expect(BOOKS.filter((b) => !b.t || !b.a)).toEqual([]); });
 

@@ -48,7 +48,7 @@ The five matches come from three sources: three from the reader's taste, across 
 ## Good to know
 
 - Reminders need the installed phone app. Tapping one opens its book. A web page can't send them.
-- Shop links carry no partner ids yet. Add them in `src/lib/shops.ts`.
+- `feed/shops.json` holds each country's shops. Installed apps fetch it from the main branch, so a change there goes live without an app update. No shop has a partner link yet. When a programme approves the app, add `track` (its link, with `{url}` for the shop's address) and `terms` (its disclosure sentence), and set `date` to today. Amazon has no partner link, so its tag goes in `search` as `&tag=`. Never put anything about the reader in a link. The app only opens addresses that `src/lib/shops.ts` lists, and it ignores the whole file if any part is wrong. `npm test` checks the file.
 - Book details and ratings come from [Open Library](https://openlibrary.org). All descriptions are our own, in `data/about_own.txt`. Books found by live search have none. Open Library asks not to be used as the live backend of a busy commercial app, so switch to its data dumps before launch.
 - Covers load from Open Library while the app runs and are not stored in this repository. Check cover rights before a public launch.
 - `scripts/build_preview.sh` makes a version with covers packed in, for places that block outside images.

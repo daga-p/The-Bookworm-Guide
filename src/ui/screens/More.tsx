@@ -8,7 +8,7 @@ import { openLibraryBy, searchOpenLibrary } from '../../lib/online';
 import { canRemind, syncReminders } from '../../lib/reminders';
 import { canScan, scan } from '../../lib/scan';
 import { authorsNamed, booksBy, join, loadShelves, searchShelves, shelvesReady } from '../../lib/shelves';
-import { COUNTRIES, isCountry, shopFor, shopLink } from '../../lib/shops';
+import { COUNTRIES, earns, isCountry, shopFor, shopLink, shopsIn } from '../../lib/shops';
 import { getState, patch, today, update, useStore } from '../../lib/store';
 import type { Book } from '../../lib/types';
 import { BookLine, Button, ICON, Icon, Segments, Sheet, Worm, plural } from '../kit';
@@ -106,7 +106,7 @@ async function shareFile(path: string, data: string) {
 }
 
 export function Settings() {
-  const nav = useNav(), s = useStore(), c = COUNTRIES[s.country], shop = shopFor(s.country, s.shop);
+  const nav = useNav(), s = useStore(), shop = shopFor(s.country, s.shop);
   const [copy, setCopy] = useState(''), [wipe, setWipe] = useState(false), [found, setFound] = useState<ReturnType<typeof fromBackup>>(null);
   const bad = () => nav.say('That file couldn’t be read');
   const save = async () => {
@@ -131,7 +131,7 @@ export function Settings() {
         </div></div>
         <div className="stack"><h2>Bookshop</h2><div className="set gl">
           <label><div><b>Country</b><span>Sets your shops and lists</span></div><select value={s.country} onChange={(e) => isCountry(e.target.value) && patch({ country: e.target.value, shop: '' })}>{Object.entries(COUNTRIES).map(([k, x]) => <option key={k} value={k}>{x.name}</option>)}</select></label>
-          <label><div><b>Favourite shop</b><span>Opens first</span></div><select value={shop.name} onChange={(e) => patch({ shop: e.target.value })}>{c.shops.map((x) => <option key={x.name}>{x.name}</option>)}</select></label>
+          <label><div><b>Favourite shop</b><span>Opens first</span></div><select value={shop.name} onChange={(e) => patch({ shop: e.target.value })}>{shopsIn(s.country).map((x) => <option key={x.name}>{x.name}</option>)}</select></label>
         </div></div>
         <div className="stack"><h2>Your books</h2><div className="set gl">
           <div><div><b>Kept on this phone</b><span>There’s no account to sign in to</span></div></div>
@@ -154,12 +154,12 @@ export function Settings() {
 }
 
 export function Shop({ b, close }: { b: Book; close: () => void }) {
-  const s = useStore(), shops = COUNTRIES[s.country].shops, [name, setName] = useState(shopFor(s.country, s.shop).name), shop = shopFor(s.country, name);
+  const s = useStore(), [shops] = useState(() => shopsIn(s.country)), [name, setName] = useState(shopFor(s.country, s.shop).name), shop = shops.find((x) => x.name === name) ?? shops[0];
   return (
     <Sheet title="Get the book" onClose={close}><BookLine b={b} />
       <div className="stack" role="radiogroup" aria-label="Shop">{shops.map((x) => <button type="button" role="radio" aria-checked={x.name === name} key={x.name} className={`opt ${x.name === name ? 'on' : ''}`} onClick={() => setName(x.name)}><div>{x.name}<small>{x.note}</small></div><span className="dot" /></button>)}</div>
-      <a className="btn" href={shopLink(shop, b)} target="_blank" rel="noopener noreferrer sponsored" onClick={() => { patch({ shop: name }); setTimeout(close, 300); }}>Open {shop.name}</a>
-      <p className="small" style={{ textAlign: 'center' }}>We may earn a commission if you buy. It never changes what we suggest.</p>
+      <a className="btn" href={shopLink(shop, b)} target="_blank" rel={`noopener noreferrer${earns(shop) ? ' sponsored' : ''}`} onClick={() => { patch({ shop: name }); setTimeout(close, 300); }}>Open {shop.name}</a>
+      <p className="small" style={{ textAlign: 'center' }}>{shop.terms ?? 'Opens the shop’s search in your browser.'}</p>
     </Sheet>
   );
 }
