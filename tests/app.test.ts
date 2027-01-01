@@ -5,9 +5,9 @@ import { bring, decode, lookUp, onShelf, parseCsv, plain, readFile, unknown } fr
 import { average, count, known, outline } from '../src/lib/about';
 import thisWeek from '../feed/week.json';
 import { authorsNamed, booksBy, fill, join, readLine, searchShelves } from '../src/lib/shelves';
-import { BOOKS, GENRES, LISTS, TOP, catalogueBook, findSame, isBuiltIn, searchCatalogue, seriesOf } from '../src/lib/catalogue';
+import { BOOKS, GENRES, LISTS, TOP, catalogueBook, findSame, isBuiltIn, isNew, isOut, searchCatalogue, seriesOf } from '../src/lib/catalogue';
 import { readFeed, refreshFeed } from '../src/lib/feed';
-import { choose, follow, judge, likeness, mix, shuffle, ranked, tasteOf, unreadTop, varied } from '../src/lib/recommend';
+import { choose, follow, judge, likeness, mix, placesOf, shuffle, ranked, tasteOf, unreadTop, varied } from '../src/lib/recommend';
 import { messages, plan, reminderBook } from '../src/lib/reminders';
 import { COUNTRIES, isCountry, readShops, refreshShops, shopLink, shopsIn } from '../src/lib/shops';
 import { hasYears, isYearly, loadYearly, yearsOf } from '../src/lib/yearly';
@@ -118,14 +118,36 @@ describe('learning', () => {
 describe('the five matches', () => {
   const hail = book('Project Hail Mary', 'Andy Weir'), gone = book('Gone Girl', 'Gillian Flynn');
   const inTop = new Set(Object.values(TOP).flat()), next = (s: State, five = mix(s)) => five.map((p) => p.book.id);
-  it('draw on taste, what is current and the Top 100s, and say which', () => {
+  it('are two from taste, two new bestsellers and one buzzing, and say which', () => {
     for (const country of Object.keys(COUNTRIES) as State['country'][]) for (const genres of [['crime', 'romance'], ['fantasy', 'sf'], ['literary', 'historical']] as State['genres'][]) {
-      const five = mix(reader({ genres, country })), from = five.map((p) => p.from), now = five.find((p) => p.from === 'now'), top = five.find((p) => p.from === 'top')!;
-      expect(five).toHaveLength(5); expect(new Set(five.map((p) => p.book.a)).size).toBe(5);
-      expect(from.filter((f) => f === 'taste').length).toBeGreaterThanOrEqual(3); expect(top.why).toMatch(/^Number \d+ in the .+ Top \d+$/);
-      if (now) { expect(now.why).toMatch(/bestseller in|Buzzing/); expect([...LISTS.buzz, ...LISTS.best[country].rows].some((r) => r.id === now.book.id)).toBe(true); }
-      expect(five.every((p) => p.from === 'taste' || p.book.g.some((g) => genres.includes(g)))).toBe(true);
+      const five = mix(reader({ genres, country })), n = (f: string) => five.filter((p) => p.from === f).length;
+      expect(five).toHaveLength(5); expect(new Set(five.map((p) => p.book.a)).size).toBe(5); expect([n('best') <= 2, n('buzz') <= 1, n('taste') >= 2]).toEqual([true, true, true]);
+      for (const p of five.filter((x) => x.from !== 'taste')) {
+        const rows = p.from === 'best' ? LISTS.best[country].rows : LISTS.buzz;
+        expect(rows.some((r) => r.id === p.book.id)).toBe(true); expect(isNew(p.book), p.book.t).toBe(true); expect(p.why).toMatch(p.from === 'best' ? /bestseller in/ : /^Buzzing/); expect(p.book.g.some((g) => genres.includes(g))).toBe(true);
+      }
     }
+    for (const country of ['uk', 'us', 'de'] as const) expect(mix(reader({ genres: ['crime', 'literary'], country })).map((p) => p.from)).toEqual(['taste', 'best', 'buzz', 'taste', 'best']);
+  });
+  it('offer no book before it is out, and no later book in a series to someone who has not got that far', () => {
+    const seven = book('A Court of Forgotten Melody', 'Sarah J. Maas'); expect(seriesOf(seven)).toEqual(['A Court of Thorns and Roses', 7]);
+    expect(isOut(seven, Date.parse('2027-01-11'))).toBe(false); expect(isOut(seven, Date.parse('2027-01-13'))).toBe(true);
+    expect(ranked(rateBook(reader({ genres: ['romantasy'] }), book('A Court of Thorns and Roses', 'Sarah J. Maas'), 'loved')).some((p) => p.book.id === seven.id)).toBe(false);
+  });
+  it('hold fewer new books for a reader who keeps turning them down, and more again when they save some', () => {
+    let s = reader({ genres: ['crime', 'literary'] }); const fresh = () => mix(s).filter((p) => p.from !== 'taste').map((p) => p.book); expect(fresh()).toHaveLength(3);
+    const first = fresh(); s = turnDown(s, first[0], 'new'); expect(fresh()).toHaveLength(2); expect(s.avoid.genres).toEqual([]);
+    for (let i = 0; i < 3; i++) s = refuse(s, fresh()[0]); expect(fresh()).toHaveLength(1);
+    for (const b of LISTS.best.uk.rows.map((r) => catalogueBook(r.id)!).filter((b) => isNew(b) && !s.off.includes(b.id)).slice(0, 6)) s = wantBook(s, b);
+    expect(placesOf(s).filter((p) => p !== 'taste')).toHaveLength(3);
+  });
+  it('place a new book by its note, or by what its author wrote before', () => {
+    const train = book('The Midnight Train', 'Matt Haig'), library = book('The Midnight Library', 'Matt Haig'), dune = book('Dune', 'Frank Herbert');
+    expect(likeness(train, library)).toBeGreaterThan(0.7); expect(likeness(train, library)).toBeGreaterThan(likeness(train, dune) + 0.4);
+    const rows = BOOKS.filter((b) => b.kin); expect(rows.length).toBeGreaterThan(80); expect(rows.every((b) => b.kin!.every((k) => catalogueBook(k)))).toBe(true);
+  });
+  it('can turn down a book from outside the catalogue, and it still counts', () => {
+    const b = { id: 'OL999999999W', t: 'Unknown', a: 'Gillian Flynn', y: 2001, c: 0, p: 0, g: [], th: [] }, s = refuse(reader(), b); expect(isOff(s, b.id)).toBe(true); expect(s.own[b.id]).toEqual(b); expect(judge(s, gone).score).toBeLessThan(judge(reader(), gone).score);
   });
   it('do not fall back on Top 100 ranks for someone who has read nothing yet', () => {
     for (const g of GENRES) expect(mix(reader({ genres: [g.id] })).filter((p) => p.why.startsWith('Number ')).length, g.id).toBeLessThanOrEqual(3);

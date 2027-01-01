@@ -28,6 +28,11 @@ export const LISTS: Lists = feed ?? bundled;
 export const BOOKS: Book[] = feed ? [...all, ...feed.books.filter((b) => !isBuiltIn(b.id))] : all;
 /** The series a book belongs to and its number, if the app knows */
 export const seriesOf = (b: Book) => b.s ?? more.earlier[b.id];
+const YEAR = 365.25 * 864e5;
+/** Out within about the last 18 months. Only the year is known for most books, so the whole of that year counts. */
+export const isNew = (b: Book, now = Date.now()) => b.y >= new Date(now - 1.5 * YEAR).getFullYear();
+/** In the shops already */
+export const isOut = (b: Book, now = Date.now()) => (b.out ? Date.parse(b.out) <= now : b.y <= new Date(now).getFullYear());
 export const TOP = data.ranks;
 /** Such as "Fantasy Top 100". Classics has a longer list than the others. */
 export const topName = (g: GenreId) => `${genreName(g)} Top ${TOP[g].length}`;

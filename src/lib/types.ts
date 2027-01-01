@@ -7,16 +7,20 @@ export interface Book {
   id: string;
   /** title, author, year, cover id at Open Library (0 = none), pages (0 = unknown), genres, themes */
   t: string; a: string; y: number; c: number; p: number; g: GenreId[]; th: string[];
+  /** Books much like this one, for new books that nobody has listed yet. Weaker than `like`. */
+  kin?: string[];
+  /** The day it comes out (YYYY-MM-DD), for books listed before then */
+  out?: string;
   /** Hand-written notes, present for a small set of books */
   m?: string; tone?: string; skip?: string; about?: string; like?: string[];
   dark?: 1;
-  /** Series and place in it. Only on books outside the Top 100s: ask seriesOf for any book. */
+  /** Series and place in it. Missing on many books that do have one: ask seriesOf. */
   s?: [string, number];
   /** How many Open Library readers gave 1, 2, 3, 4 and 5 stars */
   r?: number[];
 }
 
-export type OffReason = 'long' | 'genre' | 'author' | 'later';
+export type OffReason = 'long' | 'genre' | 'author' | 'later' | 'new';
 export interface ReadEntry { r: Rating; on: string }
 export interface Reminders { on: boolean; days: number[]; time: string }
 

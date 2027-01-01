@@ -2,7 +2,8 @@
 
 Usage: python3 scripts/build_catalogue.py top-100.json [alt-covers.json]
 Inputs in data/: ol.json (Open Library details), curated.json (hand-written book notes),
-extra_ol.json (details for listed books outside the Top 100s), lists.json (this week's lists).
+extra_ol.json (details for listed books outside the Top 100s), lists.json (this week's lists),
+new_notes.json (themes and similar books for new books, so that suggestions can place them).
 """
 import json, os, re, sys, unicodedata
 
@@ -45,6 +46,24 @@ def key(title, author):
 
 def slug(title, author):
     return 'x-' + (re.sub(r'\W+', '-', f'{title} {author}'.lower()).strip('-'))
+
+
+def notes(books):
+    """Themes, similar books, series and release day, written by hand for books too new to have readers or library subjects.
+    Each line of data/new_notes.json is "Title|Author": {"th": [themes], "kin": ["Title|Author"], "s": [series, number], "out": "YYYY-MM-DD", "y": year}."""
+    every = {key(b['t'], b['a']): i for i, b in books.items()}
+    for b in json.load(open('data/more.json'))['books']: every.setdefault(key(b['t'], b['a']), b['id'])
+    find = lambda name: every.get(key(*name.split('|', 1)))
+    for name, n in json.load(open('data/new_notes.json')).items():
+        b = books.get(find(name))
+        if not b: print('no such book for a note:', name); continue
+        wrong = [t for t in n.get('th', []) if t not in THEMES] + [k for k in n.get('kin', []) if not find(k)]
+        if wrong: print('unknown in the note for', name + ':', wrong)
+        b['th'] += [t for t in n.get('th', []) if t in THEMES and t not in b['th']]
+        kin = [find(k) for k in n.get('kin', []) if find(k)]
+        if kin: b['kin'] = kin
+        for k in ('s', 'out', 'y'):
+            if k in n: b[k] = n[k]
 
 
 def main():
@@ -115,6 +134,7 @@ def main():
         t, text = line.rstrip('\n').split('|', 1)
         if t not in by_title: print('no such book:', t); continue
         by_title[t]['about'] = text
+    notes(books)
     dump = lambda o, f: open(f, 'w').write(json.dumps(o, ensure_ascii=False, separators=(',', ':')).replace('},{"id"', '},\n{"id"') + '\n')
     dump({'books': list(books.values()), 'ranks': ranks, 'wall': [[ids[x] for x in c] for c in cur['wall']],
           'authors': [{'name': a[0], 'g': a[1], 'b': ids.get(a[2]) or by_title[a[2]]['id']} for a in cur['authors'] if a[2] in ids or a[2] in by_title]}, 'src/data/catalogue.json')

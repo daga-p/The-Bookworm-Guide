@@ -146,7 +146,8 @@ export function Choose() {
         <Button className="gl" onClick={() => shelf.toRead()}><Icon d={ICON.check} size={20} w={2.2} />Already read</Button>
         <Button onClick={() => shelf.start('open')}>Start reading</Button>
         <Button className="plain" onClick={() => setSkip(skip + 1)}><Icon d={ICON.shuffle} size={20} />Show another</Button>
-        <Button className="plain" onClick={() => nav.sheet({ kind: 'shop', book: b })}><Icon d={ICON.bag} size={20} />Get the book</Button>
+        <Button className="plain" onClick={shelf.refuse}><Icon d={ICON.down} size={18} />Not for me</Button>
+        <Button className="plain wide" onClick={() => nav.sheet({ kind: 'shop', book: b })}><Icon d={ICON.bag} size={20} />Get the book</Button>
       </div>
     </div>
     </>
