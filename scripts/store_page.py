@@ -88,8 +88,14 @@ def main(mode):
     page = json.loads((ROOT / 'page.json').read_text()); check(page)
     app = [a for a in call('GET', f'/v1/apps?filter[bundleId]={BUNDLE}')['data'] if a['attributes']['bundleId'] == BUNDLE][0]
     lang = app['attributes']['primaryLocale']
-    info = only(call('GET', f"/v1/apps/{app['id']}/appInfos")['data'], 'app information', 'state')
-    version = only(call('GET', f"/v1/apps/{app['id']}/appStoreVersions?filter[platform]=IOS")['data'], 'version', 'appVersionState')
+    infos = call('GET', f"/v1/apps/{app['id']}/appInfos")['data']
+    versions = call('GET', f"/v1/apps/{app['id']}/appStoreVersions?filter[platform]=IOS")['data']
+    if mode == 'look' and not any(v['attributes'].get('appVersionState') in OPEN for v in versions):
+        # Normal while Apple has the app in review, and once it's live
+        for v in versions: print(f"Version {v['attributes']['versionString']}: {v['attributes'].get('appVersionState')}")
+        return print('No version can be edited now. Nothing was changed.')
+    info = only(infos, 'app information', 'state')
+    version = only(versions, 'version', 'appVersionState')
     names = next(x for x in call('GET', f"/v1/appInfos/{info['id']}/appInfoLocalizations")['data'] if x['attributes']['locale'] == lang)
     words = next(x for x in call('GET', f"/v1/appStoreVersions/{version['id']}/appStoreVersionLocalizations")['data'] if x['attributes']['locale'] == lang)
     age = call('GET', f"/v1/appInfos/{info['id']}/ageRatingDeclaration")['data']
