@@ -58,11 +58,12 @@ export function BookRow({ b, rank, now, children, leave }: { b: Book; rank?: num
       <button type="button" className="line" aria-label={`${rank ? `Number ${rank}, ` : ''}${b.t} by ${b.a}`} onClick={() => { leave?.(); nav.open(b); }}>
         <span className="ranked"><Cover b={b} w={62} r={8} />{rank && <i>{rank}</i>}</span><span className="who"><b>{b.t}</b><span>{b.a}</span><Score b={b} />{children}</span><Icon d={ICON.next} size={18} />
       </button>
-      <div className="two">
+      <div className={x.read || x.current || now ? 'two' : 'two no'}>
         <button type="button" className="pill gl pickable" aria-pressed={x.read} aria-label={`Already read ${b.t}`} onClick={() => x.toRead(true)}><Icon d={ICON.check} size={18} w={2.2} />Already read</button>
         {x.current ? <span className="pill now"><Icon d={ICON.book} size={18} />Reading now</span>
           : now ? <button type="button" className="pill gl" aria-label={`Reading now ${b.t}`} onClick={() => x.start('open')}><Icon d={ICON.book} size={18} />Reading now</button>
           : <button type="button" className="pill gl pickable" aria-pressed={x.want} aria-label={`Want to read ${b.t}`} onClick={() => x.toWant(true)}><Icon d={x.want ? ICON.check : ICON.plus} size={18} w={2.2} />Want to read</button>}
+        {!x.read && !x.current && !now && <button type="button" className="pill gl pickable" aria-pressed={x.off} aria-label={`Not for me: ${b.t}`} onClick={x.refuse}><Icon d={ICON.down} size={20} /></button>}
       </div>
       {x.read && <HowWas b={b} />}
     </li>

@@ -104,7 +104,7 @@ export const finishCurrent = (s: State, day = today()): State => {
   return logDay({ ...s, current: '', progress, read: { ...s.read, [id]: { r: s.read[id]?.r ?? '', on: day } } }, day);
 };
 export const turnDown = (s: State, b: Book, why: OffReason, day = today()): State => ({
-  ...s, off: [...without(s.off, b.id), b.id], turned: { ...s.turned, [b.id]: { why, on: day } }, want: without(s.want, b.id),
+  ...keep(s, b), off: [...without(s.off, b.id), b.id], turned: { ...s.turned, [b.id]: { why, on: day } }, want: without(s.want, b.id),
   avoid: {
     authors: why === 'author' ? [...without(s.avoid.authors, b.a), b.a] : s.avoid.authors,
     // One miss in a genre the reader chose only counts against books like it. Elsewhere it rules the genre out.
@@ -114,7 +114,7 @@ export const turnDown = (s: State, b: Book, why: OffReason, day = today()): Stat
 });
 
 /** Not for me, with no reason given yet */
-export const refuse = (s: State, b: Book): State => ({ ...s, off: [...without(s.off, b.id), b.id], want: without(s.want, b.id) });
+export const refuse = (s: State, b: Book): State => ({ ...keep(s, b), off: [...without(s.off, b.id), b.id], want: without(s.want, b.id) });
 /** Suggest it again: drops the no and whatever was ruled out because of it */
 export const allow = (s: State, b: Book): State => {
   const why = s.turned[b.id]?.why, turned = { ...s.turned }; delete turned[b.id];

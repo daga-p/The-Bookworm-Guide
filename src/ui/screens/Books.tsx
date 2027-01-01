@@ -107,7 +107,7 @@ function BookView({ id, b, p }: { id: string; b: Book; p: Pick }) {
         </div>
         {!isOwn && <Rating stars={about.stars} busy={about.busy} />}
         {!!b.th.length && <div className="stack"><h2>Themes</h2><div className="tags">{b.th.map((t) => <span key={t}>{t}</span>)}</div></div>}
-        {!isOwn && !online && !x.read && !x.current && <Button className="plain" onClick={x.refuse}><Icon d={x.off ? ICON.spark : ICON.down} size={20} />{x.off ? 'Suggest it again' : 'Not for me'}</Button>}
+        {!isOwn && !x.read && !x.current && <Button className="plain" onClick={x.refuse}><Icon d={x.off ? ICON.spark : ICON.down} size={20} />{x.off ? 'Suggest it again' : 'Not for me'}</Button>}
       </div>
     </>
   );
